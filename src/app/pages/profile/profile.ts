@@ -14,13 +14,14 @@ import { CommunityCatalogService } from '../../services/community-catalog.servic
 import { ReviewsService, ContentReview } from '../../services/reviews.service';
 import { CategoriesService, Category } from '../../services/categories.service';
 import { UserPreferencesService } from '../../services/user-preferences.service';
+import { IdentityHeader } from '../../layout/identity-header/identity-header';
 
 type SocialListType = 'followers' | 'following' | 'friends';
 
 @Component({
   selector: 'app-profile',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, IdentityHeader],
   templateUrl: './profile.html',
   styleUrl: './profile.css',
 })

@@ -1,0 +1,188 @@
+<div class="club-page-shell">
+  <div class="club-detail-page">
+    <a class="back-link" routerLink="/explorar">
+      <span class="bo-chevron-left" aria-hidden="true"></span>
+      Volver a Explorar
+    </a>
+
+    <div class="detail-loading" *ngIf="loading">
+      <div class="loading-orbit"></div>
+      <p>Preparando comunidad...</p>
+    </div>
+
+    <div class="detail-error page-error" *ngIf="!loading && error && !club">{{ error }}</div>
+
+    <ng-container *ngIf="!loading && club">
+      <!-- La cabecera compartida es la misma que utiliza Mi perfil -->
+      <app-identity-header
+        [coverUrl]="club.cover_url"
+        [avatarUrl]="club.avatar_url"
+        [title]="club.name"
+        [handle]="'Creada por ' + (club.owner_name || 'un miembro')"
+        [description]="club.description || 'Un espacio para compartir tus intereses.'"
+        [eyebrow]="club.category_name || 'Comunidad Byeolbox'"
+        fallbackIcon="users">
+        <div identity-actions class="club-identity-actions">
+          <button *ngIf="isOwner" type="button" class="edit-club-button" (click)="openEditClub()"><span class="bo-edit" aria-hidden="true"></span> Editar comunidad</button>
+          <span class="club-member-status" *ngIf="isMember">
+            <span class="bo-check-circle" aria-hidden="true"></span>
+            Eres miembro
+          </span>
+          <span class="club-member-status guest-status" *ngIf="!isMember">
+            <span class="bo-users" aria-hidden="true"></span>
+            Comunidad abierta
+          </span>
+        </div>
+
+        <div identity-stats class="profile-stats club-stats">
+          <div class="profile-stat profile-stat-static">
+            <strong>{{ club.member_count || 0 }}</strong>
+            <span>Miembros</span>
+          </div>
+          <div class="stats-divider"></div>
+          <div class="profile-stat profile-stat-static">
+            <strong>{{ posts.length }}</strong>
+            <span>Publicaciones</span>
+          </div>
+        </div>
+      </app-identity-header>
+
+      <div class="club-edit-backdrop" *ngIf="showEditClub" (click)="closeEditClub()">
+        <section class="club-edit-modal" role="dialog" aria-modal="true" aria-labelledby="editClubTitle" (click)="$event.stopPropagation()">
+          <div class="club-edit-heading"><div><span class="panel-eyebrow">CONFIGURACIÓN</span><h2 id="editClubTitle">Editar comunidad</h2><p>Actualiza la información y la apariencia de tu espacio.</p></div><button type="button" class="club-edit-close" (click)="closeEditClub()" [disabled]="savingClub" aria-label="Cerrar"><span class="bo-x"></span></button></div>
+          <form (ngSubmit)="saveClubChanges()">
+            <label class="club-edit-field">Nombre de la comunidad<input name="editName" [(ngModel)]="editName" maxlength="60" required></label>
+            <label class="club-edit-field">Descripción<textarea name="editDescription" [(ngModel)]="editDescription" rows="3" maxlength="500" placeholder="Describe de qué trata tu comunidad..."></textarea></label>
+            <label class="club-edit-field">Temática<select name="editCategoryId" [(ngModel)]="editCategoryId"><option [ngValue]="null">General</option><option *ngFor="let category of categories" [ngValue]="category.id">{{ category.name }}</option></select></label>
+            <div class="club-edit-fields-row"><label class="club-edit-field">Visibilidad<select name="editVisibility" [(ngModel)]="editVisibility"><option value="public">Pública</option><option value="private">Privada</option></select></label><label class="club-edit-field">Acceso<select name="editJoinMode" [(ngModel)]="editJoinMode" [disabled]="editVisibility === 'private'"><option value="open">Unión directa</option><option value="approval">Con aprobación</option></select></label></div>
+            <div class="club-edit-images">
+              <label class="club-edit-image-field">Portada<span class="club-edit-image-preview cover" [style.background-image]="'url(' + (coverEditPreview || club.cover_url || '') + ')'"><span class="bo-image"></span></span><input type="file" accept="image/jpeg,image/png,image/webp" (change)="onClubImageSelected($event, 'cover')"></label>
+              <label class="club-edit-image-field">Imagen de comunidad<span class="club-edit-image-preview avatar" [style.background-image]="'url(' + (avatarEditPreview || club.avatar_url || '') + ')'"><span class="bo-users"></span></span><input type="file" accept="image/jpeg,image/png,image/webp" (change)="onClubImageSelected($event, 'avatar')"></label>
+            </div>
+            <p class="club-edit-help">Imágenes JPG, PNG o WEBP de hasta 5 MB. Las comunidades privadas requieren invitación.</p>
+            <div class="club-edit-error" *ngIf="error">{{ error }}</div>
+            <div class="club-edit-actions"><button type="button" class="club-edit-cancel" (click)="closeEditClub()" [disabled]="savingClub">Cancelar</button><button type="submit" class="club-edit-save" [disabled]="savingClub">{{ savingClub ? 'Guardando...' : 'Guardar cambios' }}</button></div>
+          </form>
+        </section>
+      </div>
+
+      <div class="detail-error inline-error" *ngIf="error && !showEditClub">{{ error }}</div>
+
+      <!-- Mismo patrón de dos columnas que el perfil: actividad + panel lateral -->
+      <div class="profile-content-grid club-content-grid">
+        <main class="profile-main-column club-main-column">
+          <section class="profile-panel activity-panel club-composer" *ngIf="isMember">
+            <div class="panel-heading club-panel-heading">
+              <div>
+                <span class="panel-eyebrow">PARTICIPA</span>
+                <h2>Comparte con la comunidad</h2>
+                <p>Comparte tus ideas, descubrimientos y recomendaciones.</p>
+              </div>
+              <span class="panel-heading-icon bo-edit" aria-hidden="true"></span>
+            </div>
+
+            <textarea
+              [(ngModel)]="content"
+              rows="4"
+              maxlength="2000"
+              placeholder="¿Qué quieres compartir con esta comunidad?"></textarea>
+
+            <div class="composer-preview" *ngIf="imagePreview">
+              <img [src]="imagePreview" alt="Vista previa de la imagen">
+              <button type="button" class="remove-image-button" (click)="removeSelectedImage()" aria-label="Quitar imagen">
+                <span class="bo-x" aria-hidden="true"></span>
+              </button>
+            </div>
+
+            <div class="composer-actions">
+              <label class="attach-image">
+                <input type="file" accept="image/jpeg,image/png,image/webp" (change)="onImageSelected($event)" hidden>
+                <span class="bo-image" aria-hidden="true"></span>
+                Añadir imagen
+              </label>
+              <button type="button" class="publish-button" (click)="publish()" [disabled]="publishing || (!content.trim() && !selectedImage)">
+                <span class="bo-send" aria-hidden="true"></span>
+                {{ publishing ? 'Publicando...' : 'Publicar' }}
+              </button>
+            </div>
+          </section>
+
+          <section class="profile-panel activity-panel club-posts">
+            <div class="panel-heading posts-heading">
+              <div>
+                <span class="panel-eyebrow">EL ESPACIO DE LA COMUNIDAD</span>
+                <h2>Publicaciones</h2>
+              </div>
+              <span class="posts-count">{{ posts.length }} {{ posts.length === 1 ? 'publicación' : 'publicaciones' }}</span>
+            </div>
+
+            <div class="club-post-list" *ngIf="posts.length > 0">
+              <article class="activity-review-card club-post" *ngFor="let post of posts">
+                <div class="activity-review-top post-author">
+                  <div class="activity-mini-avatar">
+                    <img *ngIf="post.author_avatar" [src]="post.author_avatar" [alt]="'Avatar de ' + post.author_name">
+                    <span *ngIf="!post.author_avatar">{{ (post.author_name || 'U').charAt(0).toUpperCase() }}</span>
+                  </div>
+                  <div class="activity-review-author">
+                    <strong>{{ post.author_name }}</strong>
+                    <span>· {{ formatDate(post.created_at) }}</span>
+                  </div>
+                  <span class="activity-review-type">Comunidad</span>
+                </div>
+                <p class="post-content" *ngIf="post.content">{{ post.content }}</p>
+                <img *ngIf="post.image_url" [src]="post.image_url" alt="Imagen compartida en la comunidad" class="post-image" loading="lazy">
+              </article>
+            </div>
+
+            <div class="activity-empty-state club-empty-state" *ngIf="posts.length === 0">
+              <div class="activity-placeholder-icon"><span class="bo-message-circle" aria-hidden="true"></span></div>
+              <h3>Todavía no hay publicaciones</h3>
+              <p>Este espacio está esperando su primera conversación. ¡Anímate a compartir algo!</p>
+            </div>
+          </section>
+        </main>
+
+        <aside class="profile-sidebar club-sidebar">
+          <section class="profile-panel about-panel">
+            <div class="sidebar-heading">
+              <span class="sidebar-icon bo-alert-circle" aria-hidden="true"></span>
+              <h2>Sobre la comunidad</h2>
+            </div>
+            <p class="club-about-description">{{ club.description || 'Un espacio para compartir tus intereses y descubrir nuevas recomendaciones.' }}</p>
+            <div class="about-divider"></div>
+            <div class="about-detail">
+              <span class="about-detail-icon bo-user" aria-hidden="true"></span>
+              <div><strong>Creada por</strong><span>{{ club.owner_name || 'Un miembro de Byeolbox' }}</span></div>
+            </div>
+            <div class="about-detail">
+              <span class="about-detail-icon bo-users" aria-hidden="true"></span>
+              <div><strong>Miembros</strong><span>{{ club.member_count || 0 }} personas</span></div>
+            </div>
+            <div class="about-detail">
+              <span class="about-detail-icon bo-grid" aria-hidden="true"></span>
+              <div><strong>Temática</strong><span>{{ club.category_name || 'General' }}</span></div>
+            </div>
+            <div class="about-detail">
+              <span class="about-detail-icon bo-message-circle" aria-hidden="true"></span>
+              <div><strong>Actividad</strong><span>{{ posts.length }} publicaciones</span></div>
+            </div>
+            <div class="club-sidebar-note">
+              <span class="bo-heart" aria-hidden="true"></span>
+              Un rincón para compartir, descubrir y conectar con personas con tus mismos intereses.
+            </div>
+          </section>
+
+          <section class="profile-panel friends-panel club-guidelines">
+            <div class="friends-heading">
+              <div class="friends-title">
+                <span class="friends-icon bo-star" aria-hidden="true"></span>
+                <h2>Este espacio es tuyo</h2>
+              </div>
+            </div>
+            <p>Comparte recomendaciones, habla de tus descubrimientos y trata siempre con respeto al resto de miembros.</p>
+          </section>
+        </aside>
+      </div>
+    </ng-container>
+  </div>
+</div>

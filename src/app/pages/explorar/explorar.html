@@ -1,1 +1,283 @@
-<p>explorar funciona</p>
+<div class="explore-page">
+
+  <!-- HERO -->
+  <section class="explore-hero">
+    <div class="explore-hero-copy">
+      <span class="explore-eyebrow">
+        <span class="eyebrow-dot"></span>
+        TU UNIVERSO, A TU MANERA
+      </span>
+
+      <h1>Descubre nuevas <span>comunidades.</span></h1>
+      <p>
+        Encuentra grupos creados por personas como tú, conoce nuevos creadores
+        y comparte tus intereses en un mismo lugar.
+      </p>
+
+      <div class="explore-hero-actions">
+        <a class="explore-primary-button" href="#communities">
+          Explorar comunidades
+          <span class="bo-chevron-right" aria-hidden="true"></span>
+        </a>
+        <button class="explore-secondary-button" type="button" (click)="openCreateClub()" [disabled]="!userId">
+          <span class="bo-plus" aria-hidden="true"></span>
+          Crear comunidad
+        </button>
+      </div>
+    </div>
+
+    <div class="explore-hero-art" aria-hidden="true">
+      <img src="/img/byeolbox-hero.png" alt="">
+    </div>
+  </section>
+
+  <div class="explore-search-mobile">
+    <span class="bo-search" aria-hidden="true"></span>
+    <input
+      type="search"
+      [(ngModel)]="searchQuery"
+      placeholder="Busca comunidades, creadores o recomendaciones…"
+      aria-label="Buscar en Explorar"
+    >
+  </div>
+
+  <div class="explore-error" *ngIf="errorMessage">{{ errorMessage }}</div>
+
+  <div class="explore-loading" *ngIf="loading">
+    <span class="loading-orb"></span>
+    Preparando tu universo…
+  </div>
+
+  <ng-container *ngIf="!loading">
+
+    <!-- COMUNIDADES REALES CREADAS POR USUARIOS -->
+    <section class="explore-section" id="communities">
+      <div class="explore-section-heading">
+        <div class="explore-heading-icon communities-icon">
+          <span class="bo-users" aria-hidden="true"></span>
+        </div>
+        <div class="explore-heading-copy">
+          <h2>Comunidades para ti</h2>
+          <p>Grupos creados por la comunidad. Encuentra el tuyo y participa.</p>
+        </div>
+        <button class="explore-view-all explore-create-inline" type="button" (click)="openCreateClub()" [disabled]="!userId">
+          <span class="bo-plus" aria-hidden="true"></span> Crear comunidad
+        </button>
+      </div>
+
+      <div class="community-cards" *ngIf="filteredClubs.length">
+        <article
+          class="community-card community-card-clickable"
+          *ngFor="let club of filteredClubs; let i = index; trackBy: trackById"
+          role="link"
+          tabindex="0"
+          [attr.aria-label]="'Abrir comunidad ' + club.name"
+          (click)="openClub(club)"
+          (keydown.enter)="openClub(club)"
+          (keydown.space)="$event.preventDefault(); openClub(club)">
+          <div class="community-card-art" [ngClass]="'community-art-' + (i % 5)">
+            <img *ngIf="club.cover_url" class="community-cover" [src]="club.cover_url" [alt]="'Portada de ' + club.name" loading="lazy">
+            <span class="community-art-orbit"></span>
+            <span class="community-art-icon" [ngClass]="'bo-' + getClubIcon(club)" aria-hidden="true"></span>
+            <span class="community-art-sparkle sparkle-one" aria-hidden="true">✦</span>
+            <span class="community-art-sparkle sparkle-two" aria-hidden="true">✧</span>
+            <span class="community-privacy" *ngIf="club.visibility === 'private'">
+              <span class="bo-lock" aria-hidden="true"></span> Privada
+            </span>
+          </div>
+
+          <div class="community-card-copy">
+            <strong class="community-title-link" [title]="club.name">{{ club.name }}</strong>
+            <small class="community-description">{{ club.description || 'Un espacio para compartir y descubrir cosas nuevas.' }}</small>
+            <div class="community-meta">
+              <span>{{ club.category_name || 'Comunidad' }}</span>
+              <span>·</span>
+              <span>{{ club.member_count || 0 }} miembros</span>
+            </div>
+            <small class="community-owner">Creada por {{ club.owner_name || 'un miembro' }}</small>
+
+            <button
+              *ngIf="!club.is_member && !club.has_pending_request"
+              class="community-join-link community-action-button"
+              type="button"
+              [disabled]="!userId || clubActionInProgress.has(club.id)"
+              (click)="$event.stopPropagation(); joinClub(club)">
+              <span *ngIf="clubActionInProgress.has(club.id)">Procesando…</span>
+              <ng-container *ngIf="!clubActionInProgress.has(club.id)">
+                {{ club.join_mode === 'open' ? 'Unirme' : 'Solicitar acceso' }}
+                <span class="bo-chevron-right" aria-hidden="true"></span>
+              </ng-container>
+            </button>
+            <span class="community-state" *ngIf="club.is_member">
+              <span class="bo-check" aria-hidden="true"></span> Ya formas parte
+            </span>
+            <span class="community-state pending" *ngIf="!club.is_member && club.has_pending_request">
+              <span class="bo-clock" aria-hidden="true"></span> Solicitud enviada
+            </span>
+          </div>
+        </article>
+      </div>
+
+      <div class="explore-empty" *ngIf="!filteredClubs.length">
+        {{ searchQuery ? 'No hay comunidades que coincidan con tu búsqueda.' : 'Todavía no hay comunidades públicas. ¡Puedes crear la primera!' }}
+        <button *ngIf="!searchQuery && userId" class="empty-create-button" type="button" (click)="openCreateClub()">Crear comunidad</button>
+      </div>
+    </section>
+
+    <!-- CREADORES -->
+    <section class="explore-section" id="creators">
+      <div class="explore-section-heading">
+        <div class="explore-heading-icon creators-icon">
+          <span class="bo-star" aria-hidden="true"></span>
+        </div>
+        <div class="explore-heading-copy">
+          <h2>Creadores destacados</h2>
+          <p>Descubre influencers y usuarios con contenido que te puede gustar.</p>
+        </div>
+        <a class="explore-view-all" routerLink="/comunidad">
+          Ver todos <span class="bo-chevron-right" aria-hidden="true"></span>
+        </a>
+      </div>
+
+      <div class="creator-cards" *ngIf="filteredCreators.length">
+        <article class="creator-card" *ngFor="let creator of filteredCreators; trackBy: trackById">
+          <a class="creator-profile" [routerLink]="['/profile', creator.id]">
+            <img class="creator-avatar" [src]="creator.avatar_url || fallbackAvatar"
+              [alt]="creator.display_name || creator.username || 'Creador de Byeolbox'" loading="lazy">
+            <span class="creator-info">
+              <strong>@{{ creator.username || 'byeolbox' }}</strong>
+              <small>{{ creator.bio || creator.interests?.join(' · ') || 'Creador de la comunidad' }}</small>
+            </span>
+          </a>
+          <div class="creator-stats">
+            <span class="bo-heart" aria-hidden="true"></span>
+            {{ formatFollowers(creator.followersCount) }} seguidores
+          </div>
+          <button class="creator-follow-button" type="button"
+            [disabled]="creator.isFollowing || followingInProgress.has(creator.id) || !userId"
+            (click)="followCreator(creator)">
+            <span class="bo-plus" *ngIf="!creator.isFollowing" aria-hidden="true"></span>
+            {{ creator.isFollowing ? 'Siguiendo' : (followingInProgress.has(creator.id) ? 'Siguiendo…' : 'Seguir') }}
+          </button>
+        </article>
+      </div>
+      <div class="explore-empty" *ngIf="!filteredCreators.length">
+        Todavía no hay creadores que coincidan. ¡Vuelve pronto para descubrir nuevos perfiles!
+      </div>
+    </section>
+
+    <!-- RECOMENDACIONES -->
+    <section class="explore-section recommendations-section" id="recommendations">
+      <div class="explore-section-heading">
+        <div class="explore-heading-icon recommendations-icon">
+          <span class="bo-heart" aria-hidden="true"></span>
+        </div>
+        <div class="explore-heading-copy">
+          <h2>Recomendaciones de la comunidad</h2>
+          <p>Lo más guardado, valorado y recomendado por otros usuarios.</p>
+        </div>
+        <a class="explore-view-all" routerLink="/comunidad">
+          Ver más <span class="bo-chevron-right" aria-hidden="true"></span>
+        </a>
+      </div>
+
+      <div class="recommendation-cards" *ngIf="filteredRecommendations.length">
+        <a class="recommendation-card" *ngFor="let item of filteredRecommendations; trackBy: trackById"
+          [routerLink]="item.content_type === 'movie' || item.content_type === 'tv'
+            ? ['/peliculas-series'] : ['/catalogo-dinamico', item.category_slug]">
+          <div class="recommendation-poster">
+            <img *ngIf="item.poster_url" [src]="item.poster_url" [alt]="item.title" loading="lazy">
+            <div class="recommendation-poster-placeholder" *ngIf="!item.poster_url">
+              <span class="bo-star" aria-hidden="true"></span>
+            </div>
+            <span class="recommendation-heart bo-heart" aria-hidden="true"></span>
+          </div>
+          <div class="recommendation-copy">
+            <strong>{{ item.title }}</strong>
+            <small>{{ getRecommendationType(item.content_type) }}<span *ngIf="item.release_year"> · {{ item.release_year }}</span></small>
+          </div>
+        </a>
+      </div>
+      <div class="explore-empty" *ngIf="!filteredRecommendations.length">
+        Aún no hay recomendaciones publicadas en el catálogo de la comunidad.
+      </div>
+    </section>
+  </ng-container>
+
+  <!-- MODAL CREAR COMUNIDAD -->
+  <div class="club-modal-backdrop" *ngIf="showCreateClub" (click)="closeCreateClub()">
+    <section class="club-modal" role="dialog" aria-modal="true" aria-labelledby="create-club-title" (click)="$event.stopPropagation()">
+      <button class="club-modal-close" type="button" aria-label="Cerrar" (click)="closeCreateClub()">
+        <span class="bo-close" aria-hidden="true"></span>
+      </button>
+      <span class="club-modal-kicker">UN NUEVO ESPACIO PARA COMPARTIR</span>
+      <h2 id="create-club-title">Crea tu comunidad</h2>
+      <p class="club-modal-intro">Ponle nombre, elige su temática y decide cómo quieres que se una la gente.</p>
+
+      <form (ngSubmit)="createClub()">
+        <label for="club-name">Nombre de la comunidad</label>
+        <input id="club-name" name="clubName" type="text" [(ngModel)]="newClub.name"
+          minlength="3" maxlength="60" required placeholder="Ej. Amantes del cine asiático">
+
+        <label for="club-description">Descripción</label>
+        <textarea id="club-description" name="clubDescription" [(ngModel)]="newClub.description"
+          rows="3" maxlength="500" placeholder="¿Qué vais a compartir en este espacio?"></textarea>
+
+        <label for="club-cover">Imagen de portada</label>
+        <input id="club-cover" name="clubCover" type="file" accept="image/*"
+          (change)="onClubImageSelected($event, 'cover')">
+        <div class="club-image-preview club-cover-preview" *ngIf="coverPreview">
+          <img [src]="coverPreview" alt="Vista previa de portada">
+        </div>
+
+        <label for="club-avatar">Imagen de perfil (opcional)</label>
+        <input id="club-avatar" name="clubAvatar" type="file" accept="image/*"
+          (change)="onClubImageSelected($event, 'avatar')">
+        <div class="club-image-preview club-avatar-preview" *ngIf="avatarPreview">
+          <img [src]="avatarPreview" alt="Vista previa del avatar">
+        </div>
+
+        <label for="club-category">Temática</label>
+        <select id="club-category" name="clubCategory" [(ngModel)]="newClub.category_id">
+          <option [ngValue]="null">Sin categoría específica</option>
+          <option *ngFor="let category of categories" [ngValue]="category.id">{{ category.name }}</option>
+        </select>
+
+        <div class="club-form-two-columns">
+          <div>
+            <label for="club-visibility">Privacidad</label>
+            <select id="club-visibility" name="clubVisibility" [(ngModel)]="newClub.visibility">
+              <option value="public">Pública</option>
+              <option value="private">Privada</option>
+            </select>
+          </div>
+          <div>
+            <label for="club-join-mode">Acceso</label>
+            <select id="club-join-mode" name="clubJoinMode" [(ngModel)]="newClub.join_mode" [disabled]="newClub.visibility === 'private'">
+              <option value="open">Entrada directa</option>
+              <option value="approval">Con aprobación</option>
+            </select>
+          </div>
+        </div>
+        <small class="club-private-note" *ngIf="newClub.visibility === 'private'">
+          Las comunidades privadas no aparecen en Explorar. Sus miembros entran mediante invitación.
+        </small>
+
+        <p class="club-form-error" *ngIf="createClubError">{{ createClubError }}</p>
+        <div class="club-modal-actions">
+          <button class="club-cancel-button" type="button" (click)="closeCreateClub()" [disabled]="creatingClub">Cancelar</button>
+          <button class="club-submit-button" type="submit" [disabled]="creatingClub || newClub.name.trim().length < 3">
+            {{ creatingClub ? 'Creando…' : 'Crear comunidad' }}
+          </button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <footer class="explore-footer">
+    <span class="bo-star" aria-hidden="true"></span>
+    <strong>Byeolbox</strong>
+    <span>·</span>
+    Un universo para tus intereses.
+  </footer>
+</div>

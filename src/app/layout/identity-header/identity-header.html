@@ -1,0 +1,21 @@
+<section class="identity-card">
+  <div class="identity-cover" [style.background-image]="coverUrl ? 'url(\'' + coverUrl + '\')' : null">
+    <span class="identity-cover-decoration identity-decoration-one"></span>
+    <span class="identity-cover-decoration identity-decoration-two"></span>
+    <span class="identity-cover-heart" aria-hidden="true">♡</span>
+  </div>
+  <div class="identity-main">
+    <div class="identity-avatar">
+      <img *ngIf="avatarUrl" [src]="avatarUrl" [alt]="'Imagen de ' + title">
+      <span *ngIf="!avatarUrl" [ngClass]="'bo-' + fallbackIcon" aria-hidden="true"></span>
+    </div>
+    <div class="identity-copy">
+      <span class="identity-eyebrow" *ngIf="eyebrow">{{ eyebrow }}</span>
+      <h1>{{ title }}</h1>
+      <p class="identity-handle" *ngIf="handle">{{ handle }}</p>
+      <p class="identity-description" *ngIf="description">{{ description }}</p>
+    </div>
+    <div class="identity-actions"><ng-content select="[identity-actions]"></ng-content></div>
+  </div>
+  <div class="identity-stats"><ng-content select="[identity-stats]"></ng-content></div>
+</section>

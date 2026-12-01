@@ -68,6 +68,11 @@ export const routes: Routes = [
           import('./pages/ficha-comunidad/ficha-comunidad').then((m) => m.FichaComunidad),
       },
       {
+        path: 'comunidades/:id',
+        loadComponent: () =>
+          import('./pages/comunidad-detalle/comunidad-detalle').then((m) => m.ComunidadDetalle),
+      },
+      {
   path: 'catalogo-dinamico/:categoria',
   loadComponent: () =>
     import('./pages/catalogo-dinamico/catalogo-dinamico')

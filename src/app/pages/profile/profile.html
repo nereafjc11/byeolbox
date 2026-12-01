@@ -133,47 +133,15 @@
     <main class="profile-layout">
 
       <!-- CABECERA DEL PERFIL -->
-      <section class="profile-cover-card">
-
-        <div class="profile-cover" [style.background-image]="profile.cover_url ? 'url(\'' + profile.cover_url + '\')' : null">
-          <div class="cover-decoration cover-decoration-one"></div>
-          <div class="cover-decoration cover-decoration-two"></div>
-          <span class="cover-heart">♡</span>
-        </div>
-
-        <div class="profile-identity">
-
-          <div class="avatar-container">
-            <div class="avatar-image">
-              @if (previewUrl || avatarUrl) {
-                <img
-                  [src]="previewUrl || avatarUrl"
-                  [alt]="'Fotografía de ' + (displayName || username || 'perfil')"
-                />
-              } @else {
-                <span>
-                  {{ (displayName || username || 'A').charAt(0).toUpperCase() }}
-                </span>
-              }
-            </div>
-
-          </div>
-
-          <div class="profile-main-info">
-
-
-            <h1>{{ displayName || username  }}</h1>
-
-            <p class="profile-username">
-              {{ username ? '@' + username : 'Usuario' }}
-            </p>
-
-            <p class="profile-bio">
-              {{ bio || 'Un pequeño rincón para compartir todo lo que te gusta 💜' }}
-            </p>
-
-          </div>
-
+      <app-identity-header
+        [coverUrl]="profile.cover_url"
+        [avatarUrl]="previewUrl || avatarUrl"
+        [title]="displayName || username"
+        [handle]="username ? '@' + username : 'Usuario'"
+        [description]="bio || 'Un pequeño rincón para compartir todo lo que te gusta 💜'"
+        eyebrow="Perfil de Byeolbox"
+        fallbackIcon="user">
+        <div identity-actions>
           @if (isOwnProfile) {
             <button
               type="button"
@@ -200,11 +168,8 @@
               }
             </button>
           }
-
         </div>
-
-        <!-- ESTADÍSTICAS -->
-        <div class="profile-stats">
+        <div identity-stats class="profile-stats">
 
           <button
             type="button"
@@ -245,8 +210,7 @@
           </div>
 
         </div>
-
-      </section>
+      </app-identity-header>
 
       <!-- MENSAJES -->
       @if (successMessage) {

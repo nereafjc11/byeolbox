@@ -1,5 +1,6 @@
 <div class="home-container">
 
+  <!-- BANNER PRINCIPAL: ocupa todo el ancho del contenido -->
   <section class="home-intro">
     <div class="intro-copy">
       <span class="eyebrow"><span class="eyebrow-dot"></span> TU UNIVERSO, A TU MANERA</span>
@@ -8,114 +9,244 @@
         Un espacio para explorar tus intereses, encontrar nuevas inspiraciones
         y guardar todo aquello que merece un lugar en tu universo.
       </p>
-
       <div class="intro-actions">
         <a class="button-primary" routerLink="/explorar">
           Explorar Byeolbox <span class="bo-chevron-right" aria-hidden="true"></span>
         </a>
-        <a class="button-secondary" routerLink="/profile">
-          Mi perfil
-        </a>
+        <a class="button-secondary" routerLink="/profile">Mi perfil</a>
       </div>
-
       <p class="session-note" *ngIf="email">
         Sesión iniciada como <strong>{{ email }}</strong>
       </p>
     </div>
-
     <div class="intro-art" aria-hidden="true">
-      <img
-        class="intro-illustration"
-        src="/img/byeolbox-hero.png"
-        alt=""
-        fetchpriority="high">
+      <img class="intro-illustration" src="/img/byeolbox-hero.png" alt="" fetchpriority="high">
     </div>
   </section>
 
-  <section class="discovery-section" aria-labelledby="discovery-title">
-    <div class="section-heading">
+  <!-- ACTIVIDAD Y DESCUBRIMIENTO: dos columnas debajo del banner -->
+  <section class="activity-section" aria-labelledby="activity-title">
+    <div class="community-layout">
+      <main class="feed-main">
+<div class="activity-heading">
       <div>
-        <span class="section-kicker">EMPIEZA POR AQUÍ</span>
-        <h2 id="discovery-title">¿Qué te apetece descubrir?</h2>
-        <p>Explora tus mundos favoritos y encuentra tu próxima inspiración.</p>
+        <span class="section-kicker">TU COMUNIDAD</span>
+        <h2 id="activity-title">Actividad de la comunidad</h2>
+        <p>Descubre reseñas, publicaciones y listas que comparte la comunidad.</p>
       </div>
-      <a class="text-link" routerLink="/explorar">Ver todo <span class="bo-chevron-right" aria-hidden="true"></span></a>
+      <button class="create-post-button" type="button" (click)="showComposer = !showComposer">
+        <span class="bo-plus" aria-hidden="true"></span> Crear publicación
+      </button>
     </div>
-
-    <div class="discovery-grid">
-      <a class="discovery-card card-cinema" routerLink="/peliculas-series">
-        <span class="card-icon bo-film" aria-hidden="true"></span>
-        <span class="card-content">
-          <strong>Series y películas</strong>
-          <small>Historias para disfrutar</small>
-        </span>
-        <span class="card-arrow bo-chevron-right" aria-hidden="true"></span>
-      </a>
-
-      <a class="discovery-card card-beauty" routerLink="/catalogo-dinamico/skincare">
-        <span class="card-icon bo-star" aria-hidden="true"></span>
-        <span class="card-content">
-          <strong>Skincare y belleza</strong>
-          <small>Ideas para cuidarte</small>
-        </span>
-        <span class="card-arrow bo-chevron-right" aria-hidden="true"></span>
-      </a>
-
-      <a class="discovery-card card-music" routerLink="/catalogo-dinamico/musica">
-        <span class="card-icon bo-music" aria-hidden="true"></span>
-        <span class="card-content">
-          <strong>Música</strong>
-          <small>Tu próxima banda sonora</small>
-        </span>
-        <span class="card-arrow bo-chevron-right" aria-hidden="true"></span>
-      </a>
-
-      <a class="discovery-card card-books" routerLink="/catalogo-dinamico/libros">
-        <span class="card-icon bo-book-open" aria-hidden="true"></span>
-        <span class="card-content">
-          <strong>Libros</strong>
-          <small>Nuevos mundos por leer</small>
-        </span>
-        <span class="card-arrow bo-chevron-right" aria-hidden="true"></span>
-      </a>
+    <div class="feed-tabs" role="tablist" aria-label="Tipo de actividad">
+      <button type="button" role="tab" [attr.aria-selected]="activeTab === 'forYou'"
+        [class.active]="activeTab === 'forYou'" (click)="changeTab('forYou')"><span class="bo-star" aria-hidden="true"></span> Para ti</button>
+      <button type="button" role="tab" [attr.aria-selected]="activeTab === 'following'"
+        [class.active]="activeTab === 'following'" (click)="changeTab('following')"><span class="bo-user-check" aria-hidden="true"></span> Siguiendo</button>
+      <button type="button" role="tab" [attr.aria-selected]="activeTab === 'friends'"
+        [class.active]="activeTab === 'friends'" (click)="changeTab('friends')"><span class="bo-users" aria-hidden="true"></span> Amigos</button>
+      <button type="button" role="tab" [attr.aria-selected]="activeTab === 'mine'"
+        [class.active]="activeTab === 'mine'" (click)="changeTab('mine')"><span class="bo-user" aria-hidden="true"></span> Mi actividad</button>
     </div>
-  </section>
-
-  <section class="personal-space" aria-labelledby="space-title">
-    <div class="section-heading">
-      <div>
-        <span class="section-kicker">TU ESPACIO PERSONAL</span>
-        <h2 id="space-title">Guarda lo que te inspira</h2>
-        <p>Ten tus descubrimientos siempre a mano.</p>
+    <form class="composer" *ngIf="showComposer" (ngSubmit)="createPost()">
+      <label for="post-content">¿Qué quieres compartir?</label>
+      <textarea id="post-content" name="content" [(ngModel)]="newPostContent"
+        placeholder="Comparte un descubrimiento, una opinión o algo que te encante…"
+        rows="3" maxlength="2000" required></textarea>
+      <div class="composer-footer">
+        <span>{{ newPostContent.length }}/2000</span>
+        <button class="create-post-button" type="submit"
+          [disabled]="posting || !newPostContent.trim()">
+          {{ posting ? 'Publicando…' : 'Publicar' }}
+        </button>
       </div>
+    </form>
+
+    <div class="feed-status" *ngIf="loading">
+      <span class="loading-dot"></span> Cargando actividad…
     </div>
+    <div class="feed-error" *ngIf="errorMessage">{{ errorMessage }}</div>
 
-    <div class="space-grid">
-      <a class="space-card" routerLink="/listas">
-        <span class="space-icon bo-bookmark" aria-hidden="true"></span>
-        <span><strong>Mis listas</strong><small>Organiza tus favoritos</small></span>
-        <span class="space-arrow bo-chevron-right" aria-hidden="true"></span>
-      </a>
+    <ng-container *ngIf="!loading">
+        <div class="feed-list" *ngIf="posts.length">
+        <article class="post-card activity-card" *ngFor="let post of posts; trackBy: trackPost">
+          <header class="post-header">
+            <img class="post-avatar" [src]="post.profile?.avatar_url || fallbackAvatar"
+              [alt]="post.profile?.display_name || post.profile?.username || 'Usuario'">
+            <div class="post-author">
+              <strong>{{ post.profile?.display_name || post.profile?.username || 'Usuario de Byeolbox' }}</strong>
+              <span>@{{ post.profile?.username || 'byeolbox' }} · {{ post.created_at | date:'short' }}</span>
+            </div>
+            <span class="activity-badge" *ngIf="post.type === 'review'"><span class="bo-film" aria-hidden="true"></span> Reseña</span>
+            <span class="activity-badge list-badge" *ngIf="post.type === 'list'"><span class="bo-bookmark" aria-hidden="true"></span> Lista</span>
+            <span class="activity-badge post-badge" *ngIf="post.type === 'post'"><span class="bo-edit-2" aria-hidden="true"></span> Publicación</span>
+            <span class="activity-badge favorite-badge" *ngIf="post.type === 'favorite'"><span class="bo-heart" aria-hidden="true"></span> Favorito</span>
+          </header>
 
-      <a class="space-card" routerLink="/favoritos">
-        <span class="space-icon icon-fav bo-heart" aria-hidden="true"></span>
-        <span><strong>Favoritos</strong><small>Lo que más te gusta</small></span>
-        <span class="space-arrow bo-chevron-right" aria-hidden="true"></span>
-      </a>
+          <!-- Publicación -->
+          <ng-container *ngIf="post.type === 'post'">
+            <p class="post-content">{{ post.content }}</p>
+            <a class="shared-content" *ngIf="post.content_id"
+              [routerLink]="post.content_type === 'movie' || post.content_type === 'tv'
+                ? ['/peliculas-series'] : ['/explorar']">
+              <span class="shared-content-icon bo-star" aria-hidden="true"></span>
+              <span class="shared-content-copy">
+                <strong>Contenido compartido</strong>
+                <small>{{ post.content_type || 'Descubrimiento' }} · {{ post.content_source || 'Byeolbox' }} · {{ post.content_id }}</small>
+              </span>
+              <span class="bo-chevron-right" aria-hidden="true"></span>
+            </a>
+            <img class="post-image" *ngIf="post.image_url" [src]="post.image_url"
+              alt="Imagen de la publicación" loading="lazy">
+            <footer class="post-actions">
+              <button type="button" class="post-action like-action" [class.liked]="post.liked"
+                [attr.aria-pressed]="post.liked" (click)="toggleLike(post)">
+                <span class="bo-heart" aria-hidden="true"></span>
+                {{ post.likeCount || 0 }} Me gusta
+              </button>
+              <button type="button" class="post-action" (click)="toggleComments(post)">
+                <span class="bo-message-circle" aria-hidden="true"></span> {{ post.commentCount || 0 }} Comentarios
+              </button>
+              <button type="button" class="post-action" (click)="sharePost(post)">
+                <span class="bo-share-2" aria-hidden="true"></span> Compartir
+              </button>
+            </footer>
+            <section class="comments-panel" *ngIf="post.commentsOpen">
+              <div class="comment-list">
+                <div class="comment-item" *ngFor="let comment of post.comments">
+                  <img [src]="comment.profile?.avatar_url || fallbackAvatar" alt="" class="comment-avatar">
+                  <div>
+                    <strong>{{ comment.profile?.display_name || comment.profile?.username || 'Usuario' }}</strong>
+                    <p>{{ comment.content }}</p>
+                  </div>
+                </div>
+                <p class="no-comments" *ngIf="!post.comments?.length">Todavía no hay comentarios. ¡Sé la primera persona en comentar!</p>
+              </div>
+              <form class="comment-form" (ngSubmit)="addComment(post)">
+                <input [name]="'comment-' + post.id" [(ngModel)]="post.commentDraft"
+                  placeholder="Escribe un comentario…" maxlength="1000" required>
+                <button type="submit" [disabled]="!post.commentDraft?.trim() || post.sendingComment">Enviar</button>
+              </form>
+            </section>
+          </ng-container>
 
-      <a class="space-card" routerLink="/comunidad">
-        <span class="space-icon icon-community bo-users" aria-hidden="true"></span>
-        <span><strong>Comunidad</strong><small>Descubre con otras personas</small></span>
-        <span class="space-arrow bo-chevron-right" aria-hidden="true"></span>
-      </a>
+          <!-- Reseña -->
+          <div class="review-content" *ngIf="post.type === 'review'">
+            <img *ngIf="post.posterUrl" class="review-poster" [src]="post.posterUrl"
+              [alt]="post.title || 'Portada del contenido'" loading="lazy">
+            <div class="review-poster-placeholder bo-star" *ngIf="!post.posterUrl" aria-hidden="true"></div>
+            <div class="review-copy">
+              <strong>{{ post.title }}</strong>
+              <div class="rating-line" *ngIf="post.rating">
+                <span class="stars">★★★★★</span>
+                <b>{{ post.rating }}/5</b>
+              </div>
+              <p>{{ post.review_text || 'Ha compartido una nueva reseña en Byeolbox.' }}</p>
+            </div>
+          </div>
+
+          <!-- Lista -->
+          <div class="list-content" *ngIf="post.type === 'list'">
+            <span class="list-art bo-bookmark" aria-hidden="true"></span>
+            <div class="review-copy">
+              <strong>{{ post.listName }}</strong>
+              <p>{{ post.description || 'Ha creado una lista para compartir sus descubrimientos.' }}</p>
+            </div>
+          </div>
+
+          <!-- Favorito personal -->
+          <div class="list-content" *ngIf="post.type === 'favorite'">
+            <img *ngIf="post.posterUrl" class="review-poster small-poster" [src]="post.posterUrl"
+              [alt]="post.title || 'Portada del contenido'" loading="lazy">
+            <span class="list-art bo-heart" *ngIf="!post.posterUrl" aria-hidden="true"></span>
+            <div class="review-copy">
+              <strong>{{ post.title }}</strong>
+              <p>Has guardado este contenido en tus favoritos.</p>
+            </div>
+          </div>
+        </article>
+      </div>
+
+
+        <div class="empty-feed" *ngIf="!errorMessage && !posts.length">
+          <span class="empty-feed-icon bo-star" aria-hidden="true"></span>
+          <h3>{{ emptyTitle }}</h3>
+          <p>{{ emptyDescription }}</p>
+          <a routerLink="/explorar" class="empty-feed-link">Descubrir la comunidad <span aria-hidden="true">→</span></a>
+        </div>
+
+      </ng-container>
+
+      </main>
+
+      <!-- Columna derecha: personas, tendencias y explorar. -->
+      <aside class="discovery-rail">
+        <section class="rail-card people-rail">
+          <div class="rail-title-row">
+            <h3>Personas para ti</h3>
+            <a routerLink="/comunidad">Ver más <span aria-hidden="true">→</span></a>
+          </div>
+          <div class="rail-person" *ngFor="let person of suggestedProfiles">
+            <img class="rail-avatar" [src]="person.avatar_url || fallbackAvatar"
+              [alt]="person.display_name || person.username || 'Usuario de Byeolbox'">
+            <div class="rail-person-copy">
+              <strong>{{ person.display_name || person.username || 'Usuario' }}</strong>
+              <small>@{{ person.username || 'byeolbox' }}</small>
+            </div>
+            <button type="button" class="rail-follow"
+              [disabled]="followingProfileIds.has(person.id)"
+              (click)="followSuggested(person)">
+              {{ followingProfileIds.has(person.id) ? 'Siguiendo' : 'Seguir' }}
+            </button>
+          </div>
+          <p class="rail-empty" *ngIf="!suggestedProfiles.length">
+            Pronto descubrirás personas con intereses parecidos a los tuyos.
+          </p>
+        </section>
+
+        <section class="rail-card trends-rail">
+  <h3>
+    <span class="bo-chevron-right" aria-hidden="true"></span>
+    Explora tus intereses
+  </h3>
+  <p>Accede directamente a los universos que elegiste al crear tu cuenta.</p>
+
+  <ng-container *ngIf="loadingCategories">
+    <p class="nav-message">Cargando tus intereses...</p>
+  </ng-container>
+
+  <ng-container *ngIf="!loadingCategories && myCategories.length > 0">
+    <a
+      *ngFor="let category of myCategories"
+      [routerLink]="getCategoryRoute(category)">
+      <span
+        class="trend-icon"
+        [ngClass]="'bo-' + getCategoryIcon(category)"
+        aria-hidden="true">
+      </span>
+      {{ category.name }}
+      <span class="trend-arrow bo-chevron-right" aria-hidden="true"></span>
+    </a>
+  </ng-container>
+
+  <p *ngIf="!loadingCategories && myCategories.length === 0" class="nav-message">
+    Todavía no has seleccionado intereses.
+  </p>
+</section>
+
+        <section class="rail-promo">
+          <span class="promo-sparkle bo-star" aria-hidden="true"></span>
+          <strong>Explora nuevas recomendaciones</strong>
+          <p>Películas, series, listas y más según tus gustos.</p>
+          <a routerLink="/explorar" aria-label="Explorar recomendaciones"><span class="bo-chevron-right" aria-hidden="true"></span></a>
+        </section>
+      </aside>
     </div>
   </section>
 
   <footer class="home-footer">
     <span class="footer-mark bo-star" aria-hidden="true"></span>
-    <span>Byeolbox</span>
-    <span class="footer-divider">·</span>
+    <span>Byeolbox</span><span class="footer-divider">·</span>
     <span>Un pequeño universo de sorpresas.</span>
   </footer>
-
 </div>
