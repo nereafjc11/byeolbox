@@ -15,3 +15,52 @@ body {
 body {
   overflow-x: hidden;
 }
+
+/* Byeolbox skeleton primitives (.bb-sk) — decorative shapes only;
+   pair with one polite role="status" text per region in templates. */
+.bb-sr-only,
+.sr-only {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.bb-sk {
+  display: block;
+  border-radius: 12px;
+  background: linear-gradient(100deg, #E7D5EA 35%, #F7F2F9 50%, #E7D5EA 65%);
+  background-size: 200% 100%;
+  animation: bb-sk-shimmer 1.4s ease-in-out infinite;
+}
+
+.bb-sk-text { height: 14px; border-radius: 7px; }
+.bb-sk-text-sm { height: 11px; border-radius: 6px; }
+.bb-sk-title { height: 28px; border-radius: 9px; }
+.bb-sk-circle { border-radius: 50%; }
+.bb-sk-poster { aspect-ratio: 2 / 3; border-radius: 14px; }
+.bb-sk-card { border-radius: 18px; }
+.bb-sk-pill { height: 24px; border-radius: 999px; }
+.bb-sk-button { height: 40px; border-radius: 999px; }
+
+@keyframes bb-sk-shimmer {
+  from { background-position: 120% 0; }
+  to { background-position: -80% 0; }
+}
+
+.app-shell.dark-theme .bb-sk {
+  background: linear-gradient(100deg, #493052 35%, #7A4F8A 50%, #493052 65%);
+  background-size: 200% 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bb-sk {
+    animation: none;
+    background-position: 0 0;
+  }
+}

@@ -1,8 +1,9 @@
 
 import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, DestroyRef, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommunityCatalogService, CommunityCatalogItem } from '../../services/community-catalog.service';
 import { CommunityCategory } from '../../models/community-catalog.model';
 
@@ -87,6 +88,7 @@ export class CatalogoDinamico implements OnInit {
   };
 
   elementos: import('../../services/community-catalog.service').CommunityCatalogItem[] = [];
+  elementosFiltrados: CommunityCatalogItem[] = [];
   loading = false;
   error = '';
   private loadRequest = 0;
@@ -116,10 +118,16 @@ export class CatalogoDinamico implements OnInit {
     return equivalencias[valor] || valor;
   }
 
-  constructor(private route: ActivatedRoute, private router: Router, private community: CommunityCatalogService) {}
+  constructor(
+    private route: ActivatedRoute,
+    private router: Router,
+    private community: CommunityCatalogService,
+    private changeDetector: ChangeDetectorRef,
+    private destroyRef: DestroyRef
+  ) {}
 
   ngOnInit(): void {
-    this.route.paramMap.subscribe(params => {
+    this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(params => {
       const slug = params.get('categoria')?.toLowerCase() || 'libros';
       const categoria = this.normalizarCategoria(slug);
 
@@ -152,6 +160,7 @@ export class CatalogoDinamico implements OnInit {
     const category = categoryMap[this.categoriaActual];
     if (!category) {
       this.elementos = [];
+      this.recomputeFiltrados();
       return;
     }
 
@@ -159,13 +168,18 @@ export class CatalogoDinamico implements OnInit {
     this.loading = true;
     this.error = '';
     this.elementos = [];
+    this.recomputeFiltrados();
+    this.changeDetector.markForCheck();
+    let timeoutId: ReturnType<typeof setTimeout> | undefined;
     try {
-      const timeout = new Promise<never>((_, reject) =>
-        setTimeout(() => reject(new Error('CATALOG_TIMEOUT')), 15000)
-      );
+      const timeout = new Promise<never>((_, reject) => {
+        timeoutId = setTimeout(() => reject(new Error('CATALOG_TIMEOUT')), 15000);
+      });
       const items = await Promise.race([this.community.list(category), timeout]);
       if (request !== this.loadRequest) return;
       this.elementos = items ?? [];
+      this.recomputeFiltrados();
+      this.changeDetector.markForCheck();
     } catch (error) {
       if (request !== this.loadRequest) return;
       console.error('Error cargando el catálogo comunitario:', error);
@@ -173,8 +187,14 @@ export class CatalogoDinamico implements OnInit {
         ? 'La conexión está tardando demasiado. Comprueba tu conexión e inténtalo de nuevo.'
         : 'No hemos podido cargar este catálogo. Revisa la conexión con Supabase e inténtalo de nuevo.';
       this.elementos = [];
+      this.recomputeFiltrados();
+      this.changeDetector.markForCheck();
     } finally {
-      if (request === this.loadRequest) this.loading = false;
+      if (timeoutId !== undefined) clearTimeout(timeoutId);
+      if (request === this.loadRequest) {
+        this.loading = false;
+        this.changeDetector.markForCheck();
+      }
     }
   }
 
@@ -183,9 +203,14 @@ export class CatalogoDinamico implements OnInit {
       .replace(/[\u0300-\u036f]/g, '').replace(/s$/, '').trim();
   }
 
-  get elementosFiltrados(): CommunityCatalogItem[] {
+  onBusquedaChange(value: string): void {
+    this.busqueda = value;
+    this.recomputeFiltrados();
+  }
+
+  recomputeFiltrados(): void {
     const query = this.busqueda.trim().toLocaleLowerCase();
-    return this.elementos.filter(item => {
+    this.elementosFiltrados = this.elementos.filter(item => {
       const details = Object.values(item.details ?? {}).join(' ');
       const tags = (item.genres ?? []).join(' ');
       const text = [
@@ -251,6 +276,17 @@ export class CatalogoDinamico implements OnInit {
 
   cambiarFiltro(filtro: string): void {
     this.filtroActual = filtro;
+    this.recomputeFiltrados();
+  }
+
+  quitarFiltros(): void {
+    this.filtroActual = 'Todos';
+    this.busqueda = '';
+    this.recomputeFiltrados();
+  }
+
+  onFiltroChange(value: string): void {
+    this.cambiarFiltro(value);
   }
 
   cambiarVista(vista: 'grid' | 'list'): void {

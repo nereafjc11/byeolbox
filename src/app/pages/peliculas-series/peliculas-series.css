@@ -131,3 +131,5 @@
 .view-switch button:nth-child(1)::before { content:"▦"; }
 .view-switch button:nth-child(2)::before { content:"☷"; }
 .view-switch button:focus-visible { outline:2px solid #9566bd; outline-offset:2px; }
+
+.skeleton-card{cursor:default;padding:6px}.skeleton-poster{display:block;aspect-ratio:2/3;border-radius:14px}.skeleton-line{display:block;width:100%;margin-bottom:8px}.skeleton-line.short{width:55%}

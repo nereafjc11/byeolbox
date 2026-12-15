@@ -6,9 +6,21 @@
   </a>
 
   @if (loading) {
-    <div class="state-panel">
-      <span class="loading-dot"></span>
-      Cargando ficha...
+    <div role="status">
+      <span class="bb-sr-only">Cargando ficha...</span>
+      <section class="detail-hero skeleton-hero" aria-hidden="true">
+        <div class="hero-content">
+          <span class="bb-sk bb-sk-poster poster-skeleton"></span>
+          <div class="hero-copy">
+            <span class="bb-sk bb-sk-pill skeleton-pill"></span>
+            <span class="bb-sk bb-sk-title skeleton-title"></span>
+            <span class="bb-sk bb-sk-text skeleton-line"></span>
+            <span class="bb-sk bb-sk-text skeleton-line short"></span>
+            <span class="bb-sk bb-sk-text skeleton-line"></span>
+            <span class="bb-sk bb-sk-button skeleton-button"></span>
+          </div>
+        </div>
+      </section>
     </div>
   } @else if (error && !content) {
     <div class="state-panel error" role="alert">
@@ -24,6 +36,8 @@
         <div class="hero-content">
           <img
             class="poster"
+            fetchpriority="high"
+            decoding="async"
             [src]="posterUrl"
             [alt]="'Póster de ' + title">
 
@@ -97,6 +111,8 @@
 
           <img
             class="poster"
+            fetchpriority="high"
+            decoding="async"
             [src]="posterUrl"
             [alt]="'Póster de ' + title">
 
@@ -132,11 +148,25 @@
       </section>
     }
 
-    <section class="detail-columns">
+    <nav class="detail-tabs" aria-label="Secciones de la ficha" role="tablist">
+      <button role="tab" [attr.aria-selected]="tab==='reviews'" (click)="tab='reviews'">Reseñas</button>
+      <button role="tab" [attr.aria-selected]="tab==='info'" (click)="tab='info'">Información</button>
+      <button role="tab" [attr.aria-selected]="tab==='lists'" (click)="tab='lists'">Listas</button>
+      <button role="tab" [attr.aria-selected]="tab==='community'" (click)="tab='community'">Comunidad</button>
+    </nav>
+
+    @if (tab === 'community') {
+      <section class="detail-panel" role="tabpanel">
+        <h2>Comunidad</h2>
+        <p class="empty-state">No hay una conversación específica asociada a esta ficha. Consulta las reseñas para conocer opiniones reales sobre este título.</p>
+      </section>
+    }
+
+    <section class="detail-columns" [hidden]="tab === 'community'">
 
       <div class="main-column">
 
-        <section class="detail-panel">
+        <section class="detail-panel" [hidden]="tab !== 'reviews'">
 
           <h2>Tu opinión</h2>
 
@@ -230,7 +260,7 @@
           </div>
         </section>
 
-        <section class="detail-panel community-reviews">
+        <section class="detail-panel community-reviews" [hidden]="tab !== 'reviews'">
 
           <div class="section-heading">
 
@@ -251,7 +281,30 @@
 
           </div>
 
-          @if (!reviews.length) {
+          @if (reviewsLoading) {
+            <div role="status">
+              <span class="bb-sr-only">Cargando reseñas...</span>
+              <div class="reviews-skeleton" aria-hidden="true">
+                <span class="bb-sk bb-sk-card skeleton-review"></span>
+                <span class="bb-sk bb-sk-card skeleton-review"></span>
+              </div>
+            </div>
+          } @else if (reviewsError) {
+
+            <p class="feedback error" role="alert">
+              {{ reviewsError }}
+            </p>
+
+            <button
+              type="button"
+              class="secondary-button full-button"
+              (click)="loadContent()">
+
+              Volver a cargar reseñas
+
+            </button>
+
+          } @else if (!reviews.length) {
 
             <p class="empty-state">
               Todavía no hay reseñas. ¡Puedes ser la primera en compartir tu opinión!
@@ -303,7 +356,7 @@
 
       <aside class="side-column">
 
-        <section class="detail-panel list-panel">
+        <section class="detail-panel list-panel" [hidden]="tab !== 'lists'">
 
           <h2>Mis listas</h2>
 
@@ -313,9 +366,13 @@
 
           @if (listsLoading) {
 
-            <p class="empty-state">
-              Cargando tus listas...
-            </p>
+            <div role="status">
+              <span class="bb-sr-only">Cargando tus listas...</span>
+              <div aria-hidden="true">
+                <span class="bb-sk bb-sk-text skeleton-list-line"></span>
+                <span class="bb-sk bb-sk-button skeleton-list-line"></span>
+              </div>
+            </div>
 
           } @else if (listsError) {
 
@@ -401,7 +458,7 @@
 
         </section>
 
-        <section class="detail-panel facts-panel">
+        <section class="detail-panel facts-panel" [hidden]="tab !== 'info'">
 
           <h2>Información</h2>
 

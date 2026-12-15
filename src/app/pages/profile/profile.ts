@@ -17,6 +17,27 @@ import { UserPreferencesService } from '../../services/user-preferences.service'
 import { IdentityHeader } from '../../layout/identity-header/identity-header';
 
 type SocialListType = 'followers' | 'following' | 'friends';
+type ProfileActivityKind = 'post' | 'review' | 'list' | 'favorite';
+
+interface ProfileActivity {
+  id: string;
+  kind: ProfileActivityKind;
+  created_at: string;
+  content?: string | null;
+  image_url?: string | null;
+  likeCount?: number;
+  commentCount?: number;
+  listName?: string;
+  description?: string | null;
+  review?: ContentReview & { displayTitle: string; displayImage: string | null };
+  favoriteTitle?: string;
+  favoriteImage?: string | null;
+}
+
+interface ActivityContentDisplay {
+  displayTitle: string;
+  displayImage: string | null;
+}
 
 @Component({
   selector: 'app-profile',
@@ -55,6 +76,7 @@ export class Profile implements OnInit, OnDestroy {
   isOwnProfile = true;
 
   myReviews: Array<ContentReview & { displayTitle: string; displayImage: string | null }> = [];
+  activity: ProfileActivity[] = [];
   reviewsLoading = false;
   reviewsError = '';
 
@@ -167,9 +189,13 @@ export class Profile implements OnInit, OnDestroy {
     this.socialListError = '';
     this.socialFollowStates = {};
     this.myReviews = [];
+    this.activity = [];
+    this.reviewsLoading = false;
     this.reviewsError = '';
 
     this.selectedFile = null;
+    this.followLoading = false;
+    this.socialFollowLoadingIds.clear();
 
     if (this.previewUrl) {
       URL.revokeObjectURL(this.previewUrl);
@@ -183,6 +209,7 @@ export class Profile implements OnInit, OnDestroy {
       } = await this.supabase.client.auth.getUser();
 
       if (error || !user) {
+        if (currentRequest !== this.loadRequest) return;
         await this.router.navigate(['/auth/login']);
         return;
       }
@@ -194,7 +221,7 @@ export class Profile implements OnInit, OnDestroy {
 
       if (this.isOwnProfile) {
         this.email = user.email ?? '';
-        this.profile = await this.profileService.getMyProfile();
+        this.profile = await this.profileService.getMyProfile(user.id);
 
         if (currentRequest !== this.loadRequest) return;
 
@@ -213,10 +240,12 @@ export class Profile implements OnInit, OnDestroy {
         this.coverUrl = this.profile.cover_url ?? '';
 
         if (!this.profile.display_name && registrationName) {
-          await this.profileService.updateMyProfile({
+          void this.profileService.updateMyProfile({
             username: this.username || null,
             display_name: registrationName,
             bio: this.bio || null,
+          }).catch(updateError => {
+            console.warn('No se pudo sincronizar el nombre del registro con el perfil:', updateError);
           });
         }
       } else {
@@ -243,34 +272,12 @@ export class Profile implements OnInit, OnDestroy {
 
       if (currentRequest !== this.loadRequest) return;
 
-      const [followers, following] = await Promise.all([
-        this.profileService.getFollowersCount(this.profile.id),
-        this.profileService.getFollowingCount(this.profile.id),
-      ]);
-
-      if (currentRequest !== this.loadRequest) return;
-
-      this.followersCount = followers;
-      this.followingCount = following;
-      this.mutualFriends = await this.profileService.getMutualFriends(this.profile.id);
-
-      const [lists, favorites, reviews] = await Promise.all([
-        this.profileService.getListsCount(this.profile.id),
-        this.profileService.getFavoritesCount(this.profile.id),
-        this.profileService.getReviewsCount(this.profile.id)
-      ]);
-      this.listsCount = lists;
-      this.favoritesCount = favorites;
-      this.reviewsCount = reviews;
-
-      if (this.isOwnProfile) {
-        await this.loadMyReviews();
-        if (currentRequest !== this.loadRequest) return;
-      }
-
-      if (!this.isOwnProfile) {
-        this.isFollowingUser = await this.profileService.isFollowing(this.profile.id);
-      }
+      // El perfil base basta para mostrar el shell. Actividad y datos sociales
+      // se cargan en paralelo sin retener la vista inicial.
+      this.loading = false;
+      this.changeDetector.markForCheck();
+      void this.loadProfileActivity(currentRequest);
+      void this.loadSupplementalProfileData(this.profile.id, currentRequest);
     } catch (error) {
       if (currentRequest !== this.loadRequest) return;
 
@@ -282,6 +289,35 @@ export class Profile implements OnInit, OnDestroy {
         this.changeDetector.detectChanges();
       }
     }
+  }
+
+  private async loadSupplementalProfileData(profileId: string, request: number): Promise<void> {
+    const results = await Promise.allSettled([
+      this.profileService.getProfileSocialSummary(profileId),
+      this.profileService.getListsCount(profileId),
+      this.profileService.getFavoritesCount(profileId),
+      this.isOwnProfile ? Promise.resolve(null) : this.profileService.isFollowing(profileId)
+    ]);
+    if (request !== this.loadRequest) return;
+
+    const [socialSummary, lists, favorites, followState] = results;
+    if (socialSummary.status === 'fulfilled') {
+      this.followersCount = socialSummary.value.followersCount;
+      this.followingCount = socialSummary.value.followingCount;
+      this.mutualFriends = socialSummary.value.mutualFriends;
+    } else {
+      console.warn('No se pudo cargar el resumen social del perfil:', socialSummary.reason);
+    }
+    if (lists.status === 'fulfilled') this.listsCount = lists.value;
+    else console.warn('No se pudo cargar el contador de listas:', lists.reason);
+    if (favorites.status === 'fulfilled') this.favoritesCount = favorites.value;
+    else console.warn('No se pudo cargar el contador de favoritos:', favorites.reason);
+    if (followState.status === 'fulfilled' && followState.value !== null) {
+      this.isFollowingUser = followState.value;
+    } else if (followState.status === 'rejected') {
+      console.warn('No se pudo consultar el estado de seguimiento:', followState.reason);
+    }
+    this.changeDetector.markForCheck();
   }
 
   // =====================================
@@ -333,21 +369,25 @@ export class Profile implements OnInit, OnDestroy {
 
       this.socialUsers = users;
 
-      const states = await Promise.all(
-        users
-          .filter((person) => person.id !== this.currentUserId)
-          .map(async (person) => ({
-            id: person.id,
-            following: await this.profileService.isFollowing(person.id),
-          })),
-      );
+      const idsToCheck = users
+        .filter((person) => person.id !== this.currentUserId)
+        .map((person) => person.id);
+      let states: Record<string, boolean> = {};
+      try {
+        states = idsToCheck.length
+          ? await this.profileService.getFollowingStates(idsToCheck)
+          : {};
+      } catch (statesError) {
+        if (requestId !== this.socialRequest) return;
+        // Users are already loaded; keep them visible with unknown
+        // (false) follow states instead of replacing the list with an error.
+        console.warn('No se pudieron consultar los estados de seguimiento de la lista social:', statesError);
+        states = {};
+      }
 
       if (requestId !== this.socialRequest) return;
 
-      this.socialFollowStates = {};
-      for (const state of states) {
-        this.socialFollowStates[state.id] = state.following;
-      }
+      this.socialFollowStates = { ...states };
     } catch (error) {
       if (requestId !== this.socialRequest) return;
 
@@ -380,33 +420,43 @@ export class Profile implements OnInit, OnDestroy {
   }
 
   async toggleSocialUserFollow(person: UserProfile): Promise<void> {
-    if (person.id === this.currentUserId || this.socialFollowLoadingIds.has(person.id)) {
+    const request = this.loadRequest;
+    const socialRequest = this.socialRequest;
+    const profileId = this.profile?.id;
+    const personId = person.id;
+    const isStale = () => request !== this.loadRequest || socialRequest !== this.socialRequest || this.profile?.id !== profileId;
+    if (personId === this.currentUserId || this.socialFollowLoadingIds.has(personId)) {
       return;
     }
 
-    const wasFollowing = !!this.socialFollowStates[person.id];
-    this.socialFollowLoadingIds.add(person.id);
+    const wasFollowing = !!this.socialFollowStates[personId];
+    this.socialFollowLoadingIds.add(personId);
     this.socialListError = '';
     this.changeDetector.detectChanges();
 
     try {
       if (wasFollowing) {
-        await this.profileService.unfollowUser(person.id);
-        this.socialFollowStates[person.id] = false;
+        await this.profileService.unfollowUser(personId);
+        if (isStale()) return;
+        this.socialFollowStates[personId] = false;
       } else {
-        await this.profileService.followUser(person.id);
-        this.socialFollowStates[person.id] = true;
+        await this.profileService.followUser(personId);
+        if (isStale()) return;
+        this.socialFollowStates[personId] = true;
       }
 
       if (this.isOwnProfile) {
         this.followingCount = Math.max(0, this.followingCount + (wasFollowing ? -1 : 1));
       }
     } catch (error) {
+      if (isStale()) return;
       console.error('Error al actualizar seguimiento desde la lista:', error);
       this.socialListError = 'No hemos podido actualizar el seguimiento. Inténtalo de nuevo.';
     } finally {
-      this.socialFollowLoadingIds.delete(person.id);
-      this.changeDetector.detectChanges();
+      if (!isStale()) {
+        this.socialFollowLoadingIds.delete(personId);
+        this.changeDetector.detectChanges();
+      }
     }
   }
 
@@ -421,7 +471,11 @@ export class Profile implements OnInit, OnDestroy {
   // =====================================
 
   async toggleFollow(): Promise<void> {
-    if (!this.profile || this.isOwnProfile || this.followLoading) {
+    const request = this.loadRequest;
+    const profileId = this.profile?.id;
+    const wasFollowing = this.isFollowingUser;
+    const isStale = () => request !== this.loadRequest || this.profile?.id !== profileId;
+    if (!profileId || this.isOwnProfile || this.followLoading) {
       return;
     }
 
@@ -429,21 +483,26 @@ export class Profile implements OnInit, OnDestroy {
     this.errorMessage = '';
 
     try {
-      if (this.isFollowingUser) {
-        await this.profileService.unfollowUser(this.profile.id);
+      if (wasFollowing) {
+        await this.profileService.unfollowUser(profileId);
+        if (isStale()) return;
         this.isFollowingUser = false;
         this.followersCount = Math.max(0, this.followersCount - 1);
       } else {
-        await this.profileService.followUser(this.profile.id);
+        await this.profileService.followUser(profileId);
+        if (isStale()) return;
         this.isFollowingUser = true;
         this.followersCount++;
       }
     } catch (error) {
+      if (isStale()) return;
       console.error('Error al actualizar seguimiento:', error);
       this.errorMessage = 'No hemos podido actualizar el seguimiento. Inténtalo de nuevo.';
     } finally {
-      this.followLoading = false;
-      this.changeDetector.detectChanges();
+      if (!isStale()) {
+        this.followLoading = false;
+        this.changeDetector.detectChanges();
+      }
     }
   }
 
@@ -706,64 +765,226 @@ export class Profile implements OnInit, OnDestroy {
   }
 
   // =====================================
-  // MIS RESEÑAS
+  // ACTIVIDAD DEL PERFIL
   // =====================================
 
-  async loadMyReviews(): Promise<void> {
-    if (!this.isOwnProfile) return;
-
+  async loadProfileActivity(request = this.loadRequest): Promise<void> {
+    const profileId = this.profile?.id;
+    if (!profileId) return;
     this.reviewsLoading = true;
     this.reviewsError = '';
+    this.activity = [];
+    this.changeDetector.markForCheck();
 
+    const reports: string[] = [];
     try {
-      const reviews = await this.reviewsService.getMyReviews();
+      const results = await Promise.allSettled([
+        this.reviewsService.getReviewsForUser(profileId),
+        this.loadProfilePosts(profileId),
+        this.loadProfileLists(profileId),
+        this.isOwnProfile ? this.loadProfileFavorites(profileId) : Promise.resolve([])
+      ]);
+      if (request !== this.loadRequest) return;
 
-      this.myReviews = await Promise.all(
-        reviews.map(async (review) => {
-          let displayTitle =
-            review.content_type === 'tv'
-              ? 'Serie'
-              : review.content_type === 'movie'
-                ? 'Película'
-                : review.content_type;
-          let displayImage: string | null = null;
+      const [reviewsResult, postsResult, listsResult, favoritesResult] = results;
+      const reviews = reviewsResult.status === 'fulfilled' ? reviewsResult.value : [];
+      const posts = postsResult.status === 'fulfilled' ? postsResult.value : [];
+      const lists = listsResult.status === 'fulfilled' ? listsResult.value : [];
+      const favorites = favoritesResult.status === 'fulfilled' ? favoritesResult.value : [];
+      if (reviewsResult.status === 'rejected') reports.push('reseñas');
+      if (postsResult.status === 'rejected') reports.push('publicaciones');
+      if (listsResult.status === 'rejected') reports.push('listas');
+      if (favoritesResult.status === 'rejected') reports.push('favoritos');
 
-          try {
-            if (review.content_source === 'tmdb') {
-              const tmdbType: 'movie' | 'tv' = review.content_type === 'tv' ? 'tv' : 'movie';
+      const uniqueReviews = new Map<string, ContentReview>();
+      for (const review of reviews) {
+        const key = `${review.user_id}|${review.content_source}|${review.content_type}|${review.content_id}`;
+        const current = uniqueReviews.get(key);
+        const reviewDate = new Date(review.updated_at || review.created_at).getTime();
+        const currentDate = current ? new Date(current.updated_at || current.created_at).getTime() : -Infinity;
+        if (!current || reviewDate > currentDate) uniqueReviews.set(key, review);
+      }
+      this.myReviews = [...uniqueReviews.values()].map(review => ({
+        ...review,
+        displayTitle: this.contentTypeLabel(review.content_type),
+        displayImage: null
+      }));
+      this.reviewsCount = this.myReviews.length;
 
-              const content = await this.tmdb.getDetails(Number(review.content_id), tmdbType);
-              displayTitle = content.title || content.name || displayTitle;
-              const imagePath = content.backdrop_path || content.poster_path;
-              displayImage = imagePath
-                ? `https://image.tmdb.org/t/p/w780${imagePath}`
-                : null;
-            } else {
-              const content = await this.communityCatalog.getById(review.content_id);
-              const item = content as any;
-              displayTitle = item?.title || displayTitle;
-              displayImage =
-                item?.backdrop_url ||
-                item?.cover_url ||
-                item?.poster_url ||
-                item?.image_url ||
-                (item?.backdrop_path ? `https://image.tmdb.org/t/p/w780${item.backdrop_path}` : null) ||
-                (item?.poster_path ? `https://image.tmdb.org/t/p/w500${item.poster_path}` : null);
-            }
-          } catch (error) {
-            console.warn('No se pudo recuperar el título de una reseña:', error);
-          }
+      this.activity = [
+        ...posts.map(post => ({
+          id: `post-${post.id}`, kind: 'post' as const, created_at: post.created_at,
+          content: post.content, image_url: post.image_url,
+          likeCount: post.likeCount, commentCount: post.commentCount
+        })),
+        ...this.myReviews.map(review => ({
+          id: `review-${review.id}`, kind: 'review' as const,
+          created_at: review.updated_at || review.created_at, review
+        })),
+        ...lists.map(list => ({
+          id: `list-${list.id}`, kind: 'list' as const, created_at: list.created_at,
+          listName: list.name, description: list.description
+        })),
+        ...favorites.map(favorite => ({
+          id: `favorite-${favorite.id}`, kind: 'favorite' as const, created_at: favorite.created_at,
+          favoriteTitle: favorite.displayTitle, favoriteImage: favorite.displayImage
+        }))
+      ].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+      this.reviewsError = reports.length
+        ? `No se pudieron cargar ${reports.join(', ')}. El resto de la actividad sigue disponible.`
+        : '';
+      this.changeDetector.markForCheck();
 
-          return { ...review, displayTitle, displayImage };
-        }),
-      );
-    } catch (error) {
-      console.error('Error al cargar mis reseñas:', error);
-      this.reviewsError = 'No hemos podido cargar tus reseñas. Inténtalo de nuevo.';
+      // No bloquees el perfil ni el primer render mientras se resuelven datos externos.
+      void this.enrichActivityContent(request, this.myReviews, favorites);
     } finally {
-      this.reviewsLoading = false;
-      this.changeDetector.detectChanges();
+      if (request === this.loadRequest) {
+        this.reviewsLoading = false;
+        this.changeDetector.markForCheck();
+      }
     }
+  }
+
+  private async loadProfilePosts(profileId: string): Promise<Array<{
+    id: string; content: string | null; image_url: string | null; created_at: string;
+    likeCount?: number; commentCount?: number;
+  }>> {
+    let query = this.supabase.client.from('posts')
+      .select('id,content,image_url,created_at,is_public')
+      .eq('user_id', profileId);
+    if (!this.isOwnProfile) query = query.eq('is_public', true);
+    const { data, error } = await query.order('created_at', { ascending: false });
+    if (error) throw error;
+    const rows = data ?? [];
+    const ids = rows.map(row => row.id);
+    if (!ids.length) return [];
+    const [likes, comments] = await Promise.all([
+      this.supabase.client.from('post_likes').select('post_id').in('post_id', ids),
+      this.supabase.client.from('post_comments').select('post_id').in('post_id', ids)
+    ]);
+    if (likes.error) console.warn('No se pudieron consultar los me gusta de las publicaciones:', likes.error);
+    if (comments.error) console.warn('No se pudieron consultar los comentarios de las publicaciones:', comments.error);
+    const likeCounts = new Map<string, number>();
+    const commentCounts = new Map<string, number>();
+    if (!likes.error) {
+      for (const row of likes.data ?? []) likeCounts.set(row.post_id, (likeCounts.get(row.post_id) ?? 0) + 1);
+    }
+    if (!comments.error) {
+      for (const row of comments.data ?? []) commentCounts.set(row.post_id, (commentCounts.get(row.post_id) ?? 0) + 1);
+    }
+    return rows.map(row => ({
+      id: row.id, content: row.content, image_url: row.image_url, created_at: row.created_at,
+      likeCount: likes.error ? undefined : likeCounts.get(row.id) ?? 0,
+      commentCount: comments.error ? undefined : commentCounts.get(row.id) ?? 0
+    }));
+  }
+
+  private async loadProfileLists(profileId: string): Promise<Array<{
+    id: string; name: string; description: string | null; created_at: string;
+  }>> {
+    let query = this.supabase.client.from('user_lists')
+      .select('id,name,description,created_at,is_public')
+      .eq('user_id', profileId);
+    if (!this.isOwnProfile) query = query.eq('is_public', true);
+    const { data, error } = await query.order('created_at', { ascending: false });
+    if (error) throw error;
+    return data ?? [];
+  }
+
+  private async loadProfileFavorites(profileId: string): Promise<Array<{
+    id: string; content_source: string; content_type: string; content_id: string; created_at: string;
+    displayTitle: string; displayImage: string | null;
+  }>> {
+    const { data, error } = await this.supabase.client.from('content_favorites')
+      .select('id,content_source,content_type,content_id,created_at')
+      .eq('user_id', profileId).order('created_at', { ascending: false });
+    if (error) throw error;
+    const seenFavorites = new Set<string>();
+    return (data ?? []).filter(favorite => {
+      const key = `${favorite.content_source}|${favorite.content_type}|${favorite.content_id}`;
+      if (seenFavorites.has(key)) return false;
+      seenFavorites.add(key);
+      return true;
+    }).map(favorite => ({
+      ...favorite,
+      displayTitle: this.contentTypeLabel(favorite.content_type),
+      displayImage: null
+    }));
+  }
+
+  private contentTypeLabel(contentType: string): string {
+    return contentType === 'tv' ? 'Serie'
+      : contentType === 'movie' ? 'Película' : contentType;
+  }
+
+  private async enrichActivityContent(
+    request: number,
+    reviews: Array<ContentReview & { displayTitle: string; displayImage: string | null }>,
+    favorites: Array<{
+      id: string; content_source: string; content_type: string; content_id: string; created_at: string;
+      displayTitle: string; displayImage: string | null;
+    }>
+  ): Promise<void> {
+    const references = new Map<string, { source: string; type: string; id: string }>();
+    for (const entry of [...reviews, ...favorites]) {
+      const key = `${entry.content_source}|${entry.content_type}|${entry.content_id}`;
+      references.set(key, { source: entry.content_source, type: entry.content_type, id: entry.content_id });
+    }
+
+    const displays = new Map<string, ActivityContentDisplay>();
+    await Promise.all([...references].map(async ([key, reference]) => {
+      let display: ActivityContentDisplay = {
+        displayTitle: this.contentTypeLabel(reference.type),
+        displayImage: null
+      };
+      try {
+        if (reference.source === 'tmdb') {
+          const type: 'movie' | 'tv' = reference.type === 'tv' ? 'tv' : 'movie';
+          const content = await this.tmdb.getDetails(Number(reference.id), type);
+          display = {
+            displayTitle: content.title || content.name || display.displayTitle,
+            displayImage: content.backdrop_path || content.poster_path
+              ? `https://image.tmdb.org/t/p/w780${content.backdrop_path || content.poster_path}`
+              : null
+          };
+        } else if (reference.source === 'community') {
+          const content = await this.communityCatalog.getById(reference.id);
+          display = {
+            displayTitle: content?.title || display.displayTitle,
+          displayImage: content?.poster_url ?? null
+          };
+        }
+      } catch { /* La actividad ya se muestra con título de categoría. */ }
+      displays.set(key, display);
+    }));
+
+    if (request !== this.loadRequest) return;
+    const applyDisplay = <T extends { content_source: string; content_type: string; content_id: string }>(
+      item: T
+    ): T & ActivityContentDisplay => ({
+      ...item,
+      ...(displays.get(`${item.content_source}|${item.content_type}|${item.content_id}`)
+        ?? { displayTitle: this.contentTypeLabel(item.content_type), displayImage: null })
+    });
+    this.myReviews = this.myReviews.map(review => applyDisplay(review));
+    this.activity = this.activity.map(entry => {
+      if (entry.kind === 'review' && entry.review) {
+        return { ...entry, review: applyDisplay(entry.review) };
+      }
+      if (entry.kind === 'favorite') {
+        const favorite = favorites.find(item => `favorite-${item.id}` === entry.id);
+        if (favorite) {
+          const display = displays.get(`${favorite.content_source}|${favorite.content_type}|${favorite.content_id}`);
+          return {
+            ...entry,
+            favoriteTitle: display?.displayTitle ?? entry.favoriteTitle,
+            favoriteImage: display?.displayImage ?? null
+          };
+        }
+      }
+      return entry;
+    });
+    this.changeDetector.markForCheck();
   }
 
   openReviewedContent(review: ContentReview): void {

@@ -19,6 +19,12 @@ export interface UserProfile {
   updated_at: string;
 }
 
+export interface ProfileSocialSummary {
+  followersCount: number;
+  followingCount: number;
+  mutualFriends: UserProfile[];
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -28,20 +34,30 @@ export class ProfileService {
     private supabaseService: SupabaseService
   ) {}
 
-  async getMyProfile(): Promise<UserProfile> {
-    const {
-      data: { user },
-      error: userError
-    } = await this.supabaseService.client.auth.getUser();
+  async getMyProfile(userId?: string): Promise<UserProfile> {
+    let profileUserId = userId;
 
-    if (userError || !user) {
+    if (profileUserId === undefined) {
+      const {
+        data: { user },
+        error: userError
+      } = await this.supabaseService.client.auth.getUser();
+
+      if (userError || !user) {
+        throw new Error('No hay ninguna usuaria autenticada.');
+      }
+
+      profileUserId = user.id;
+    }
+
+    if (!profileUserId.trim()) {
       throw new Error('No hay ninguna usuaria autenticada.');
     }
 
     const { data, error } = await this.supabaseService.client
       .from('profiles')
       .select('id, username, display_name, avatar_url, bio, cover_url, country, location, interests, website_url, birthday_date, is_private, created_at, updated_at')
-      .eq('id', user.id)
+      .eq('id', profileUserId)
       .single();
 
     if (error) {
@@ -268,6 +284,32 @@ export class ProfileService {
     return !!data;
   }
 
+  async getFollowingStates(userIds: string[]): Promise<Record<string, boolean>> {
+    const uniqueIds = [...new Set(userIds)].filter(Boolean);
+    const states: Record<string, boolean> = {};
+    for (const id of uniqueIds) states[id] = false;
+    if (!uniqueIds.length) return states;
+
+    const user = await this.supabaseService.getCurrentUser();
+    if (!user) return states;
+
+    const { data, error } = await this.supabaseService.client
+      .from('follows')
+      .select('following_id')
+      .eq('follower_id', user.id)
+      .in('following_id', uniqueIds);
+
+    if (error) {
+      console.error('Error comprobando seguimientos:', error);
+      throw error;
+    }
+
+    for (const row of data ?? []) {
+      states[row.following_id] = true;
+    }
+    return states;
+  }
+
   // =====================================
   // CONTADORES
   // =====================================
@@ -298,6 +340,62 @@ export class ProfileService {
     }
 
     return count ?? 0;
+  }
+
+  async getProfileSocialSummary(userId: string): Promise<ProfileSocialSummary> {
+    const [followersResult, followingResult] = await Promise.all([
+      this.supabaseService.client
+        .from('follows')
+        .select('follower_id', { count: 'exact' })
+        .eq('following_id', userId)
+        .order('created_at', { ascending: false }),
+      this.supabaseService.client
+        .from('follows')
+        .select('following_id', { count: 'exact' })
+        .eq('follower_id', userId)
+        .order('created_at', { ascending: false })
+    ]);
+
+    if (followersResult.error) {
+      console.error('Error obteniendo resumen de seguidores:', followersResult.error);
+      throw followersResult.error;
+    }
+
+    if (followingResult.error) {
+      console.error('Error obteniendo resumen de seguidos:', followingResult.error);
+      throw followingResult.error;
+    }
+
+    const followerIds = (followersResult.data ?? []).map(item => item.follower_id);
+    const followingIds = (followingResult.data ?? []).map(item => item.following_id);
+    const followerIdSet = new Set(followerIds);
+    const mutualIds = followingIds.filter(id => followerIdSet.has(id));
+    const uniqueIds = [...new Set([...followerIds, ...followingIds])];
+
+    let profileMap = new Map<string, UserProfile>();
+    if (uniqueIds.length) {
+      const { data: profiles, error: profilesError } = await this.supabaseService.client
+        .from('profiles')
+        .select('id, username, display_name, avatar_url, bio, cover_url, country, location, interests, website_url, birthday_date, is_private, created_at, updated_at')
+        .in('id', uniqueIds);
+
+      if (profilesError) {
+        console.error('Error obteniendo perfiles para el resumen social:', profilesError);
+        throw profilesError;
+      }
+
+      profileMap = new Map(
+        (profiles ?? []).map(profile => [profile.id, profile as UserProfile])
+      );
+    }
+
+    return {
+      followersCount: followersResult.count ?? 0,
+      followingCount: followingResult.count ?? 0,
+      mutualFriends: mutualIds
+        .map(id => profileMap.get(id))
+        .filter((profile): profile is UserProfile => !!profile)
+    };
   }
 
   /**

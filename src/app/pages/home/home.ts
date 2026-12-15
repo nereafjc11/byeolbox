@@ -36,6 +36,16 @@ interface FeedComment {
   profile?: FeedProfile;
 }
 
+interface HomeDiscoveryItem {
+  id: string;
+  title: string;
+  content_type: string;
+  category_slug: string;
+  poster_url: string | null;
+  release_year: number | null;
+  tmdb_id: number | null;
+}
+
 interface FeedItem {
   id: string;
   type: ActivityType;
@@ -69,6 +79,14 @@ interface FeedItem {
   listName?: string;
 }
 
+interface RecentFriendPost {
+  id: string;
+  image_url: string;
+  content: string | null;
+  created_at: string;
+  profile: FeedProfile;
+}
+
 @Component({
   selector: 'app-home',
   standalone: true,
@@ -84,6 +102,9 @@ export class Home implements OnInit {
   private categoriesService = inject(CategoriesService);
   private preferencesService = inject(UserPreferencesService);
   myCategories: any[] = [];
+  discoveryItems: HomeDiscoveryItem[] = [];
+  recentFriendPosts: RecentFriendPost[] = [];
+  recentFriendsError = false;
 
   email = '';
   userId = '';
@@ -92,6 +113,7 @@ export class Home implements OnInit {
   suggestedProfiles: SuggestedProfile[] = [];
   followingProfileIds = new Set<string>();
   loading = true;
+  private feedRequestId = 0;
   posting = false;
   showComposer = false;
   newPostContent = '';
@@ -201,6 +223,11 @@ export class Home implements OnInit {
     return 'Valora películas, series, libros o música para encontrar personas con gustos parecidos.';
   }
 
+  isFeaturePost(post: FeedItem): boolean {
+    return (post.type === 'review' && !!post.posterUrl && (post.review_text?.trim().length ?? 0) >= 180) ||
+      (post.type === 'list' && (post.description?.trim().length ?? 0) >= 220);
+  }
+
   async ngOnInit(): Promise<void> {
         this.loadingCategories = true;
 
@@ -214,7 +241,7 @@ export class Home implements OnInit {
       this.userId = data.session.user.id;
       this.email = data.session.user.email ?? '';
       this.cdr.markForCheck();
-      await Promise.all([this.loadMyCategories(), this.loadFeed()]);
+      await Promise.all([this.loadMyCategories(), this.loadFeed(), this.loadRecentFriendPosts()]);
     } catch (error) {
       console.error('Error inicializando Inicio:', error);
       this.errorMessage = 'No se ha podido iniciar la página.';
@@ -234,6 +261,7 @@ export class Home implements OnInit {
       this.myCategories = allCategories.filter(category =>
         selectedIds.includes(Number(category.id))
       );
+      await this.loadMyDiscoveries();
     } catch (error) {
       console.error('Error cargando los intereses de Inicio:', error);
       this.myCategories = [];
@@ -241,6 +269,62 @@ export class Home implements OnInit {
       this.loadingCategories = false;
       this.cdr.markForCheck();
     }
+  }
+
+  private async loadMyDiscoveries(): Promise<void> {
+    this.discoveryItems = [];
+    if (!this.myCategories.length) return;
+
+    const categorySlugs = [...new Set(this.myCategories.map(category => {
+      const route = this.getCategoryRoute(category);
+      if (route[0] === '/peliculas-series') return 'peliculas-series';
+      return route[1] || category.slug;
+    }).filter(Boolean))];
+
+    if (!categorySlugs.length) return;
+
+    try {
+      const { data, error } = await this.supabase.client
+        .from('community_catalog_items')
+        .select('id,title,content_type,category_slug,poster_url,release_year,tmdb_id')
+        .in('category_slug', categorySlugs)
+        .order('created_at', { ascending: false })
+        .limit(12);
+
+      if (error) throw error;
+
+      const items = (data ?? []) as HomeDiscoveryItem[];
+      this.discoveryItems = await Promise.all(items.map(item => this.enrichDiscoveryImage(item)));
+    } catch (error) {
+      console.error('Error cargando descubrimientos de Inicio:', error);
+      this.discoveryItems = [];
+    }
+    this.cdr.markForCheck();
+  }
+
+  private resolveCommunityPoster(value: string | null): string | null {
+    if (!value) return null;
+    const url = value.trim();
+    if (!url) return null;
+    if (/^https?:\/\//i.test(url) || url.startsWith('data:image/')) return url;
+    if (url.startsWith('/')) return this.tmdb.getPoster(url);
+    return this.supabase.client.storage
+      .from('community-posters')
+      .getPublicUrl(url).data.publicUrl;
+  }
+
+  private async enrichDiscoveryImage(item: HomeDiscoveryItem): Promise<HomeDiscoveryItem> {
+    item.poster_url = this.resolveCommunityPoster(item.poster_url);
+    if (item.poster_url || !item.tmdb_id) return item;
+
+    const type = item.content_type === 'movie' ? 'movie' : 'tv';
+    try {
+      const details = await this.tmdb.getDetails(Number(item.tmdb_id), type);
+      if (details?.poster_path) item.poster_url = this.tmdb.getPoster(details.poster_path);
+    } catch (error) {
+      console.warn('No se pudo recuperar el póster de:', item.title, error);
+    }
+    return item;
   }
 
   async changeTab(tab: FeedTab): Promise<void> {
@@ -270,6 +354,55 @@ export class Home implements OnInit {
     const friends = following.filter(id => followers.includes(id));
 
     return { following, followers, friends };
+  }
+
+  private async loadRecentFriendPosts(): Promise<void> {
+    this.recentFriendPosts = [];
+    this.recentFriendsError = false;
+    try {
+      const { friends } = await this.getFollowData();
+      if (!friends.length) return;
+
+      const [{ data: profiles, error: profilesError }, { data: posts, error: postsError }] =
+        await Promise.all([
+          this.supabase.client.from('profiles')
+            .select('id,username,display_name,avatar_url')
+            .in('id', friends),
+          this.supabase.client.from('posts')
+            .select('id,user_id,image_url,content,created_at,is_public')
+            .in('user_id', friends)
+            .eq('is_public', true)
+            .not('image_url', 'is', null)
+            .neq('image_url', '')
+            .order('created_at', { ascending: false })
+            .limit(30)
+        ]);
+      if (profilesError) throw profilesError;
+      if (postsError) throw postsError;
+
+      const profileMap = new Map<string, FeedProfile>(
+        (profiles ?? []).map(profile => [profile.id, profile as FeedProfile])
+      );
+      this.recentFriendPosts = (posts ?? [])
+        .map(post => {
+          const profile = profileMap.get(post.user_id);
+          if (typeof post.image_url !== 'string' || !post.image_url.trim() || !profile) return null;
+          return {
+            id: post.id,
+            image_url: post.image_url,
+            content: post.content,
+            created_at: post.created_at,
+            profile
+          } satisfies RecentFriendPost;
+        })
+        .filter((post): post is RecentFriendPost => post !== null)
+        .slice(0, 8);
+    } catch (error) {
+      console.warn('No se pudo cargar la actividad reciente de amistades:', error);
+      this.recentFriendsError = true;
+    } finally {
+      this.cdr.markForCheck();
+    }
   }
 
   private async getTargetUserIds(): Promise<string[]> {
@@ -395,6 +528,10 @@ export class Home implements OnInit {
       return;
     }
 
+    const requestId = ++this.feedRequestId;
+    const requestTab = this.activeTab;
+    const isCurrentRequest = (): boolean => requestId === this.feedRequestId;
+
     this.loading = true;
     this.errorMessage = '';
     this.cdr.markForCheck();
@@ -405,14 +542,32 @@ export class Home implements OnInit {
       // Amigos o Mi actividad.
       await this.loadSuggestedProfiles();
 
+      if (!isCurrentRequest()) return;
+
       const userIds = await this.getTargetUserIds();
+
+      if (!isCurrentRequest()) return;
 
       if (!userIds.length) {
         this.posts = [];
         return;
       }
 
-      const isMine = this.activeTab === 'mine';
+      const isMine = requestTab === 'mine';
+      let postsQuery = this.supabase.client
+        .from('posts')
+        .select('id,user_id,content,image_url,content_source,content_type,content_id,is_public,created_at')
+        .in('user_id', userIds);
+      if (!isMine) {
+        postsQuery = postsQuery.eq('is_public', true);
+      }
+      let listsQuery = this.supabase.client
+        .from('user_lists')
+        .select('id,user_id,name,description,is_public,created_at,updated_at')
+        .in('user_id', userIds);
+      if (!isMine) {
+        listsQuery = listsQuery.eq('is_public', true);
+      }
 
       const [profilesResult, postsResult, reviewsResult, listsResult, favoritesResult] =
         await Promise.all([
@@ -421,10 +576,7 @@ export class Home implements OnInit {
             .select('id,username,display_name,avatar_url,is_private')
             .in('id', userIds),
 
-          this.supabase.client
-            .from('posts')
-            .select('id,user_id,content,image_url,content_source,content_type,content_id,is_public,created_at')
-            .in('user_id', userIds)
+          postsQuery
             .order('created_at', { ascending: false })
             .limit(60),
 
@@ -435,10 +587,7 @@ export class Home implements OnInit {
             .order('created_at', { ascending: false })
             .limit(60),
 
-          this.supabase.client
-            .from('user_lists')
-            .select('id,user_id,name,description,is_public,created_at,updated_at')
-            .in('user_id', userIds)
+          listsQuery
             .order('created_at', { ascending: false })
             .limit(40),
 
@@ -580,15 +729,22 @@ export class Home implements OnInit {
         new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
       );
 
+      if (!isCurrentRequest()) return;
+
       this.posts = items.slice(0, 100);
       await this.enrichReviewTitles();
+
+      if (!isCurrentRequest()) return;
     } catch (error) {
       console.error('Error cargando la actividad de Byeolbox:', error);
+      if (!isCurrentRequest()) return;
       this.errorMessage = 'No hemos podido cargar la actividad. Comprueba los permisos de Supabase y vuelve a intentarlo.';
       this.posts = [];
     } finally {
-      this.loading = false;
-      this.cdr.markForCheck();
+      if (isCurrentRequest()) {
+        this.loading = false;
+        this.cdr.markForCheck();
+      }
     }
   }
 
@@ -606,23 +762,104 @@ export class Home implements OnInit {
     return `${labels[type] ?? 'Contenido'} · ${id}`;
   }
 
+  getContentRoute(post: FeedItem): string[] | null {
+    if (!post.content_id) return null;
+
+    if (
+      post.content_source === 'tmdb' &&
+      (post.content_type === 'movie' || post.content_type === 'tv') &&
+      /^\d+$/.test(post.content_id)
+    ) {
+      return ['/contenido', post.content_type, post.content_id];
+    }
+
+    if (post.content_source === 'community') {
+      return ['/ficha-comunidad', post.content_id];
+    }
+
+    return null;
+  }
+
+  openReviewCard(event: MouseEvent | KeyboardEvent, post: FeedItem): void {
+    if (post.type !== 'review') return;
+
+    const target = event.target;
+    if (target instanceof Element && target.closest('a, button, input, textarea, select, [contenteditable="true"]')) {
+      return;
+    }
+
+    if (event instanceof KeyboardEvent && event.repeat) return;
+
+    const route = this.getContentRoute(post);
+    if (!route) return;
+
+    if (event instanceof KeyboardEvent) event.preventDefault();
+    void this.router.navigate(route);
+  }
+
+  onReviewCardKeydown(event: KeyboardEvent, post: FeedItem): void {
+    if (event.target !== event.currentTarget) return;
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    this.openReviewCard(event, post);
+  }
+
+  getProfileRoute(post: FeedItem): string[] | null {
+    const userId = post.user_id?.trim();
+    return userId ? ['/profile', userId] : null;
+  }
+
   private async enrichReviewTitles(): Promise<void> {
-    const reviews = this.posts.filter(item =>
-      (item.type === 'review' || item.type === 'favorite') &&
-      item.content_source === 'tmdb' &&
-      item.content_id
+    const contentItems = this.posts.filter(item =>
+      (item.type === 'review' || item.type === 'favorite') && item.content_id
     );
 
-    await Promise.all(reviews.map(async item => {
+    const tmdbItems = contentItems.filter(item => item.content_source === 'tmdb');
+    const communityItems = contentItems.filter(item => item.content_source === 'community');
+
+    await Promise.all(tmdbItems.map(async item => {
       try {
-        const type = item.content_type === 'tv' ? 'tv' : 'movie';
+        const type = item.content_type === 'tv' || item.content_type === 'anime' ? 'tv' : 'movie';
         const details = await this.tmdb.getDetails(Number(item.content_id), type);
         item.title = details?.title || details?.name || item.title;
-        item.posterUrl = this.tmdb.getPoster(details?.poster_path ?? null);
+        item.posterUrl = details?.poster_path
+          ? this.tmdb.getPoster(details.poster_path)
+          : null;
       } catch {
-        // Si TMDB no responde, se conserva el tipo y el identificador.
+        // Si TMDB no responde, se conserva la información que ya tenemos.
       }
     }));
+
+    if (communityItems.length) {
+      try {
+        const ids = [...new Set(communityItems.map(item => item.content_id!).filter(Boolean))];
+        const { data, error } = await this.supabase.client
+          .from('community_catalog_items')
+          .select('id,title,poster_url,content_type,tmdb_id')
+          .in('id', ids);
+
+        if (error) throw error;
+
+        const catalogMap = new Map((data ?? []).map(row => [row.id, row]));
+        await Promise.all(communityItems.map(async item => {
+          const catalogItem = catalogMap.get(item.content_id!);
+          if (!catalogItem) return;
+          item.title = catalogItem.title || item.title;
+          item.posterUrl = this.resolveCommunityPoster(catalogItem.poster_url);
+
+          if (!item.posterUrl && catalogItem.tmdb_id) {
+            try {
+              const type = catalogItem.content_type === 'movie' ? 'movie' : 'tv';
+              const details = await this.tmdb.getDetails(Number(catalogItem.tmdb_id), type);
+              if (details?.poster_path) item.posterUrl = this.tmdb.getPoster(details.poster_path);
+            } catch {
+              // La ficha conserva el título aunque TMDB no devuelva imagen.
+            }
+          }
+        }));
+      } catch (error) {
+        console.warn('No se pudieron enriquecer las fichas de la comunidad:', error);
+      }
+    }
   }
 
   async followSuggested(profile: SuggestedProfile): Promise<void> {
@@ -757,9 +994,12 @@ export class Home implements OnInit {
 
   async sharePost(post: FeedItem): Promise<void> {
     const shareUrl = `${window.location.origin}${window.location.pathname}#post-${post.id}`;
+    const sharedTitle = post.type === 'review' && post.title ? `: ${post.title}` : '';
     const shareData = {
-      title: 'Byeolbox',
-      text: 'Mira esta publicación en Byeolbox',
+      title: post.type === 'review' ? `Reseña en Byeolbox${sharedTitle}` : 'Byeolbox',
+      text: post.type === 'review'
+        ? `Mira esta reseña${sharedTitle} en Byeolbox`
+        : 'Mira esta publicación en Byeolbox',
       url: shareUrl
     };
 

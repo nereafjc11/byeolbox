@@ -37,6 +37,20 @@ export interface CreateCommunityItemInput {
 export class CommunityCatalogService {
   private readonly table = 'community_catalog_items';
   private readonly bucket = 'community-posters';
+  private static readonly TTL_MS = 60_000;
+  private readonly listCache = new Map<string, { expiresAt: number; data: CommunityCatalogItem[] }>();
+  private readonly listInFlight = new Map<string, Promise<CommunityCatalogItem[]>>();
+  private readonly byIdCache = new Map<string, { expiresAt: number; data: CommunityCatalogItem | null }>();
+  private readonly byIdInFlight = new Map<string, Promise<CommunityCatalogItem | null>>();
+  private cacheGeneration = 0;
+
+  private invalidateCaches(): void {
+    this.cacheGeneration++;
+    this.listCache.clear();
+    this.byIdCache.clear();
+    this.listInFlight.clear();
+    this.byIdInFlight.clear();
+  }
 
   constructor(private supabase: SupabaseService) {}
 
@@ -124,28 +138,67 @@ export class CommunityCatalogService {
     );
   }
 
-  async list(category: CommunityCategory) {
-    const { data, error } = await this.supabase.client
-      .from(this.table)
-      .select('*')
-      .eq('category_slug', this.categorySlug(category))
-      .eq('content_type', category)
-      .order('created_at', { ascending: false })
-      .limit(60);
+  async list(category: CommunityCategory): Promise<CommunityCatalogItem[]> {
+    const key = category;
+    const cached = this.listCache.get(key);
+    if (cached && cached.expiresAt > Date.now()) return cached.data;
+    const inFlight = this.listInFlight.get(key);
+    if (inFlight) return inFlight;
 
-    if (error) throw error;
-    return (data ?? []) as CommunityCatalogItem[];
+    const generation = this.cacheGeneration;
+    let promise!: Promise<CommunityCatalogItem[]>;
+    promise = (async () => {
+      try {
+        const { data, error } = await this.supabase.client
+          .from(this.table)
+          .select('*')
+          .eq('category_slug', this.categorySlug(category))
+          .eq('content_type', category)
+          .order('created_at', { ascending: false })
+          .limit(60);
+
+        if (error) throw error;
+        const result = (data ?? []) as CommunityCatalogItem[];
+        if (generation === this.cacheGeneration) {
+          this.listCache.set(key, { expiresAt: Date.now() + CommunityCatalogService.TTL_MS, data: result });
+        }
+        return result;
+      } finally {
+        if (this.listInFlight.get(key) === promise) this.listInFlight.delete(key);
+      }
+    })();
+    this.listInFlight.set(key, promise);
+    return promise;
   }
 
-  async getById(id: string) {
-    const { data, error } = await this.supabase.client
-      .from(this.table)
-      .select('*')
-      .eq('id', id)
-      .maybeSingle();
+  async getById(id: string): Promise<CommunityCatalogItem | null> {
+    const cached = this.byIdCache.get(id);
+    if (cached && cached.expiresAt > Date.now()) return cached.data;
+    const inFlight = this.byIdInFlight.get(id);
+    if (inFlight) return inFlight;
 
-    if (error) throw error;
-    return data as CommunityCatalogItem | null;
+    const generation = this.cacheGeneration;
+    let promise!: Promise<CommunityCatalogItem | null>;
+    promise = (async () => {
+      try {
+        const { data, error } = await this.supabase.client
+          .from(this.table)
+          .select('*')
+          .eq('id', id)
+          .maybeSingle();
+
+        if (error) throw error;
+        const result = data as CommunityCatalogItem | null;
+        if (generation === this.cacheGeneration) {
+          this.byIdCache.set(id, { expiresAt: Date.now() + CommunityCatalogService.TTL_MS, data: result });
+        }
+        return result;
+      } finally {
+        if (this.byIdInFlight.get(id) === promise) this.byIdInFlight.delete(id);
+      }
+    })();
+    this.byIdInFlight.set(id, promise);
+    return promise;
   }
 
   async create(input: CreateCommunityItemInput) {
@@ -275,6 +328,7 @@ export class CommunityCatalogService {
       throw error;
     }
 
+    this.invalidateCaches();
     return data as CommunityCatalogItem;
   }
 

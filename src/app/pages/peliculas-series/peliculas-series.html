@@ -208,11 +208,21 @@
 
     <!-- CARGANDO -->
     @if (loading) {
-    <div class="message loading-message" aria-live="polite">
-      <span class="loading-indicator"></span>
-      <p>
+    <div role="status">
+      <span class="bb-sr-only">
         {{ searched ? 'Buscando títulos y personas...' : 'Buscando historias para ti...' }}
-      </p>
+      </span>
+      <div class="catalog-grid skeleton-grid" aria-hidden="true">
+        @for (n of [1,2,3,4,5,6,7]; track n) {
+        <div class="catalog-card skeleton-card">
+          <span class="bb-sk skeleton-poster"></span>
+          <div class="card-info">
+            <span class="bb-sk bb-sk-text skeleton-line"></span>
+            <span class="bb-sk bb-sk-text-sm skeleton-line short"></span>
+          </div>
+        </div>
+        }
+      </div>
     </div>
     }
 

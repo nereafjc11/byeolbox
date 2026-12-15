@@ -59,13 +59,13 @@ export class ListsService {
     return data as UserList;
   }
 
-  async getMyLists(): Promise<UserList[]> {
-    const user = await this.getUser();
+  async getMyLists(userId?: string): Promise<UserList[]> {
+    const userIdResolved = userId?.trim() ? userId.trim() : (await this.getUser()).id;
 
     const { data, error } = await this.supabase.client
       .from(this.listsTable)
       .select('*')
-      .eq('user_id', user.id)
+      .eq('user_id', userIdResolved)
       .order('created_at', { ascending: false });
 
     if (error) throw error;

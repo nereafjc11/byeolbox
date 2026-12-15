@@ -111,6 +111,24 @@ export class ReviewsService {
     return (data ?? []) as ContentReview[];
   }
 
+  async getReviewsForUser(userId: string): Promise<ContentReview[]> {
+    if (!userId.trim()) {
+      return [];
+    }
+
+    // Lectura sujeta a las políticas RLS vigentes; no hay schema/policies
+    // locales confirmadas que permitan asumir permisos adicionales.
+    const { data, error } = await this.supabase.client
+      .from(this.table)
+      .select('*')
+      .eq('user_id', userId)
+      .order('created_at', { ascending: false });
+
+    if (error) throw error;
+
+    return (data ?? []) as ContentReview[];
+  }
+
   async deleteReview(id: string): Promise<void> {
     const user = await this.getUser();
 

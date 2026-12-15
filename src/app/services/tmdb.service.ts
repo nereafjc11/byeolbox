@@ -68,9 +68,47 @@ export class TmdbService {
   private readonly imageBaseUrl =
     'https://image.tmdb.org/t/p/';
 
+  private static readonly TTL_MS = 5 * 60_000;
+  private static readonly MAX_ENTRIES = 100;
+  private readonly cache = new Map<string, { expiresAt: number; value: unknown }>();
+  private readonly inFlight = new Map<string, Promise<unknown>>();
+
   constructor(
     private supabaseService: SupabaseService
   ) {}
+
+  private async invokeCached<T>(body: Record<string, unknown>, errorLabel: string): Promise<T> {
+    const key = JSON.stringify(body);
+    const cached = this.cache.get(key);
+    if (cached && cached.expiresAt > Date.now()) return cached.value as T;
+    if (cached) this.cache.delete(key);
+    const pending = this.inFlight.get(key);
+    if (pending) return pending as Promise<T>;
+
+    let promise!: Promise<T>;
+    promise = (async () => {
+      try {
+        const { data, error } = await this.supabaseService.client.functions.invoke('super-task', { body });
+        if (error) {
+          console.error(errorLabel, error);
+          throw error;
+        }
+        if (data !== null && data !== undefined) {
+          this.cache.set(key, { expiresAt: Date.now() + TmdbService.TTL_MS, value: data });
+          while (this.cache.size > TmdbService.MAX_ENTRIES) {
+            const oldest = this.cache.keys().next().value;
+            if (oldest === undefined) break;
+            this.cache.delete(oldest);
+          }
+        }
+        return data as T;
+      } finally {
+        if (this.inFlight.get(key) === promise) this.inFlight.delete(key);
+      }
+    })();
+    this.inFlight.set(key, promise);
+    return promise;
+  }
 
   // =====================================
   // BÚSQUEDA POR TÍTULO
@@ -81,24 +119,7 @@ export class TmdbService {
     type: 'movie' | 'tv' = 'movie',
     page = 1
   ): Promise<CatalogItem[]> {
-    const { data, error } =
-      await this.supabaseService.client.functions.invoke(
-        'super-task',
-        {
-          body: {
-            action: 'search',
-            query,
-            type,
-            page
-          }
-        }
-      );
-
-    if (error) {
-      console.error('Error buscando en TMDB:', error);
-      throw error;
-    }
-
+    const data = await this.invokeCached<{ results?: CatalogItem[] }>({ action: 'search', query, type, page }, 'Error buscando en TMDB:');
     return data?.results ?? [];
   }
 
@@ -110,27 +131,7 @@ export class TmdbService {
     query: string,
     page = 1
   ): Promise<PersonSearchResponse> {
-    const { data, error } =
-      await this.supabaseService.client.functions.invoke(
-        'super-task',
-        {
-          body: {
-            action: 'personSearch',
-            query,
-            page
-          }
-        }
-      );
-
-    if (error) {
-      console.error(
-        'Error buscando personas en TMDB:',
-        error
-      );
-      throw error;
-    }
-
-    return data as PersonSearchResponse;
+    return this.invokeCached<PersonSearchResponse>({ action: 'personSearch', query, page }, 'Error buscando personas en TMDB:');
   }
 
   // =====================================
@@ -145,31 +146,7 @@ export class TmdbService {
     year?: number | null,
     personId?: number | null
   ): Promise<CatalogResponse> {
-    const { data, error } =
-      await this.supabaseService.client.functions.invoke(
-        'super-task',
-        {
-          body: {
-            action: 'discover',
-            section,
-            country,
-            format,
-            page,
-            year: year ?? null,
-            personId: personId ?? null
-          }
-        }
-      );
-
-    if (error) {
-      console.error(
-        'Error cargando el catálogo:',
-        error
-      );
-      throw error;
-    }
-
-    return data as CatalogResponse;
+    return this.invokeCached<CatalogResponse>({ action: 'discover', section, country, format, page, year: year ?? null, personId: personId ?? null }, 'Error cargando el catálogo:');
   }
 
   // =====================================
@@ -180,27 +157,7 @@ export class TmdbService {
     id: number,
     type: 'movie' | 'tv' = 'movie'
   ): Promise<any> {
-    const { data, error } =
-      await this.supabaseService.client.functions.invoke(
-        'super-task',
-        {
-          body: {
-            action: 'details',
-            id,
-            type
-          }
-        }
-      );
-
-    if (error) {
-      console.error(
-        'Error cargando la ficha:',
-        error
-      );
-      throw error;
-    }
-
-    return data;
+    return this.invokeCached<any>({ action: 'details', id, type }, 'Error cargando la ficha:');
   }
 
   // =====================================

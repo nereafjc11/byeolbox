@@ -27,6 +27,17 @@
     <!-- BARRA DE FILTROS -->
     <div class="catalog-toolbar">
 
+      <div class="catalog-search">
+        <label class="bb-sr-only" for="catalogSearch">Buscar en {{ configuracion.title }}</label>
+        <input
+          id="catalogSearch"
+          name="busqueda"
+          type="search"
+          [(ngModel)]="busqueda"
+          (ngModelChange)="onBusquedaChange($event)"
+          [placeholder]="configuracion.searchPlaceholder">
+      </div>
+
       <details class="filters-panel">
         <summary class="filters-summary">
           <span class="filters-summary-left">
@@ -121,9 +132,20 @@
 
     <!-- CARGANDO -->
     @if (loading) {
-      <div class="catalog-message" aria-live="polite">
-        <span class="loading-indicator"></span>
-        <p>Cargando {{ configuracion.title.toLowerCase() }}...</p>
+      <div role="status">
+        <span class="bb-sr-only">Cargando {{ configuracion.title.toLowerCase() }}...</span>
+        <div class="catalog-grid skeleton-grid" aria-hidden="true">
+          @for (n of [1,2,3,4,5,6]; track n) {
+            <div class="catalog-card skeleton-card">
+              <span class="bb-sk skeleton-poster"></span>
+              <div class="card-info">
+                <span class="bb-sk bb-sk-text skeleton-line"></span>
+                <span class="bb-sk bb-sk-text-sm skeleton-line short"></span>
+                <span class="bb-sk bb-sk-pill skeleton-pill"></span>
+              </div>
+            </div>
+          }
+        </div>
       </div>
     }
 
@@ -196,7 +218,7 @@
 
           <button
             type="button"
-            (click)="cambiarFiltro('Todos')">
+            (click)="quitarFiltros()">
             Quitar filtros
           </button>
         </div>

@@ -51,6 +51,7 @@ export class ContenidoDetalle implements OnInit, OnDestroy {
   selectedListId = '';
 
   loading = true;
+  reviewsLoading = false;
   listsLoading = false;
   savingReview = false;
   favoriteLoading = false;
@@ -62,8 +63,11 @@ export class ContenidoDetalle implements OnInit, OnDestroy {
   error = '';
   notice = '';
   listsError = '';
+  reviewsError = '';
+  tab: 'reviews' | 'info' | 'lists' | 'community' = 'reviews';
 
   private routeSubscription?: Subscription;
+  private loadRequest = 0;
 
   constructor(
     public tmdb: TmdbService,
@@ -88,9 +92,13 @@ export class ContenidoDetalle implements OnInit, OnDestroy {
         !id ||
         !/^\d+$/.test(id)
       ) {
+        this.loadRequest++;
         this.content = null;
+        this.reviewsError = '';
         this.error = 'La dirección de esta película o serie no es válida.';
         this.loading = false;
+        this.reviewsLoading = false;
+        this.listsLoading = false;
         this.refreshView();
         return;
       }
@@ -112,8 +120,16 @@ export class ContenidoDetalle implements OnInit, OnDestroy {
       this.error = '';
       this.notice = '';
       this.listsError = '';
+      this.reviewsError = '';
+      this.savingReview = false;
+      this.favoriteLoading = false;
+      this.addingToList = false;
+      this.creatingList = false;
+      this.newListName = '';
 
       this.loading = true;
+      this.reviewsLoading = true;
+      this.listsLoading = true;
       this.refreshView();
 
       void this.loadContent();
@@ -125,81 +141,111 @@ export class ContenidoDetalle implements OnInit, OnDestroy {
   }
 
   async loadContent(): Promise<void> {
+    const request = ++this.loadRequest;
     this.loading = true;
+    this.reviewsLoading = true;
     this.listsLoading = true;
     this.error = '';
     this.notice = '';
     this.listsError = '';
+    this.reviewsError = '';
 
     this.refreshView();
 
     try {
-      const { data: authData, error: authError } =
-        await this.supabase.client.auth.getUser();
+      const user = await this.supabase.getCurrentUser();
+      if (request !== this.loadRequest) return;
 
-      if (authError || !authData.user) {
+      if (!user) {
         throw new Error('Inicia sesión para consultar esta ficha.');
       }
 
-      this.currentUserId = authData.user.id;
+      this.currentUserId = user.id;
+      const userId = user.id;
+      const contentId = this.contentId;
+      const type = this.type;
 
-      const listsPromise = this.loadMyLists();
+      // Start everything in parallel; only TMDB gates `loading`.
+      void this.loadMyLists(userId, request);
 
-      const [content, reviews, favorite] = await Promise.all([
-        this.tmdb.getDetails(Number(this.contentId), this.type),
+      void (async () => {
+        try {
+          const { data, error } = await this.supabase.client
+            .from('content_reviews')
+            .select('id, user_id, rating, review_text, created_at')
+            .eq('content_source', 'tmdb')
+            .eq('content_type', type)
+            .eq('content_id', contentId)
+            .order('created_at', { ascending: false });
+          if (request !== this.loadRequest) return;
+          if (error) throw error;
+          this.reviews = (data ?? []) as Review[];
+          this.reviewsError = '';
+          this.syncMyReview();
+          this.reviewsLoading = false;
+          this.refreshView();
+          void this.loadReviewProfiles(request);
+        } catch (error: any) {
+          if (request !== this.loadRequest) return;
+          console.error('Error cargando las reseñas:', error);
+          this.reviewsError = error?.message || 'No hemos podido cargar las reseñas.';
+          this.reviewsLoading = false;
+          this.refreshView();
+        }
+      })();
 
-        this.supabase.client
-          .from('content_reviews')
-          .select('id, user_id, rating, review_text, created_at')
-          .eq('content_source', 'tmdb')
-          .eq('content_type', this.type)
-          .eq('content_id', this.contentId)
-          .order('created_at', { ascending: false }),
+      void (async () => {
+        try {
+          const { data, error } = await this.supabase.client
+            .from('content_favorites')
+            .select('id')
+            .eq('user_id', userId)
+            .eq('content_source', 'tmdb')
+            .eq('content_type', type)
+            .eq('content_id', contentId)
+            .maybeSingle();
+          if (request !== this.loadRequest) return;
+          if (error) throw error;
+          this.isFavorite = !!data;
+          this.refreshView();
+        } catch (error: any) {
+          if (request !== this.loadRequest) return;
+          console.error('Error comprobando favoritos:', error);
+          this.error = error?.message || 'No hemos podido comprobar tus favoritos.';
+          this.refreshView();
+        }
+      })();
 
-        this.supabase.client
-          .from('content_favorites')
-          .select('id')
-          .eq('user_id', authData.user.id)
-          .eq('content_source', 'tmdb')
-          .eq('content_type', this.type)
-          .eq('content_id', this.contentId)
-          .maybeSingle()
-      ]);
+      const content = await this.tmdb.getDetails(Number(contentId), type);
+      if (request !== this.loadRequest) return;
 
       if (!content) {
         throw new Error('No hemos encontrado esta película o serie en TMDB.');
       }
 
-      if (reviews.error) throw reviews.error;
-      if (favorite.error) throw favorite.error;
-
       this.content = content;
-      this.reviews = (reviews.data ?? []) as Review[];
-      this.isFavorite = !!favorite.data;
-
-      await this.loadReviewProfiles();
-
-      this.myReview =
-        this.reviews.find(review =>
-          review.user_id === this.currentUserId
-        ) ?? null;
-
-      if (this.myReview) {
-        this.rating = Number(this.myReview.rating);
-        this.reviewText = this.myReview.review_text ?? '';
-      }
-
-      await listsPromise;
 
     } catch (error: any) {
+      if (request !== this.loadRequest) return;
       console.error('Error cargando el detalle:', error);
 
       this.error =
         error?.message || 'No hemos podido cargar esta ficha.';
 
     } finally {
-      this.loading = false;
-      this.refreshView();
+      if (request === this.loadRequest) {
+        this.loading = false;
+        this.refreshView();
+      }
+    }
+  }
+
+  private syncMyReview(): void {
+    this.myReview =
+      this.reviews.find(review => review.user_id === this.currentUserId) ?? null;
+    if (this.myReview) {
+      this.rating = Number(this.myReview.rating);
+      this.reviewText = this.myReview.review_text ?? '';
     }
   }
 
@@ -207,26 +253,32 @@ export class ContenidoDetalle implements OnInit, OnDestroy {
    * Recupera los perfiles de todas las personas que han valorado este contenido
    * en una sola consulta, evitando hacer una petición por cada reseña.
    */
-  private async loadReviewProfiles(): Promise<void> {
+  private async loadReviewProfiles(request = this.loadRequest): Promise<void> {
     const userIds = [...new Set(this.reviews.map(review => review.user_id))];
 
     if (!userIds.length) {
+      if (request !== this.loadRequest) return;
       this.reviews = this.reviews.map(review => ({ ...review, profile: null }));
+      this.refreshView();
       return;
     }
 
     try {
       const profiles = await this.profileService.getPublicProfiles(userIds);
+      if (request !== this.loadRequest) return;
       const profilesById = new Map(profiles.map(profile => [profile.id, profile]));
 
       this.reviews = this.reviews.map(review => ({
         ...review,
         profile: profilesById.get(review.user_id) ?? null
       }));
+      this.refreshView();
     } catch (error) {
+      if (request !== this.loadRequest) return;
       // Si falla la consulta de perfiles, las reseñas siguen mostrándose.
       console.error('No se pudieron recuperar los perfiles de las reseñas:', error);
       this.reviews = this.reviews.map(review => ({ ...review, profile: null }));
+      this.refreshView();
     }
   }
 
@@ -239,20 +291,21 @@ export class ContenidoDetalle implements OnInit, OnDestroy {
   getReviewInitials(review: Review): string {
     const name = this.getReviewAuthor(review);
     return name
-      .split(/\\s+/)
+      .split(/\s+/)
       .filter(Boolean)
       .slice(0, 2)
       .map(part => part.charAt(0).toUpperCase())
       .join('') || 'A';
   }
 
-  async loadMyLists(): Promise<void> {
+  async loadMyLists(userId?: string, request = this.loadRequest): Promise<void> {
     this.listsLoading = true;
     this.listsError = '';
     this.refreshView();
 
     try {
-      const lists = await this.listsService.getMyLists();
+      const lists = await this.listsService.getMyLists(userId);
+      if (request !== this.loadRequest) return;
 
       this.myLists = lists;
 
@@ -266,6 +319,7 @@ export class ContenidoDetalle implements OnInit, OnDestroy {
       console.log('Listas recuperadas:', this.myLists.length);
 
     } catch (error: any) {
+      if (request !== this.loadRequest) return;
       console.error('Error recuperando las listas:', error);
 
       this.myLists = [];
@@ -274,8 +328,10 @@ export class ContenidoDetalle implements OnInit, OnDestroy {
         error?.message || 'No se han podido cargar tus listas.';
 
     } finally {
-      this.listsLoading = false;
-      this.refreshView();
+      if (request === this.loadRequest) {
+        this.listsLoading = false;
+        this.refreshView();
+      }
     }
   }
 
@@ -353,10 +409,14 @@ export class ContenidoDetalle implements OnInit, OnDestroy {
   }
 
   async saveReview(): Promise<void> {
+    const request = this.loadRequest;
+    const contentId = this.contentId;
+    const type = this.type;
+    const userId = this.currentUserId;
     this.error = '';
     this.notice = '';
 
-    if (!this.currentUserId) {
+    if (!userId) {
       this.error = 'Inicia sesión para publicar una reseña.';
       this.refreshView();
       return;
@@ -379,10 +439,10 @@ export class ContenidoDetalle implements OnInit, OnDestroy {
       const { data, error } = await this.supabase.client
         .from('content_reviews')
         .upsert({
-          user_id: this.currentUserId,
+          user_id: userId,
           content_source: 'tmdb',
-          content_type: this.type,
-          content_id: this.contentId,
+          content_type: type,
+          content_id: contentId,
           rating: this.rating,
           review_text: this.reviewText.trim() || null,
           updated_at: new Date().toISOString()
@@ -393,11 +453,12 @@ export class ContenidoDetalle implements OnInit, OnDestroy {
         .single();
 
       if (error) throw error;
+      if (request !== this.loadRequest) return;
 
       this.myReview = data as Review;
 
       const index = this.reviews.findIndex(
-        review => review.user_id === this.currentUserId
+        review => review.user_id === userId
       );
 
       if (index >= 0) {
@@ -406,25 +467,32 @@ export class ContenidoDetalle implements OnInit, OnDestroy {
         this.reviews.unshift(this.myReview);
       }
 
-      await this.loadReviewProfiles();
+      await this.loadReviewProfiles(request);
+      if (request !== this.loadRequest) return;
       this.myReview = this.reviews.find(
-        review => review.user_id === this.currentUserId
+        review => review.user_id === userId
       ) ?? this.myReview;
 
       this.notice = 'Tu valoración se ha guardado correctamente.';
 
     } catch (error: any) {
+      if (request !== this.loadRequest) return;
       console.error('Error guardando la reseña:', error);
       this.error = error?.message || 'No se ha podido guardar tu reseña.';
 
     } finally {
-      this.savingReview = false;
-      this.refreshView();
+      if (request === this.loadRequest) {
+        this.savingReview = false;
+        this.refreshView();
+      }
     }
   }
 
   async deleteReview(): Promise<void> {
-    if (!this.currentUserId || !this.myReview) return;
+    const request = this.loadRequest;
+    const userId = this.currentUserId;
+    const reviewId = this.myReview?.id;
+    if (!userId || !this.myReview || !reviewId) return;
 
     this.error = '';
     this.notice = '';
@@ -433,13 +501,14 @@ export class ContenidoDetalle implements OnInit, OnDestroy {
       const { error } = await this.supabase.client
         .from('content_reviews')
         .delete()
-        .eq('id', this.myReview.id)
-        .eq('user_id', this.currentUserId);
+        .eq('id', reviewId)
+        .eq('user_id', userId);
 
       if (error) throw error;
+      if (request !== this.loadRequest) return;
 
       this.reviews = this.reviews.filter(
-        review => review.id !== this.myReview?.id
+        review => review.id !== reviewId
       );
 
       this.myReview = null;
@@ -449,6 +518,7 @@ export class ContenidoDetalle implements OnInit, OnDestroy {
       this.notice = 'Tu reseña se ha eliminado.';
 
     } catch (error: any) {
+      if (request !== this.loadRequest) return;
       console.error('Error eliminando la reseña:', error);
       this.error = 'No se ha podido eliminar tu reseña.';
 
@@ -458,7 +528,12 @@ export class ContenidoDetalle implements OnInit, OnDestroy {
   }
 
   async toggleFavorite(): Promise<void> {
-    if (!this.currentUserId || this.favoriteLoading) return;
+    const request = this.loadRequest;
+    const userId = this.currentUserId;
+    const contentId = this.contentId;
+    const type = this.type;
+    const wasFavorite = this.isFavorite;
+    if (!userId || this.favoriteLoading) return;
 
     this.favoriteLoading = true;
     this.error = '';
@@ -466,16 +541,17 @@ export class ContenidoDetalle implements OnInit, OnDestroy {
     this.refreshView();
 
     try {
-      if (this.isFavorite) {
+      if (wasFavorite) {
         const { error } = await this.supabase.client
           .from('content_favorites')
           .delete()
-          .eq('user_id', this.currentUserId)
+          .eq('user_id', userId)
           .eq('content_source', 'tmdb')
-          .eq('content_type', this.type)
-          .eq('content_id', this.contentId);
+          .eq('content_type', type)
+          .eq('content_id', contentId);
 
         if (error) throw error;
+        if (request !== this.loadRequest) return;
 
         this.isFavorite = false;
         this.notice = 'Se ha quitado de tus favoritos.';
@@ -484,32 +560,40 @@ export class ContenidoDetalle implements OnInit, OnDestroy {
         const { error } = await this.supabase.client
           .from('content_favorites')
           .upsert({
-            user_id: this.currentUserId,
+            user_id: userId,
             content_source: 'tmdb',
-            content_type: this.type,
-            content_id: this.contentId
+            content_type: type,
+            content_id: contentId
           }, {
             onConflict: 'user_id,content_source,content_type,content_id'
           });
 
         if (error) throw error;
+        if (request !== this.loadRequest) return;
 
         this.isFavorite = true;
         this.notice = 'Añadido a tus favoritos.';
       }
 
     } catch (error: any) {
+      if (request !== this.loadRequest) return;
       console.error('Error actualizando favoritos:', error);
       this.error = error?.message || 'No se han podido actualizar tus favoritos.';
 
     } finally {
-      this.favoriteLoading = false;
-      this.refreshView();
+      if (request === this.loadRequest) {
+        this.favoriteLoading = false;
+        this.refreshView();
+      }
     }
   }
 
   async addToList(): Promise<void> {
-    if (!this.selectedListId || this.addingToList) {
+    const request = this.loadRequest;
+    const listId = this.selectedListId;
+    const contentId = this.contentId;
+    const type = this.type;
+    if (!listId || this.addingToList) {
       this.error = 'Selecciona una lista primero.';
       this.refreshView();
       return;
@@ -521,25 +605,30 @@ export class ContenidoDetalle implements OnInit, OnDestroy {
     this.refreshView();
 
     try {
-      await this.listsService.addItem(this.selectedListId, {
+      await this.listsService.addItem(listId, {
         source: 'tmdb',
-        type: this.type,
-        id: this.contentId
+        type,
+        id: contentId
       });
 
+      if (request !== this.loadRequest) return;
       this.notice = 'Contenido añadido a tu lista.';
 
     } catch (error: any) {
+      if (request !== this.loadRequest) return;
       console.error('Error añadiendo a la lista:', error);
       this.error = error?.message || 'No se ha podido añadir a la lista.';
 
     } finally {
-      this.addingToList = false;
-      this.refreshView();
+      if (request === this.loadRequest) {
+        this.addingToList = false;
+        this.refreshView();
+      }
     }
   }
 
   async createList(): Promise<void> {
+    const request = this.loadRequest;
     const name = this.newListName.trim();
 
     if (!name || this.creatingList) {
@@ -559,6 +648,7 @@ export class ContenidoDetalle implements OnInit, OnDestroy {
         isPublic: false
       });
 
+      if (request !== this.loadRequest) return;
       this.myLists = [created, ...this.myLists];
       this.selectedListId = created.id;
       this.newListName = '';
@@ -566,12 +656,15 @@ export class ContenidoDetalle implements OnInit, OnDestroy {
       await this.addToList();
 
     } catch (error: any) {
+      if (request !== this.loadRequest) return;
       console.error('Error creando la lista:', error);
       this.error = error?.message || 'No se ha podido crear la lista.';
 
     } finally {
-      this.creatingList = false;
-      this.refreshView();
+      if (request === this.loadRequest) {
+        this.creatingList = false;
+        this.refreshView();
+      }
     }
   }
 

@@ -241,31 +241,38 @@
               <span class="panel-heading-icon">♡</span>
             </div>
 
-            @if (isOwnProfile && reviewsLoading) {
-              <div class="activity-empty-state">
-                <span class="activity-loading-dot"></span>
-                <p>Cargando tu actividad...</p>
+            @if (reviewsLoading) {
+              <div role="status">
+                <span class="bb-sr-only">Cargando actividad...</span>
+                <div class="profile-skeleton" aria-hidden="true">
+                  <span class="bb-sk bb-sk-card skeleton-activity-card"></span>
+                  <span class="bb-sk bb-sk-card skeleton-activity-card"></span>
+                  <span class="bb-sk bb-sk-text skeleton-line"></span>
+                </div>
               </div>
-            } @else if (isOwnProfile && reviewsError) {
-              <div class="activity-empty-state">
+            } @else {
+              @if (reviewsError) {
+              <div class="activity-partial-error" role="status">
                 <p>{{ reviewsError }}</p>
-                <button type="button" class="explore-button" (click)="loadMyReviews()">Volver a intentar</button>
+                <button type="button" class="explore-button" (click)="loadProfileActivity()">Volver a intentar</button>
               </div>
-            } @else if (isOwnProfile && myReviews.length > 0) {
+              }
+              @if (activity.length > 0) {
               <div class="activity-feed">
-                @for (review of myReviews.slice(0, 6); track review.id) {
-                  <article class="activity-review-card">
+                @for (entry of activity; track entry.id) {
+                  @if (entry.kind === 'review' && entry.review; as review) {
+                  <article class="activity-review-card profile-activity-card">
                     <div class="activity-review-top">
                       <div class="activity-mini-avatar">
                         @if (avatarUrl) {
-                          <img [src]="avatarUrl" [alt]="'Avatar de ' + (displayName || username)" />
+                          <img [src]="avatarUrl" [alt]="'Avatar de ' + (displayName || username)" loading="lazy" decoding="async" />
                         } @else {
                           <span>{{ (displayName || username || 'A').charAt(0).toUpperCase() }}</span>
                         }
                       </div>
                       <div class="activity-review-author">
                         <strong>{{ displayName || username || 'Usuario' }}</strong>
-                        <span>· {{ review.created_at | date:'d MMM yyyy' }}</span>
+                        <span>· {{ entry.created_at | date:'d MMM yyyy' }}</span>
                       </div>
                       <span class="activity-review-type">{{ review.content_type === 'tv' ? 'Serie' : review.content_type === 'movie' ? 'Película' : review.content_type }}</span>
                     </div>
@@ -299,21 +306,88 @@
                       <button type="button" (click)="openReviewedContent(review)">Ver contenido →</button>
                     </div>
                   </article>
+                  } @else if (entry.kind === 'post') {
+                    <article class="profile-activity-card profile-post-card">
+                      <div class="activity-review-top">
+                        <div class="activity-mini-avatar">
+                          @if (avatarUrl) { <img [src]="avatarUrl" [alt]="'Avatar de ' + (displayName || username)" loading="lazy" decoding="async" /> }
+                          @else { <span>{{ (displayName || username || 'A').charAt(0).toUpperCase() }}</span> }
+                        </div>
+                        <div class="activity-review-author">
+                          <strong>{{ displayName || username || 'Usuario' }}</strong>
+                          <span>· {{ entry.created_at | date:'d MMM yyyy' }}</span>
+                        </div>
+                        <span class="activity-review-type">Publicación</span>
+                      </div>
+                      @if (entry.content) { <p class="profile-post-copy">{{ entry.content }}</p> }
+                      @if (entry.image_url) {
+                        <img class="profile-post-image" [src]="entry.image_url"
+                          [alt]="'Imagen compartida por ' + (displayName || username || 'esta persona')" loading="lazy" />
+                      }
+                      @if (entry.likeCount !== undefined || entry.commentCount !== undefined) {
+                        <div class="profile-activity-counts" aria-label="Interacciones de la publicación">
+                          @if (entry.likeCount !== undefined) {
+                            <span><i class="bo-heart" aria-hidden="true"></i> {{ entry.likeCount }} Me gusta</span>
+                          }
+                          @if (entry.commentCount !== undefined) {
+                            <span><i class="bo-message-circle" aria-hidden="true"></i> {{ entry.commentCount }} comentarios</span>
+                          }
+                        </div>
+                      }
+                    </article>
+                  } @else if (entry.kind === 'list') {
+                    <article class="profile-activity-card profile-list-card">
+                      <div class="activity-review-top">
+                        <div class="activity-mini-avatar">
+                          @if (avatarUrl) { <img [src]="avatarUrl" [alt]="'Avatar de ' + (displayName || username)" loading="lazy" decoding="async" /> }
+                          @else { <span>{{ (displayName || username || 'A').charAt(0).toUpperCase() }}</span> }
+                        </div>
+                        <div class="activity-review-author">
+                          <strong>{{ displayName || username || 'Usuario' }}</strong>
+                          <span>· {{ entry.created_at | date:'d MMM yyyy' }}</span>
+                        </div>
+                        <span class="activity-review-type">Lista</span>
+                      </div>
+                      <h3>{{ entry.listName }}</h3>
+                      @if (entry.description) { <p>{{ entry.description }}</p> }
+                    </article>
+                  } @else if (entry.kind === 'favorite') {
+                    <article class="activity-review-card profile-activity-card">
+                      <div class="activity-review-top">
+                        <div class="activity-mini-avatar">
+                          @if (avatarUrl) { <img [src]="avatarUrl" [alt]="'Avatar de ' + (displayName || username)" loading="lazy" decoding="async" /> }
+                          @else { <span>{{ (displayName || username || 'A').charAt(0).toUpperCase() }}</span> }
+                        </div>
+                        <div class="activity-review-author">
+                          <strong>{{ displayName || username || 'Usuario' }}</strong>
+                          <span>· {{ entry.created_at | date:'d MMM yyyy' }}</span>
+                        </div>
+                        <span class="activity-review-type">Favorito</span>
+                      </div>
+                      <div class="profile-favorite">
+                        @if (entry.favoriteImage) {
+                          <img [src]="entry.favoriteImage" [alt]="'Imagen de ' + entry.favoriteTitle" loading="lazy" />
+                        }
+                        <strong>{{ entry.favoriteTitle }}</strong>
+                      </div>
+                    </article>
+                  }
                 }
               </div>
-            } @else {
+              } @else if (!reviewsError) {
               <div class="activity-empty-state">
                 <div class="activity-placeholder-icon">💜</div>
                 <h3>{{ isOwnProfile ? 'Tu espacio empieza aquí' : 'Todavía no hay actividad' }}</h3>
                 <p>
                   {{ isOwnProfile
-                    ? 'Cuando publiques reseñas de tus series y películas favoritas, aparecerán aquí.'
+                    ? 'Cuando publiques, reseñes, crees listas o guardes favoritos, aparecerán aquí.'
                     : 'Esta persona todavía no ha compartido actividad.' }}
                 </p>
                 @if (isOwnProfile) {
                   <button type="button" class="explore-button" (click)="goHome()">Explorar contenido</button>
                 }
               </div>
+              }
             }
 
           </section>
@@ -415,7 +489,7 @@
                   >
                     <span class="friend-avatar">
                       @if (person.avatar_url) {
-                        <img [src]="person.avatar_url" [alt]="'Avatar de ' + (person.display_name || person.username || 'amiga')" />
+                        <img [src]="person.avatar_url" [alt]="'Avatar de ' + (person.display_name || person.username || 'amiga')" loading="lazy" decoding="async" />
                       } @else {
                         <span class="friend-initial">{{ (person.display_name || person.username || 'A').charAt(0).toUpperCase() }}</span>
                       }
@@ -511,7 +585,17 @@
             <div class="social-modal-content">
 
               @if (socialListLoading) {
-                <div class="message">Cargando personas...</div>
+                <div role="status">
+                  <span class="bb-sr-only">Cargando personas...</span>
+                  <div class="profile-skeleton" aria-hidden="true">
+                    <span class="bb-sk bb-sk-circle skeleton-avatar"></span>
+                    <span class="bb-sk bb-sk-text skeleton-line"></span>
+                    <span class="bb-sk bb-sk-text-sm skeleton-line short"></span>
+                    <span class="bb-sk bb-sk-circle skeleton-avatar"></span>
+                    <span class="bb-sk bb-sk-text skeleton-line"></span>
+                    <span class="bb-sk bb-sk-text-sm skeleton-line short"></span>
+                  </div>
+                </div>
 
               } @else if (socialListError) {
                 <div class="error-message">{{ socialListError }}</div>
@@ -572,6 +656,8 @@
                               <img
                                 [src]="person.avatar_url"
                                 [alt]="'Avatar de ' + (person.display_name || person.username || 'usuario')"
+                                loading="lazy"
+                                decoding="async"
                               />
                             } @else {
                               <span>

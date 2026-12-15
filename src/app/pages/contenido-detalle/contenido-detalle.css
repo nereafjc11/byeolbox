@@ -847,3 +847,62 @@ button:disabled {
     margin-left: 48px;
   }
 }
+
+.detail-tabs {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  margin: 18px 0 14px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #e9e1eb;
+  scrollbar-width: thin;
+}
+
+.detail-tabs button {
+  flex: 0 0 auto;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 24px;
+  background: transparent;
+  color: #65556e;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.detail-tabs button[aria-selected="true"] {
+  background: #f0e7f2;
+  color: #51345e;
+}
+
+.detail-tabs button:focus-visible {
+  outline: 3px solid #a87bb5;
+  outline-offset: 3px;
+}
+
+.detail-columns[hidden],
+.detail-panel[hidden] {
+  display: none !important;
+}
+
+/* Skeleton hero / reviews (shared .bb-sk primitives in styles.css) */
+.skeleton-hero { background: linear-gradient(120deg, #493052, #5b3f66); }
+.poster-skeleton { width: 165px; height: 245px; }
+.skeleton-pill { width: 92px; margin-bottom: 10px; }
+.skeleton-title { width: min(62%, 420px); height: 38px; margin-bottom: 14px; }
+.skeleton-line { width: 100%; max-width: 560px; margin-bottom: 10px; }
+.skeleton-line.short { width: 62%; }
+.skeleton-button { width: 168px; margin-top: 10px; }
+.reviews-skeleton { display: grid; gap: 10px; }
+.skeleton-review { height: 92px; background: linear-gradient(100deg, #E7D5EA 35%, #F7F2F9 50%, #E7D5EA 65%); background-size: 200% 100%; }
+.skeleton-list-line { width: 100%; margin-bottom: 10px; }
+.skeleton-hero .bb-sk { background: linear-gradient(100deg, rgba(184,152,188,.45) 35%, rgba(231,213,234,.55) 50%, rgba(184,152,188,.45) 65%); background-size: 200% 100%; }
+.app-shell.dark-theme .skeleton-review { background: linear-gradient(100deg, #493052 35%, #7A4F8A 50%, #493052 65%); background-size: 200% 100%; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}

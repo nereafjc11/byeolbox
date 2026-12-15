@@ -5,6 +5,8 @@ import { Router, RouterLink, ActivatedRoute } from '@angular/router';
 import { SupabaseService } from '../../services/supabase.service';
 import { CategoriesService, Category } from '../../services/categories.service';
 import { ClubsService, Club, CreateClubInput } from '../../services/clubs.service';
+import { UserPreferencesService } from '../../services/user-preferences.service';
+import { TmdbService } from '../../services/tmdb.service';
 
 interface CreatorProfile {
   id: string;
@@ -26,6 +28,7 @@ interface ExploreRecommendation {
   overview: string | null;
   release_year: number | null;
   genres: string[] | null;
+  tmdb_id?: number | null;
 }
 
 @Component({
@@ -43,6 +46,7 @@ export class Explorar implements OnInit {
 
   clubs: Club[] = [];
   categories: Category[] = [];
+  selectedCategories: Category[] = [];
   creators: CreatorProfile[] = [];
   recommendations: ExploreRecommendation[] = [];
   followingIds = new Set<string>();
@@ -65,12 +69,14 @@ export class Explorar implements OnInit {
     join_mode: 'open'
   };
 
-  readonly fallbackAvatar = 'assets/img/avatar-default.png';
+  readonly fallbackAvatar = 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 80 80%22%3E%3Crect width=%2280%22 height=%2280%22 rx=%2240%22 fill=%22%23f0e3f5%22/%3E%3Ccircle cx=%2240%22 cy=%2230%22 r=%2215%22 fill=%22%23bd9acb%22/%3E%3Cpath d=%22M12 78c3-18 14-27 28-27s25 9 28 27%22 fill=%22%23845a91%22/%3E%3C/svg%3E';
 
   constructor(
     private supabase: SupabaseService,
     private categoriesService: CategoriesService,
     private clubsService: ClubsService,
+    private preferencesService: UserPreferencesService,
+    private tmdb: TmdbService,
     private route: ActivatedRoute,
     private router: Router,
     private cdr: ChangeDetectorRef
@@ -144,10 +150,22 @@ export class Explorar implements OnInit {
 
   private async loadCategories(): Promise<void> {
     try {
-      this.categories = await this.categoriesService.getActiveCategories();
+      const allCategories = await this.categoriesService.getActiveCategories();
+      this.categories = allCategories; // El modal de comunidades necesita todas las categorías.
+
+      if (!this.userId) {
+        this.selectedCategories = [];
+        return;
+      }
+
+      const selectedIds = await this.preferencesService.getMyPreferences(this.userId);
+      this.selectedCategories = allCategories.filter(category =>
+        selectedIds.includes(Number(category.id))
+      );
     } catch (error) {
-      console.error('Error cargando categorías para crear comunidades:', error);
+      console.error('Error cargando los intereses elegidos por el usuario:', error);
       this.categories = [];
+      this.selectedCategories = [];
     }
   }
 
@@ -190,15 +208,75 @@ export class Explorar implements OnInit {
     try {
       const { data, error } = await this.supabase.client
         .from('community_catalog_items')
-        .select('id, title, content_type, category_slug, poster_url, overview, release_year, genres, created_at')
+        .select('id, title, content_type, category_slug, poster_url, overview, release_year, genres, tmdb_id, created_at')
         .order('created_at', { ascending: false })
-        .limit(80);
+        .limit(100);
       if (error) throw error;
-      this.recommendations = this.mixRecommendations((data ?? []) as ExploreRecommendation[], 12);
+
+      const rows = (data ?? []) as ExploreRecommendation[];
+      const mixed = this.mixRecommendations(rows.map(item => ({
+        ...item,
+        poster_url: this.resolveCatalogImage(item.poster_url)
+      })), 18);
+
+      this.recommendations = await Promise.all(
+        mixed.map(item => this.enrichRecommendationImage(item))
+      );
     } catch (error) {
       console.error('Error cargando recomendaciones:', error);
       this.recommendations = [];
     }
+  }
+
+  private resolveCatalogImage(value: string | null): string | null {
+    if (!value) return null;
+    const url = value.trim();
+    if (!url) return null;
+
+    if (/^https?:\/\//i.test(url) || url.startsWith('data:image/')) return url;
+    if (url.startsWith('/')) return this.tmdb.getPoster(url);
+
+    // Las fichas de la comunidad guardan sus portadas en este bucket.
+    return this.supabase.client.storage
+      .from('community-posters')
+      .getPublicUrl(url).data.publicUrl;
+  }
+
+  private async enrichRecommendationImage(item: ExploreRecommendation): Promise<ExploreRecommendation> {
+    if (item.poster_url || !item.tmdb_id) return item;
+
+    const type = item.content_type === 'movie' ? 'movie' : 'tv';
+    try {
+      const details = await this.tmdb.getDetails(Number(item.tmdb_id), type);
+      if (details?.poster_path) item.poster_url = this.tmdb.getPoster(details.poster_path);
+    } catch (error) {
+      console.warn('No se pudo recuperar la portada de:', item.title, error);
+    }
+    return item;
+  }
+
+  getCategoryRoute(category: Category): string[] {
+    const value = `${category?.slug ?? ''} ${category?.name ?? ''}`
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '');
+
+    if (value.includes('serie') || value.includes('pelicula') || value.includes('cine') || value.includes('film')) {
+      return ['/peliculas-series'];
+    }
+    if (value.includes('libro') || value.includes('lectura') || value.includes('book')) {
+      return ['/catalogo-dinamico', 'libros'];
+    }
+    if (value.includes('musica') || value.includes('music')) {
+      return ['/catalogo-dinamico', 'musica'];
+    }
+    if (value.includes('skincare') || value.includes('cuidado-piel')) {
+      return ['/catalogo-dinamico', 'skincare'];
+    }
+    if (value.includes('belleza') || value.includes('beauty') || value.includes('maquillaje')) {
+      return ['/catalogo-dinamico', 'belleza'];
+    }
+    return ['/catalogo-dinamico', category?.slug || 'libros'];
   }
 
   private mixRecommendations(items: ExploreRecommendation[], maxItems: number): ExploreRecommendation[] {
@@ -234,6 +312,17 @@ export class Explorar implements OnInit {
       if (!added) break;
     }
     return mixed;
+  }
+
+  getCategoryIcon(category: Category): string {
+    const value = this.normalize(`${category?.name ?? ''} ${category?.slug ?? ''}`);
+    if (value.includes('pelicula') || value.includes('serie') || value.includes('cine')) return 'film';
+    if (value.includes('skincare') || value.includes('belleza')) return 'star';
+    if (value.includes('musica')) return 'music';
+    if (value.includes('libro') || value.includes('lectura')) return 'book-open';
+    if (value.includes('moda')) return 'shopping-bag';
+    if (value.includes('viaje')) return 'map';
+    return 'compass';
   }
 
   getClubIcon(club: Club): string {

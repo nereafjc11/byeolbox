@@ -62,14 +62,15 @@ export class FavoritesService {
   }
 
   async isFavorite(
-    content: ContentReference
+    content: ContentReference,
+    userId?: string
   ): Promise<boolean> {
-    const user = await this.getUser();
+    const userIdResolved = userId?.trim() ? userId.trim() : (await this.getUser()).id;
 
     const { data, error } = await this.supabase.client
       .from(this.table)
       .select('id')
-      .eq('user_id', user.id)
+      .eq('user_id', userIdResolved)
       .eq('content_source', content.source)
       .eq('content_type', content.type)
       .eq('content_id', String(content.id))

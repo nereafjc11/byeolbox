@@ -1,27 +1,102 @@
 <main class="community-detail">
-  <a routerLink="/peliculas-series" class="back-link">← Volver a Películas y series</a>
-  @if (loading) { <p class="state">Cargando ficha…</p> }
-  @if (error) { <section class="state error">{{ error }} <button (click)="back()">Volver al catálogo</button></section>
+  <a routerLink="/peliculas-series" class="back-link">← Volver al catálogo</a>
+  @if (loading) {
+    <div role="status">
+      <span class="bb-sr-only">Cargando ficha…</span>
+      <section class="hero hero-skeleton" aria-hidden="true">
+        <div class="hero-inner">
+          <span class="bb-sk poster-skeleton"></span>
+          <div class="hero-copy">
+            <span class="bb-sk bb-sk-pill skeleton-pill"></span>
+            <span class="bb-sk bb-sk-title skeleton-title"></span>
+            <span class="bb-sk bb-sk-text skeleton-line"></span>
+            <span class="bb-sk bb-sk-text skeleton-line short"></span>
+            <span class="bb-sk bb-sk-text skeleton-line"></span>
+            <span class="bb-sk bb-sk-button skeleton-button"></span>
+          </div>
+        </div>
+      </section>
+    </div>
   }
+  @if (error) { <section class="state error" role="alert">{{ error }} <button type="button" (click)="back()">Volver al catálogo</button></section> }
   @if (item) {
-  <article class="detail-card">
-    <div class="poster">
-      @if (item.poster_url) { <img [src]="item.poster_url" [alt]="'Póster de ' + item.title"> }
-      @else { <div class="poster-placeholder">Byeolbox</div> }
-    </div>
-    <div class="detail-copy">
-      <span class="eyebrow">FICHA DE LA COMUNIDAD</span>
-      <h1>{{ item.title }}</h1>
-      @if (item.original_title && item.original_title !== item.title) { <p class="original-title">{{ item.original_title
-        }}</p> }
-      <p class="metadata">{{ item.release_year || 'Año desconocido' }} · {{ item.content_type === 'movie' ? 'Película' :
-        'Serie o drama' }}</p>
-      @if (item.country) { <p><strong>País:</strong> {{ item.country }}</p> }
-      @if (item.genres.length) { <p><strong>Géneros:</strong> {{ item.genres.join(', ') }}</p> }
-      <h2>Sinopsis</h2>
-      <p class="overview">{{ item.overview || 'Esta ficha todavía no tiene una sinopsis.' }}</p>
-      <p class="community-note">Añadida por la comunidad de Byeolbox 💜</p>
-    </div>
-  </article>
+    <header class="hero" [style.backgroundImage]="item.poster_url ? 'linear-gradient(90deg,rgba(24,14,32,.92),rgba(24,14,32,.54)),url(' + item.poster_url + ')' : ''">
+      <div class="hero-inner">
+        <div class="poster">
+          @if (item.poster_url) { <img fetchpriority="high" decoding="async" [src]="item.poster_url" [alt]="'Imagen de ' + item.title"> }
+          @else { <div class="poster-placeholder" aria-hidden="true">✦</div> }
+        </div>
+        <div class="hero-copy">
+          <span class="eyebrow">{{ categoryLabel }}</span>
+          <h1>{{ item.title }}</h1>
+          @if (item.original_title && item.original_title !== item.title) { <p class="original-title">{{ item.original_title }}</p> }
+          <p class="metadata">{{ item.release_year || 'Año no indicado' }} <span>·</span> {{ item.content_type }}</p>
+          @if (item.genres.length) { <p class="genres">{{ item.genres.join(' · ') }}</p> }
+          <p class="overview">{{ item.overview || 'Esta ficha todavía no tiene una descripción.' }}</p>
+          <div class="actions">
+            <button type="button" class="favorite" [class.active]="favorite" [disabled]="favoriteLoading" (click)="toggleFavorite()" [attr.aria-pressed]="favorite">{{ favorite ? '♥ En favoritos' : '♡ Añadir a favoritos' }}</button>
+            <span class="community-rating" aria-label="Valoración de la comunidad">
+              @if (reviews.length) { <strong>★ {{ average | number:'1.1-1' }}/5</strong><small>{{ reviews.length }} {{ reviews.length === 1 ? 'valoración' : 'valoraciones' }}</small> }
+              @else { <small>Aún sin valoraciones</small> }
+            </span>
+          </div>
+        </div>
+      </div>
+    </header>
+    <nav class="tabs" aria-label="Secciones de la ficha" role="tablist">
+      <button role="tab" [attr.aria-selected]="tab==='reviews'" (click)="setTab('reviews')">Reseñas</button>
+      <button role="tab" [attr.aria-selected]="tab==='info'" (click)="setTab('info')">Información</button>
+      <button role="tab" [attr.aria-selected]="tab==='lists'" (click)="setTab('lists')">Listas</button>
+      <button role="tab" [attr.aria-selected]="tab==='community'" (click)="setTab('community')">Comunidad</button>
+    </nav>
+    @if (actionMessage) { <p class="feedback" role="status">{{ actionMessage }}</p> }
+    @if (actionError) { <p class="feedback error" role="alert">{{ actionError }}</p> }
+    @if (tab==='reviews') {
+      <section class="panel" role="tabpanel">
+        <h2>Reseñas de la comunidad</h2>
+        <div class="review-form">
+          <label for="rating">Tu puntuación</label>
+          <select id="rating" [(ngModel)]="rating"><option [ngValue]="0">Elige una valoración</option>@for (score of [1,2,3,4,5]; track score) { <option [ngValue]="score">{{ score }} / 5</option> }</select>
+          <label for="review-text">Tu reseña</label>
+          <textarea id="review-text" rows="4" maxlength="3000" [(ngModel)]="reviewText" placeholder="Comparte tu opinión…"></textarea>
+          <div class="form-actions"><button class="primary" type="button" [disabled]="busy" (click)="saveReview()">{{ myReview ? 'Actualizar reseña' : 'Publicar reseña' }}</button>@if (myReview) { <button class="text-button" type="button" (click)="deleteReview()">Eliminar mi reseña</button> }</div>
+        </div>
+        @if (socialLoading) {
+          <div role="status"><span class="bb-sr-only">Cargando reseñas…</span><div class="section-skeleton" aria-hidden="true"><span class="bb-sk bb-sk-card skeleton-card"></span><span class="bb-sk bb-sk-card skeleton-card"></span></div></div>
+        } @else if (reviewsError) { <p class="feedback error" role="alert">{{ reviewsError }}</p> }
+        @else if (reviews.length) { <div class="reviews">@for (review of reviews; track review.id) { <article class="review"><header><strong>{{ author(review) }}</strong><time>{{ date(review.created_at) }}</time><b>★ {{ review.rating }}/5</b></header>@if (review.review_text) { <p>{{ review.review_text }}</p> }</article> }</div> }
+        @else { <p class="empty">Todavía no hay reseñas. Puedes iniciar la conversación con una valoración.</p> }
+      </section>
+    }
+    @if (tab==='info') {
+      <section class="panel" role="tabpanel"><h2>Información</h2><dl>
+        <div><dt>Categoría</dt><dd>{{ categoryLabel }}</dd></div>
+        <div><dt>Tipo</dt><dd>{{ item.content_type }}</dd></div>
+        @if (item.release_year) { <div><dt>Año</dt><dd>{{ item.release_year }}</dd></div> }
+        @if (item.country) { <div><dt>País</dt><dd>{{ item.country }}</dd></div> }
+        @for (detail of detailPairs; track detail.label) { <div><dt>{{ detail.label }}</dt><dd>{{ detail.value }}</dd></div> }
+      </dl>@if (!detailPairs.length && !item.country && !item.release_year) { <p class="empty">No hay más datos disponibles para esta ficha.</p> }</section>
+    }
+    @if (tab==='lists') {
+      <section class="panel" role="tabpanel"><h2>Guardar en una lista</h2><p class="muted">Solo tú puedes ver y gestionar tus propias listas desde aquí.</p>
+        @if (socialLoading) {
+          <div role="status"><span class="bb-sr-only">Cargando tus listas…</span><div class="section-skeleton" aria-hidden="true"><span class="bb-sk bb-sk-text skeleton-line"></span><span class="bb-sk bb-sk-button skeleton-line"></span></div></div>
+        } @else if (listsError) { <p class="feedback error" role="alert">{{ listsError }}</p> }
+        @else if (lists.length) { <label for="list-select">Tus listas</label><select id="list-select" [(ngModel)]="selectedListId">@for (list of lists; track list.id) { <option [value]="list.id">{{ list.name }}</option> }</select><button class="primary" type="button" [disabled]="addingLoading || !selectedListId" (click)="addToList()">Añadir a la lista</button> }
+        @else { <p class="empty">No tienes listas creadas todavía.</p> }
+        <div class="new-list"><label for="new-list">Crear una lista privada y guardar esta ficha</label><input id="new-list" [(ngModel)]="newListName" maxlength="80" placeholder="Nombre de la lista"><button class="secondary" type="button" [disabled]="addingLoading || !newListName.trim()" (click)="createList()">Crear y añadir</button></div>
+      </section>
+    }
+    @if (tab==='community') {
+      <section class="panel" role="tabpanel"><h2>Comunidad de {{ categoryLabel }}</h2><p class="muted">Comunidades públicas asociadas a esta categoría; no son conversaciones específicas de esta ficha.</p>
+        @if (discoveryLoading) {
+          <div role="status"><span class="bb-sr-only">Cargando comunidades…</span><div class="section-skeleton" aria-hidden="true"><span class="bb-sk bb-sk-card skeleton-card"></span><span class="bb-sk bb-sk-card skeleton-card"></span></div></div>
+        } @else if (clubs.length) { <div class="club-list">@for (club of clubs; track club.id) { <article><h3>{{ club.name }}</h3><p>{{ club.description || 'Comunidad pública de Byeolbox.' }}</p><small>{{ club.member_count ?? 0 }} miembros</small></article> }</div> }
+        @else { <p class="empty">No encontramos comunidades públicas para esta categoría.</p> }
+        <h2 class="more-title">Más de esta categoría</h2>
+        @if (related.length) { <div class="related">@for (entry of related; track entry.id) { <a [routerLink]="['/ficha-comunidad',entry.id]">@if (entry.poster_url) { <img [src]="entry.poster_url" [alt]="''"> }<span>{{ entry.title }}</span></a> }</div> }
+        @else if (!discoveryLoading) { <p class="empty">No hay otras fichas disponibles en esta categoría.</p> }
+      </section>
+    }
   }
 </main>
