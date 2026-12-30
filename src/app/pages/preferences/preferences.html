@@ -4,9 +4,7 @@
   <section class="preferences-card">
 
     <div class="preferences-header">
-      <span class="heart">💜</span>
-
-      <h1>¡Bienvenida a Byeolbox!</h1>
+            <h1>¡Bienvenida a Byeolbox!</h1>
 
       <p>
         Queremos conocerte un poquito mejor.
@@ -49,7 +47,7 @@
               </span>
 
               <span class="category-check">
-                {{ isSelected(category.id) ? '✓' : '+' }}
+                <i [class.bo-check]="isSelected(category.id)" [class.bo-plus]="!isSelected(category.id)" aria-hidden="true"></i>
               </span>
 
             </button>
@@ -88,7 +86,7 @@
         [disabled]="saving"
         (click)="savePreferences()"
       >
-        {{ saving ? 'Guardando...' : 'Guardar mis preferencias 💜' }}
+        {{ saving ? 'Guardando...' : 'Guardar mis preferencias' }}
       </button>
 
     }

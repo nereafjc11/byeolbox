@@ -9,8 +9,8 @@
 .catalog-heading-copy { min-width:0; }
 .catalog-heading-copy h1 { margin:0; color:#28113f; font-size:clamp(25px,2.2vw,38px); line-height:1.12; font-weight:900; letter-spacing:-.6px; }
 .catalog-heading-copy p { margin:7px 0 0; color:#79678e; font-size:15px; line-height:1.45; }
-.add-community-link { display:inline-flex; flex:0 0 auto; align-items:center; justify-content:center; gap:8px; min-height:48px; padding:12px 22px; border:0; border-radius:999px; background:#7841a6; color:#fff; text-decoration:none; font-size:14px; font-weight:800; box-shadow:0 5px 13px #5b2c811f; transition:background .2s,transform .2s; }
-.add-community-link:hover { background:#63328d; transform:translateY(-1px); }
+
+
 .category-pills,.content-tabs,.filter-list { display:flex; flex-wrap:wrap; align-items:center; gap:9px; }
 .category-pills { margin:0 0 20px; }
 .category-pills button,.content-tabs button,.filter-list button { min-height:40px; padding:9px 18px; border:1px solid #e3d3f2; border-radius:999px; background:#fff; color:#39244e; font:inherit; font-size:13px; font-weight:650; cursor:pointer; transition:all .18s ease; }
@@ -95,7 +95,7 @@
 .movie-header ~ .section-filter .content-tabs { gap:9px; }
 .movie-header ~ .section-filter .content-tabs button { min-height:40px; }
 @media (max-width:900px) { .catalog-section { padding:20px 18px 36px; } .catalog-grid { grid-template-columns:repeat(auto-fill,minmax(175px,1fr)); } }
-@media (max-width:620px) { .catalog-section { padding:16px 13px 30px; } .catalog-header { align-items:flex-start; gap:12px; } .catalog-heading-main { gap:11px; } .catalog-category-icon { flex-basis:56px; width:56px; height:56px; border-radius:16px; font-size:27px; } .catalog-heading-copy h1 { font-size:22px; } .catalog-heading-copy p { font-size:12px; } .add-community-link { min-height:39px; padding:9px 12px; font-size:11px; } .catalog-toolbar { flex-wrap:wrap; gap:9px; padding:9px; } .search-box { flex-basis:100%; } .compact-filters { flex:1; } .toolbar-actions { gap:8px; } .results-heading h3 { font-size:19px; } .catalog-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; } .card-info { padding:9px 10px 12px; } .card-info h3 { font-size:13px; } .card-info p { font-size:11px; } .catalog-grid.list-view .poster-wrapper,.catalog-grid.catalog-list .poster-wrapper { flex-basis:95px; width:95px; height:78px; } }
+@media (max-width:620px) { .catalog-section { padding:16px 13px 30px; } .catalog-header { align-items:flex-start; gap:12px; } .catalog-heading-main { gap:11px; } .catalog-category-icon { flex-basis:56px; width:56px; height:56px; border-radius:16px; font-size:27px; } .catalog-heading-copy h1 { font-size:22px; } .catalog-heading-copy p { font-size:12px; }  .catalog-toolbar { flex-wrap:wrap; gap:9px; padding:9px; } .search-box { flex-basis:100%; } .compact-filters { flex:1; } .toolbar-actions { gap:8px; } .results-heading h3 { font-size:19px; } .catalog-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; } .card-info { padding:9px 10px 12px; } .card-info h3 { font-size:13px; } .card-info p { font-size:11px; } .catalog-grid.list-view .poster-wrapper,.catalog-grid.catalog-list .poster-wrapper { flex-basis:95px; width:95px; height:78px; } }
 /* Los pósteres de TMDB mantienen su proporción cinematográfica. */
 .catalog-grid:not(.catalog-list) .poster-wrapper { aspect-ratio:2/3; margin:0; border-radius:16px 16px 0 0; }
 .catalog-grid:not(.catalog-list) .catalog-card { padding:6px; }
@@ -123,13 +123,10 @@
 @media (max-width:620px) { .catalog-section { padding:18px 14px 32px; } .catalog-grid:not(.catalog-list) { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; } .catalog-grid:not(.catalog-list) .card-info h3 { font-size:13px; } }
 
 
-/* Botones de vista: iconos independientes de las fuentes de iconos del proyecto */
+/* Selector de vista con los glifos propios de BangtanIcons. */
 .view-switch { flex:0 0 auto; min-width:88px; min-height:46px; display:inline-flex; align-items:center; justify-content:center; gap:4px; }
-.view-switch button { flex:0 0 40px; width:40px; min-width:40px; height:38px; padding:0; font-size:0; line-height:1; }
-.view-switch button i { display:none !important; }
-.view-switch button::before { display:block; color:currentColor; font-family:Arial,sans-serif; font-size:21px; font-weight:700; line-height:1; }
-.view-switch button:nth-child(1)::before { content:"▦"; }
-.view-switch button:nth-child(2)::before { content:"☷"; }
+.view-switch button { flex:0 0 40px; width:40px; min-width:40px; height:38px; padding:0; font-size:18px; line-height:1; }
+.view-switch button i { display:inline-block; }
 .view-switch button:focus-visible { outline:2px solid #9566bd; outline-offset:2px; }
 
 .skeleton-card{cursor:default;padding:6px}.skeleton-poster{display:block;aspect-ratio:2/3;border-radius:14px}.skeleton-line{display:block;width:100%;margin-bottom:8px}.skeleton-line.short{width:55%}

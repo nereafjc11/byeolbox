@@ -1,10 +1,6 @@
 
 <main class="detail-page">
 
-  <a class="back-link" routerLink="/peliculas-series">
-    ← Volver a películas y series
-  </a>
-
   @if (loading) {
     <div role="status">
       <span class="bb-sr-only">Cargando ficha...</span>
@@ -28,145 +24,48 @@
     </div>
   } @else if (content) {
 
-    @if (backdropUrl) {
-      <section
-        class="detail-hero"
-        [style.backgroundImage]="'linear-gradient(90deg, rgba(22, 13, 35, .96), rgba(22, 13, 35, .68)), url(' + backdropUrl + ')'">
-
-        <div class="hero-content">
-          <img
-            class="poster"
-            fetchpriority="high"
-            decoding="async"
-            [src]="posterUrl"
-            [alt]="'Póster de ' + title">
-
-          <div class="hero-copy">
-
-            <span class="content-type">
-              {{ type === 'movie' ? 'PELÍCULA' : 'SERIE' }}
-            </span>
-
-            <h1>
-              {{ title }}
-              <span>{{ year ? '(' + year + ')' : '' }}</span>
-            </h1>
-
-            @if (originalTitle && originalTitle !== title) {
-              <p class="original-title">{{ originalTitle }}</p>
-            }
-
-            @if (content.tagline) {
-              <p class="tagline">{{ content.tagline }}</p>
-            }
-
-            <div class="metadata">
-              @if (year) {
-                <span>{{ year }}</span>
-              }
-
-              @if (duration) {
-                <span>{{ duration }}</span>
-              }
-
-              @if (content.vote_average) {
-                <span>
-                  TMDB ★ {{ content.vote_average | number:'1.1-1' }}/10
-                </span>
-              }
+    <app-content-detail-layout>
+        <section
+      detail-hero
+      class="detail-hero"
+      [class.no-backdrop]="!backdropUrl"
+      [style.backgroundImage]="backdropUrl ? 'linear-gradient(90deg, rgba(22, 13, 35, .96), rgba(22, 13, 35, .68)), url(' + backdropUrl + ')' : null">
+      <div class="hero-content">
+        <img class="poster" fetchpriority="high" decoding="async" [src]="posterUrl" [alt]="'Póster de ' + title">
+        <div class="hero-copy">
+          <span class="content-type">{{ type === 'movie' ? 'PELÍCULA' : 'SERIE' }}</span>
+          <h1>{{ title }} <span>{{ year ? '(' + year + ')' : '' }}</span></h1>
+          @if (originalTitle && originalTitle !== title) { <p class="original-title">{{ originalTitle }}</p> }
+          @if (content.tagline) { <p class="tagline">{{ content.tagline }}</p> }
+          <div class="metadata">
+            @if (year) { <span>{{ year }}</span> }
+            @if (duration) { <span>{{ duration }}</span> }
+            @if (content.vote_average) { <span>TMDB <i class="bo-star" aria-hidden="true"></i> {{ content.vote_average | number:'1.1-1' }}/10</span> }
+          </div>
+          @if (genres.length) {
+            <div class="genres">
+              @for (genre of genres; track genre) { <span>{{ genre }}</span> }
             </div>
-
-            @if (genres.length) {
-              <div class="genres">
-                @for (genre of genres; track genre) {
-                  <span>{{ genre }}</span>
-                }
-              </div>
-            }
-
-            <p class="overview">
-              {{ content.overview || 'Todavía no hay una sinopsis disponible.' }}
-            </p>
-
-            <button
-              type="button"
-              class="favorite-button"
-              [class.active]="isFavorite"
-              [disabled]="favoriteLoading"
-              (click)="toggleFavorite()">
-
+          }
+          <p class="overview">{{ overviewSummary }}</p>
+          <div class="hero-action-row">
+            <button type="button" class="favorite-button" [class.active]="isFavorite" [disabled]="favoriteLoading" (click)="toggleFavorite()">
               <i class="bo-heart" aria-hidden="true"></i>
-
               {{ isFavorite ? 'En tus favoritos' : 'Añadir a favoritos' }}
             </button>
-
+            <div class="hero-social-proof" aria-label="Valoración de la comunidad">
+              @if (reviews.length) {
+                <strong><i class="bo-star" aria-hidden="true"></i> {{ averageRating | number:'1.1-1' }}/5</strong>
+                <small>{{ reviews.length }} {{ reviews.length === 1 ? 'opinión' : 'opiniones' }}</small>
+              } @else { <small>Aún sin opiniones</small> }
+            </div>
           </div>
         </div>
-      </section>
+      </div>
+    </section>
 
-    } @else {
 
-      <section class="detail-hero no-backdrop">
-        <div class="hero-content">
-
-          <img
-            class="poster"
-            fetchpriority="high"
-            decoding="async"
-            [src]="posterUrl"
-            [alt]="'Póster de ' + title">
-
-          <div class="hero-copy">
-
-            <span class="content-type">
-              {{ type === 'movie' ? 'PELÍCULA' : 'SERIE' }}
-            </span>
-
-            <h1>
-              {{ title }}
-              <span>{{ year ? '(' + year + ')' : '' }}</span>
-            </h1>
-
-            <p class="overview">
-              {{ content.overview || 'Sin sinopsis disponible.' }}
-            </p>
-
-            <button
-              type="button"
-              class="favorite-button"
-              [class.active]="isFavorite"
-              [disabled]="favoriteLoading"
-              (click)="toggleFavorite()">
-
-              <i class="bo-heart" aria-hidden="true"></i>
-
-              {{ isFavorite ? 'En tus favoritos' : 'Añadir a favoritos' }}
-            </button>
-
-          </div>
-        </div>
-      </section>
-    }
-
-    <nav class="detail-tabs" aria-label="Secciones de la ficha" role="tablist">
-      <button role="tab" [attr.aria-selected]="tab==='reviews'" (click)="tab='reviews'">Reseñas</button>
-      <button role="tab" [attr.aria-selected]="tab==='info'" (click)="tab='info'">Información</button>
-      <button role="tab" [attr.aria-selected]="tab==='lists'" (click)="tab='lists'">Listas</button>
-      <button role="tab" [attr.aria-selected]="tab==='community'" (click)="tab='community'">Comunidad</button>
-    </nav>
-
-    @if (tab === 'community') {
-      <section class="detail-panel" role="tabpanel">
-        <h2>Comunidad</h2>
-        <p class="empty-state">No hay una conversación específica asociada a esta ficha. Consulta las reseñas para conocer opiniones reales sobre este título.</p>
-      </section>
-    }
-
-    <section class="detail-columns" [hidden]="tab === 'community'">
-
-      <div class="main-column">
-
-        <section class="detail-panel" [hidden]="tab !== 'reviews'">
+        <section detail-opinion class="detail-panel opinion-panel">
 
           <h2>Tu opinión</h2>
 
@@ -260,7 +159,7 @@
           </div>
         </section>
 
-        <section class="detail-panel community-reviews" [hidden]="tab !== 'reviews'">
+        <section detail-reviews class="detail-panel community-reviews">
 
           <div class="section-heading">
 
@@ -272,12 +171,6 @@
                 {{ reviews.length === 1 ? 'valoración' : 'valoraciones' }}
               </p>
             </div>
-
-            @if (reviews.length) {
-              <strong class="community-average">
-                ★ {{ averageRating | number:'1.1-1' }}/5
-              </strong>
-            }
 
           </div>
 
@@ -332,11 +225,15 @@
                     }
 
                     <div class="review-author-info">
-                      <strong>{{ getReviewAuthor(review) }}</strong>
+                      @if (review.profile?.id) {
+                        <a [routerLink]="['/profile', review.profile?.id]" [state]="{ breadcrumbParent: { label: title, url: '/contenido/' + type + '/' + contentId } }"><strong>{{ getReviewAuthor(review) }}</strong></a>
+                      } @else {
+                        <strong>{{ getReviewAuthor(review) }}</strong>
+                      }
                       <small>{{ getReviewDate(review.created_at) }}</small>
                     </div>
 
-                    <span class="review-card-rating">★ {{ review.rating }}/5</span>
+                    <span class="review-card-rating"><i class="bo-star" aria-hidden="true"></i> {{ review.rating }}/5</span>
 
                   </div>
 
@@ -352,11 +249,7 @@
 
         </section>
 
-      </div>
-
-      <aside class="side-column">
-
-        <section class="detail-panel list-panel" [hidden]="tab !== 'lists'">
+        <section detail-lists class="detail-panel list-panel">
 
           <h2>Mis listas</h2>
 
@@ -391,14 +284,13 @@
 
           } @else if (myLists.length > 0) {
 
-            <label for="listSelect">
-              Elige una lista
-            </label>
+            <div class="list-action-row">
+              <label for="listSelect">Elige una lista</label>
 
-            <select
-              id="listSelect"
-              name="listSelect"
-              [(ngModel)]="selectedListId">
+              <select
+                id="listSelect"
+                name="listSelect"
+                [(ngModel)]="selectedListId">
 
               <option value="">
                 Selecciona una lista
@@ -410,17 +302,18 @@
                 </option>
               }
 
-            </select>
+              </select>
 
-            <button
-              type="button"
-              class="primary-button full-button"
-              [disabled]="addingToList || !selectedListId"
-              (click)="addToList()">
+              <button
+                type="button"
+                class="primary-button list-action-button"
+                [disabled]="addingToList || !selectedListId"
+                (click)="addToList()">
 
               {{ addingToList ? 'Añadiendo...' : 'Añadir a la lista' }}
 
-            </button>
+              </button>
+            </div>
 
           } @else {
 
@@ -436,71 +329,51 @@
               Crear una lista nueva
             </label>
 
-            <input
-              id="newList"
-              name="newList"
-              type="text"
-              [(ngModel)]="newListName"
-              maxlength="80"
-              placeholder="Ej. Películas para ver">
+            <div class="new-list-row">
+              <input
+                id="newList"
+                name="newList"
+                type="text"
+                [(ngModel)]="newListName"
+                maxlength="80"
+                placeholder="Ej. Películas para ver">
 
-            <button
-              type="button"
-              class="secondary-button full-button"
-              [disabled]="creatingList || !newListName.trim()"
-              (click)="createList()">
+              <button
+                type="button"
+                class="secondary-button list-action-button"
+                [disabled]="creatingList || !newListName.trim()"
+                (click)="createList()">
 
               {{ creatingList ? 'Creando...' : 'Crear lista y añadir' }}
 
-            </button>
+              </button>
+            </div>
 
           </div>
 
         </section>
 
-        <section class="detail-panel facts-panel" [hidden]="tab !== 'info'">
+        <section detail-info class="detail-panel facts-panel info-panel">
 
           <h2>Información</h2>
-
-          @if (content.status) {
-            <p>
-              <strong>Estado:</strong>
-              {{ content.status }}
-            </p>
+          @if (content.overview) {
+            <div class="detail-synopsis">
+              <h3>Sinopsis</h3>
+              <p>{{ content.overview }}</p>
+            </div>
           }
-
-          @if (content.production_countries?.length) {
-            <p>
-              <strong>País:</strong>
-              {{ content.production_countries[0].name }}
-            </p>
-          }
-
-          @if (content.number_of_seasons) {
-            <p>
-              <strong>Temporadas:</strong>
-              {{ content.number_of_seasons }}
-            </p>
-          }
-
-          @if (content.number_of_episodes) {
-            <p>
-              <strong>Episodios:</strong>
-              {{ content.number_of_episodes }}
-            </p>
-          }
-
-          @if (content.original_language) {
-            <p>
-              <strong>Idioma original:</strong>
-              {{ content.original_language | uppercase }}
-            </p>
-          }
+          <dl class="facts-grid">
+            @if (content.status) { <div><dt>Estado</dt><dd>{{ localizeStatus(content.status) }}</dd></div> }
+            @if (content.production_countries?.length) { <div><dt>País</dt><dd>{{ localizeCountry(content.production_countries[0]) }}</dd></div> }
+            @if (content.number_of_seasons) { <div><dt>Temporadas</dt><dd>{{ content.number_of_seasons }}</dd></div> }
+            @if (content.number_of_episodes) { <div><dt>Episodios</dt><dd>{{ content.number_of_episodes }}</dd></div> }
+            @if (content.original_language) { <div><dt>Idioma original</dt><dd>{{ localizeLanguage(content.original_language) }}</dd></div> }
+            @if (content.networks?.length) { <div><dt>Cadena</dt><dd>{{ content.networks[0].name }}</dd></div> }
+            @if (content.production_companies?.length) { <div><dt>Productora</dt><dd>{{ content.production_companies[0].name }}</dd></div> }
+          </dl>
 
         </section>
-
-      </aside>
-    </section>
+    </app-content-detail-layout>
 
     @if (notice) {
       <p class="feedback success" role="status">

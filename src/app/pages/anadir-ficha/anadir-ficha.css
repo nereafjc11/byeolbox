@@ -447,8 +447,7 @@
 /* VISTA PREVIA */
 
 .preview-panel {
-  position: sticky;
-  top: 18px;
+  position: static;
   min-width: 0;
 }
 
@@ -482,9 +481,8 @@
   object-fit: cover;
 }
 
-.bo-icon-placeholder {
+.category-icon-placeholder {
   color: #b19acb;
-  font-family: 'BangtanIcons';
   font-size: 42px;
 }
 
@@ -556,22 +554,20 @@
 }
 
 .tip-card li {
-  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
   margin: 0 0 13px;
-  padding-left: 25px;
   color: #302449;
   font-size: 12px;
   line-height: 1.5;
 }
 
-.tip-card li::before {
-  position: absolute;
-  top: 0;
-  left: 0;
+.tip-card li .bo-check {
+  flex: 0 0 auto;
   color: #8549cf;
-  content: '✓';
-  font-size: 18px;
-  font-weight: 900;
+  font-size: 14px;
+  line-height: 1.5;
 }
 
 /* BOTONES */

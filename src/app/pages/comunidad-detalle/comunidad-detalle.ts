@@ -1,10 +1,11 @@
 import { Component, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { SupabaseService } from '../../services/supabase.service';
 import { ClubsService, Club } from '../../services/clubs.service';
 import { IdentityHeader } from '../../layout/identity-header/identity-header';
+import { BreadcrumbsService } from '../../layout/breadcrumbs/breadcrumbs.service';
 
 interface ClubPost {
   id: string;
@@ -20,7 +21,7 @@ interface ClubPost {
 @Component({
   selector: 'app-comunidad-detalle',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, IdentityHeader],
+  imports: [CommonModule, FormsModule, IdentityHeader],
   templateUrl: './comunidad-detalle.html',
   styleUrl: './comunidad-detalle.css'
 })
@@ -54,7 +55,9 @@ export class ComunidadDetalle implements OnInit, OnDestroy {
     private route: ActivatedRoute,
     private supabase: SupabaseService,
     private clubsService: ClubsService,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private breadcrumbs: BreadcrumbsService,
+    private router: Router,
   ) {}
 
   async ngOnInit(): Promise<void> {
@@ -68,6 +71,11 @@ export class ComunidadDetalle implements OnInit, OnDestroy {
   async load(): Promise<void> {
     this.loading = true;
     this.error = '';
+    this.breadcrumbs.setContext({
+      routePath: this.router.url.split('?')[0],
+      parents: [{ label: 'Explorar', url: '/explorar' }],
+      currentLabel: 'Comunidad',
+    });
     try {
       const id = this.route.snapshot.paramMap.get('id');
       if (!id) throw new Error('No se ha encontrado esta comunidad.');
@@ -75,6 +83,11 @@ export class ComunidadDetalle implements OnInit, OnDestroy {
       const { data } = await this.supabase.client.auth.getUser();
       this.userId = data.user?.id ?? null;
       this.club = await this.clubsService.getClubById(id);
+      this.breadcrumbs.setContext({
+        routePath: this.router.url.split('?')[0],
+        parents: [{ label: 'Explorar', url: '/explorar' }],
+        currentLabel: this.club.name,
+      });
       this.isOwner = this.club.created_by === this.userId;
       this.editName = this.club.name;
       this.editDescription = this.club.description ?? '';

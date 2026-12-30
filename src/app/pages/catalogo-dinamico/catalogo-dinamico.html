@@ -5,9 +5,7 @@
     <!-- CABECERA -->
     <header class="catalog-header">
       <div class="catalog-heading-main">
-        <span class="catalog-category-icon" aria-hidden="true">
-          {{ iconoCategoria }}
-        </span>
+          <span class="catalog-category-icon" aria-hidden="true"><i [class]="iconoCategoria"></i></span>
 
         <div class="catalog-heading-copy">
           <h1>{{ configuracion.title }}</h1>
@@ -16,11 +14,11 @@
       </div>
 
       <a
-        class="add-community-link"
+        class="bb-add-catalog-link"
         routerLink="/peliculas-series/anadir"
         [queryParams]="{ category: categoriaActual }">
-        <span aria-hidden="true">＋</span>
-        Añadir ficha
+        <span class="bo-plus" aria-hidden="true"></span>
+        <span>Añadir ficha</span>
       </a>
     </header>
 
@@ -186,9 +184,7 @@
 
             <ng-template #imagePlaceholder>
               <div class="poster-placeholder">
-                <span class="poster-placeholder-icon">
-                  {{ iconoCategoria }}
-                </span>
+                <i class="poster-placeholder-icon" [class]="iconoCategoria" aria-hidden="true"></i>
                 <span class="placeholder-title">
                   {{ getTitle(item) }}
                 </span>

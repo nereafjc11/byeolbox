@@ -1,0 +1,67 @@
+<main class="search-results-page">
+  <header class="results-heading">
+    <span class="eyebrow">Descubre en Byeolbox</span>
+    <h1>@if (query) { Resultados para <span>«{{ query }}»</span> } @else { Busca en Byeolbox }</h1>
+    @if (!loading && !error) {
+      <p>{{ filteredResults.length }} {{ filteredResults.length === 1 ? 'resultado' : 'resultados' }}</p>
+    }
+  </header>
+
+  @if (availableFilters.length > 1) {
+    <nav class="result-filters" aria-label="Filtrar resultados por categoría">
+      @for (filter of availableFilters; track filter.id) {
+        <button
+          type="button"
+          [class.active]="selectedCategory === filter.id"
+          [attr.aria-pressed]="selectedCategory === filter.id"
+          (click)="selectCategory(filter.id)">
+          {{ filter.label }} <span>{{ filter.count }}</span>
+        </button>
+      }
+    </nav>
+  }
+
+  @if (loading) {
+    <div class="results-grid" role="status" aria-label="Buscando resultados">
+      @for (placeholder of [1, 2, 3, 4, 5, 6, 7, 8]; track placeholder) {
+        <div class="result-skeleton" aria-hidden="true"><span></span><i></i><b></b></div>
+      }
+    </div>
+  } @else if (error) {
+    <section class="results-empty" role="alert">
+      <i class="bo-search" aria-hidden="true"></i>
+      <h2>No pudimos completar la búsqueda</h2>
+      <p>{{ error }}</p>
+    </section>
+  } @else if (filteredResults.length) {
+    @if (partialFailure) { <p class="partial-warning" role="status">Algunas fuentes no están disponibles ahora. Mostramos los resultados que sí pudimos cargar.</p> }
+    <div class="results-grid">
+      @for (result of filteredResults; track result.category + ':' + result.id) {
+        <a class="result-card" [routerLink]="result.route">
+          <div class="result-image">
+            <img [src]="result.image" [alt]="'Portada de ' + result.title" loading="lazy">
+            <span class="result-type">{{ categoryLabel(result.category) }}</span>
+          </div>
+          <div class="result-copy">
+            <h2>{{ result.title }}</h2>
+            <p class="result-subtitle">{{ result.subtitle }}</p>
+            @if (result.description) { <p class="result-description">{{ result.description }}</p> }
+          </div>
+        </a>
+      }
+    </div>
+  } @else if (!query) {
+    <section class="results-empty">
+      <i class="bo-search" aria-hidden="true"></i>
+      <h2>¿Qué te apetece descubrir?</h2>
+      <p>Escribe un título, artista, autor, marca o término en el buscador de arriba.</p>
+    </section>
+  } @else {
+    <section class="results-empty">
+      <i class="bo-search" aria-hidden="true"></i>
+      <h2>No encontramos resultados para «{{ query }}»</h2>
+      <p>Prueba con otro título, artista, autor, marca o término relacionado.</p>
+      @if (partialFailure) { <p>Algunas fuentes no están disponibles ahora; inténtalo de nuevo más tarde.</p> }
+    </section>
+  }
+</main>

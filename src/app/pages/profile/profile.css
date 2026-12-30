@@ -94,7 +94,7 @@
   background: #6334a3;
 }
 
-.avatar-upload-button .bo-camera,
+.avatar-upload-button .bo-image,
 .edit-profile-button .bo-edit {
   font-size: 16px;
 }
@@ -1220,16 +1220,7 @@ to {
   font-weight:800;
 }
 
-/* Alias bo-camera: la fuente BangtanIcons instalada no trae un glifo camera.
-   Se reutiliza el glifo bo-image existente sin cambiar la clase del HTML. */
-.change-avatar-button .bo-camera {
-  font-family: "BangtanIcons" !important;
-}
-.change-avatar-button .bo-camera::before {
-  content: "\e917";
-}
-
-.change-avatar-button .bo-camera {
+.change-avatar-button .bo-image {
   display: block;
   font-size: 16px;
   line-height: 1;

@@ -11,6 +11,8 @@ import { ContentReference } from '../../services/reviews.service';
 import { ProfileService, UserProfile } from '../../services/profile.service';
 import { CategoriesService } from '../../services/categories.service';
 import { ClubsService, Club } from '../../services/clubs.service';
+import { BreadcrumbsService } from '../../layout/breadcrumbs/breadcrumbs.service';
+import { ContentDetailLayout } from '../../layout/content-detail-layout/content-detail-layout';
 import { FormsModule } from '@angular/forms';
 
 interface Review {
@@ -21,7 +23,7 @@ interface Review {
 @Component({
   selector: 'app-ficha-comunidad',
   standalone: true,
-  imports: [CommonModule, RouterLink, FormsModule],
+  imports: [CommonModule, RouterLink, FormsModule, ContentDetailLayout],
   templateUrl: './ficha-comunidad.html',
   styleUrl: './ficha-comunidad.css'
 })
@@ -29,7 +31,6 @@ export class FichaComunidad implements OnInit {
   item: CommunityCatalogItem | null = null;
   loading = true;
   error = '';
-  tab: 'reviews' | 'info' | 'lists' | 'community' = 'reviews';
   reviews: Review[] = [];
   myReview: Review | null = null;
   rating = 0;
@@ -53,6 +54,7 @@ export class FichaComunidad implements OnInit {
   discoveryLoading = false;
   private discoveryLoaded = false;
   private loadRequest = 0;
+  private navigationNotice = '';
 
   constructor(
     private route: ActivatedRoute,
@@ -67,9 +69,12 @@ export class FichaComunidad implements OnInit {
     private profiles: ProfileService,
     private categories: CategoriesService,
     private clubsService: ClubsService,
+    private breadcrumbs: BreadcrumbsService,
   ) {}
 
   ngOnInit(): void {
+    const state = this.router.getCurrentNavigation()?.extras.state;
+    this.navigationNotice = typeof state?.['catalogNotice'] === 'string' ? state['catalogNotice'] : '';
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(params => {
       void this.loadItem(params.get('id'));
     });
@@ -77,13 +82,17 @@ export class FichaComunidad implements OnInit {
 
   private async loadItem(id: string | null): Promise<void> {
     const request = ++this.loadRequest;
+    this.breadcrumbs.setContext({
+      routePath: this.router.url.split('?')[0],
+      parents: [{ label: 'Explorar', url: '/explorar' }],
+      currentLabel: 'Detalle de contenido',
+    });
     this.item = null;
     this.error = '';
     this.loading = true;
     this.socialLoading = false;
     this.discoveryLoading = false;
     this.discoveryLoaded = false;
-    this.tab = 'reviews';
     this.busy = false;
     this.favoriteLoading = false;
     this.addingLoading = false;
@@ -115,6 +124,14 @@ export class FichaComunidad implements OnInit {
       this.item = item;
       if (!item) this.error = 'No hemos encontrado esa ficha comunitaria.';
       else {
+        const category = this.breadcrumbs.category(item.category_slug || item.content_type);
+        this.breadcrumbs.setContext({
+          routePath: this.router.url.split('?')[0],
+          parents: [category],
+          currentLabel: item.title,
+        });
+        this.actionMessage = this.navigationNotice;
+        this.navigationNotice = '';
         this.loading = false;
         this.changeDetector.markForCheck();
         void this.loadSocial(item, request);
@@ -130,34 +147,99 @@ export class FichaComunidad implements OnInit {
     }
   }
 
-  back() { void this.router.navigate(['/peliculas-series']); }
-
   get reference(): ContentReference {
     return { source: 'community', type: this.item?.content_type ?? '', id: this.item?.id ?? '' };
   }
   get average(): number {
     return this.reviews.length ? this.reviews.reduce((n, r) => n + Number(r.rating), 0) / this.reviews.length : 0;
   }
-  get categoryLabel(): string { return this.categoryName || this.item?.category_slug || 'esta categoría'; }
+  get categoryLabel(): string {
+    const slug = this.item?.category_slug || this.item?.content_type || '';
+    const fallback: Record<string, string> = {
+      movie: 'Películas', tv: 'Series', book: 'Libros', music: 'Música',
+      skincare: 'Skincare y belleza', fashion: 'Moda y estilo', travel: 'Viajes',
+      other: 'Otros contenidos', movies: 'Películas y series', books: 'Libros',
+      beauty: 'Skincare y belleza', fashion_style: 'Moda y estilo',
+    };
+    return this.categoryName || fallback[slug] || 'Otros contenidos';
+  }
+
+  contentTypeLabel(contentType: string): string {
+    const labels: Record<string, string> = {
+      movie: 'Película', tv: 'Serie', book: 'Libro', music: 'Música',
+      skincare: 'Skincare', fashion: 'Moda', travel: 'Viajes', other: 'Otros contenidos',
+    };
+    return labels[contentType] ?? 'Otros contenidos';
+  }
+  get isOwner(): boolean {
+    return !!this.currentUserId && !!this.item?.created_by && this.item.created_by === this.currentUserId;
+  }
+  get overviewSummary(): string {
+    const text = this.item?.overview?.replace(/\s+/g, ' ').trim() ?? '';
+    if (!text) return 'Una ficha para descubrir y compartir con la comunidad.';
+    const sentenceEnd = text.search(/[.!?](?:\s|$)/);
+    const firstSentence = sentenceEnd >= 0 ? text.slice(0, sentenceEnd + 1) : text;
+    return firstSentence.length <= 220 ? firstSentence : `${firstSentence.slice(0, 217).trimEnd()}…`;
+  }
+  get heroByline(): { label: string; value: string } | null {
+    const d = this.item?.details ?? {};
+    const candidates: Record<string, Array<[string, string]>> = {
+      movie: [['director', 'Dirección']], tv: [['creators', 'Creación'], ['director', 'Dirección']],
+      book: [['author', 'Autor/a']], music: [['artist', 'Artista']],
+      skincare: [['brand', 'Marca']], fashion: [['brand', 'Marca']],
+      travel: [['destination', 'Destino']], other: [['creator', 'Creador/a']],
+    };
+    for (const [key, label] of candidates[this.item?.content_type ?? ''] ?? []) {
+      const value = d[key];
+      if (typeof value === 'string' && value.trim()) return { label, value: value.trim() };
+    }
+    return null;
+  }
   get detailPairs(): Array<{label: string; value: string}> {
     const d = this.item?.details ?? {};
     const labels: Record<string, string> = {
       director: 'Dirección', duration: 'Duración', cast: 'Reparto', seasons: 'Temporadas', episodes: 'Episodios',
-      author: 'Autoría', pages: 'Páginas', publisher: 'Editorial', isbn: 'ISBN', artist: 'Artista',
-      releaseKind: 'Formato', trackCount: 'Canciones', label: 'Sello', brand: 'Marca', productType: 'Tipo',
-      skinTypes: 'Tipos de piel', size: 'Tamaño', itemType: 'Tipo de artículo', style: 'Estilo', color: 'Color',
-      destination: 'Destino', city: 'Ciudad', country: 'País', placeType: 'Tipo de lugar', reference: 'Referencia'
+      status: 'Estado', language: 'Idioma', originalLanguage: 'Idioma original', creators: 'Creación',
+      author: 'Autoría', pages: 'Páginas', publisher: 'Editorial', isbn: 'ISBN', artist: 'Artista', album: 'Álbum',
+      releaseKind: 'Formato', releaseDate: 'Lanzamiento', trackCount: 'Canciones', label: 'Sello', brand: 'Marca',
+      productType: 'Tipo de producto', skinTypes: 'Tipos de piel', ingredients: 'Ingredientes', features: 'Características', size: 'Tamaño',
+      price: 'Precio', category: 'Categoría', genre: 'Género', itemType: 'Tipo de artículo', style: 'Estilo',
+      color: 'Color', materials: 'Materiales', sizes: 'Tallas', destination: 'Destino', city: 'Ciudad', country: 'País', location: 'Ubicación',
+      placeType: 'Tipo de lugar', experienceType: 'Tipo de experiencia', specialties: 'Especialidades',
+      technique: 'Técnica', discipline: 'Disciplina', creator: 'Creador/a', date: 'Fecha', reference: 'Referencia'
     };
-    return Object.entries(d).filter(([,v]) => v !== null && v !== '').map(([key,v]) => ({
+    const categoryFields: Record<string, string[]> = {
+      movie: ['director', 'duration', 'cast', 'status', 'country', 'language', 'originalLanguage', 'releaseDate', 'creators'],
+      tv: ['director', 'cast', 'seasons', 'episodes', 'status', 'country', 'language', 'originalLanguage', 'releaseDate', 'creators'],
+      book: ['author', 'pages', 'publisher', 'isbn', 'genre', 'language'],
+      music: ['artist', 'album', 'releaseKind', 'releaseDate', 'duration', 'trackCount', 'label', 'genre'],
+      skincare: ['brand', 'productType', 'skinTypes', 'ingredients', 'features', 'category', 'size', 'price', 'country'],
+      fashion: ['brand', 'itemType', 'materials', 'sizes', 'category', 'style', 'color', 'price'],
+      travel: ['destination', 'city', 'country', 'location', 'category', 'placeType', 'experienceType'],
+    };
+    const allowed = categoryFields[this.item?.content_type ?? '']
+      ? new Set(categoryFields[this.item?.content_type ?? ''])
+      : null;
+    return Object.entries(d).filter(([key, value]) => {
+      if (key === this.heroBylineKey) return false;
+      if (allowed && !allowed.has(key)) return false;
+      if (key === 'country' && this.item?.country) return false;
+      if (key === 'genre' && this.item?.genres.length) return false;
+      if (value === null || value === undefined || value === '') return false;
+      if (typeof value === 'string' && !value.trim()) return false;
+      if (Array.isArray(value) && !value.length) return false;
+      return true;
+    }).map(([key,v]) => ({
       label: labels[key] ?? key, value: Array.isArray(v) ? v.join(', ') : String(v)
     }));
   }
-  setTab(tab: 'reviews' | 'info' | 'lists' | 'community'): void {
-    this.tab = tab;
-    if (tab === 'community' && this.item && !this.discoveryLoaded && !this.discoveryLoading) {
-      void this.loadDiscovery(this.item, this.loadRequest);
-    }
-    this.changeDetector.markForCheck();
+  private get heroBylineKey(): string | null {
+    const candidates: Record<string, string[]> = {
+      movie: ['director'], tv: ['creators', 'director'], book: ['author'], music: ['artist'],
+      skincare: ['brand'], fashion: ['brand'], travel: ['destination'], other: ['creator'],
+    };
+    const details = this.item?.details ?? {};
+    return (candidates[this.item?.content_type ?? ''] ?? []).find((key) => typeof details[key] === 'string' && !!String(details[key]).trim()) ?? null;
   }
 
   private syncMyReview(): void {
@@ -186,7 +268,7 @@ export class FichaComunidad implements OnInit {
     this.changeDetector.markForCheck();
   }
 
-  private async refreshReviewsOnly(item: CommunityCatalogItem, request: number): Promise<void> {
+  async refreshReviewsOnly(item: CommunityCatalogItem, request = this.loadRequest): Promise<void> {
     this.socialLoading = true;
     this.changeDetector.markForCheck();
     try {
@@ -258,8 +340,7 @@ export class FichaComunidad implements OnInit {
       }
     }
     if (reviewsLoaded && request === this.loadRequest) void this.enrichReviewProfiles(request);
-    // If community tab already open, discovery may need the now-known user id.
-    if (request === this.loadRequest && this.tab === 'community' && !this.discoveryLoaded && !this.discoveryLoading) {
+    if (request === this.loadRequest && !this.discoveryLoaded && !this.discoveryLoading) {
       void this.loadDiscovery(item, request);
     }
   }

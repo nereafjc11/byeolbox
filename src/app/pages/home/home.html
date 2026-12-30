@@ -1,7 +1,7 @@
 <div class="bb-home">
   <header class="bb-page-heading">
     <div>
-      <h1>¡Hola, {{ (email.split('@')[0] || 'de nuevo') }}! <span>💜</span></h1>
+      <h1>¡Hola, {{ (email.split('@')[0] || 'de nuevo') }}! </h1>
       <p>Esto es lo que está pasando en tu universo.</p>
     </div>
     <span class="bb-online"><i></i> En línea</span>
@@ -53,6 +53,7 @@
           role="region" aria-label="Publicaciones recientes con imágenes de tus amistades">
           <a class="bb-friend-tile" *ngFor="let item of recentFriendPosts"
             [routerLink]="['/profile', item.profile.id]"
+            [state]="{ breadcrumbParent: { label: 'Inicio', url: '/home' } }"
             [attr.aria-label]="'Publicación de ' + (item.profile.display_name || item.profile.username || 'amistad')">
             <img [src]="item.image_url" [alt]="item.content || ('Publicación de ' + (item.profile.display_name || item.profile.username || 'amistad'))" loading="lazy">
             <span class="bb-friend-caption">
@@ -131,7 +132,7 @@
             *ngFor="let post of posts; trackBy: trackPost">
             <header class="bb-post-header">
               <a class="bb-post-author-link" *ngIf="getProfileRoute(post) as profileRoute; else unlinkedPostAuthor"
-                [routerLink]="profileRoute" (click)="$event.stopPropagation()">
+                [routerLink]="profileRoute" [state]="{ breadcrumbParent: { label: 'Inicio', url: '/home' } }" (click)="$event.stopPropagation()">
                 <img [src]="post.profile?.avatar_url || fallbackAvatar"
                   alt=""
                   class="bb-post-avatar" (error)="$any($event.target).src=fallbackAvatar">
@@ -162,13 +163,13 @@
               <p class="bb-post-copy">{{ post.content }}</p>
               <a class="bb-shared-content" *ngIf="getContentRoute(post) as contentRoute; else sharedContentDisplay"
                 [routerLink]="contentRoute" [attr.aria-label]="'Ver ficha de ' + (post.content_type || 'contenido compartido')">
-                <span class="bo-sparkles" aria-hidden="true"></span>
+                <span class="bo-compass" aria-hidden="true"></span>
                 <span><strong>Contenido compartido</strong><small>{{ post.content_type || 'Descubrimiento' }} · {{ post.content_source || 'Byeolbox' }}</small></span>
                 <span class="bo-chevron-right" aria-hidden="true"></span>
               </a>
               <ng-template #sharedContentDisplay>
                 <div class="bb-shared-content" *ngIf="post.content_id">
-                  <span class="bo-sparkles" aria-hidden="true"></span>
+                  <span class="bo-compass" aria-hidden="true"></span>
                   <span><strong>Contenido compartido</strong><small>{{ post.content_type || 'Descubrimiento' }} · {{ post.content_source || 'Byeolbox' }}</small></span>
                   <span class="bo-chevron-right" aria-hidden="true"></span>
                 </div>
@@ -184,14 +185,14 @@
                 [attr.aria-label]="'Ver ficha de ' + (post.title || 'este contenido')">
                 <img *ngIf="post.posterUrl" [src]="post.posterUrl" [alt]="post.title || 'Portada'" loading="lazy">
                 <span class="bb-review-details"><strong>{{ post.title }}</strong>
-                  <span class="bb-rating" *ngIf="post.rating"><span aria-hidden="true">★★★★★</span> {{ post.rating }}/5</span>
+                  <span class="bb-rating" *ngIf="post.rating"><i class="bo-star" aria-hidden="true"></i><i class="bo-star" aria-hidden="true"></i><i class="bo-star" aria-hidden="true"></i><i class="bo-star" aria-hidden="true"></i><i class="bo-star" aria-hidden="true"></i> {{ post.rating }}/5</span>
                   <span class="bb-review-copy" *ngIf="post.review_text">{{ post.review_text }}</span>
                 </span>
               </a>
               <ng-template #plainReview>
                 <img *ngIf="post.posterUrl" [src]="post.posterUrl" [alt]="post.title || 'Portada'" loading="lazy">
                 <div><strong>{{ post.title }}</strong>
-                  <div class="bb-rating" *ngIf="post.rating"><span>★★★★★</span> {{ post.rating }}/5</div>
+                  <div class="bb-rating" *ngIf="post.rating"><i class="bo-star" aria-hidden="true"></i><i class="bo-star" aria-hidden="true"></i><i class="bo-star" aria-hidden="true"></i><i class="bo-star" aria-hidden="true"></i><i class="bo-star" aria-hidden="true"></i> {{ post.rating }}/5</div>
                   <p *ngIf="post.review_text">{{ post.review_text }}</p>
                 </div>
               </ng-template>
@@ -246,19 +247,19 @@
         </div>
 
         <div class="bb-empty-feed" *ngIf="!loading && !errorMessage && !posts.length">
-          <span class="bo-sparkles"></span>
+          <span class="bo-compass" aria-hidden="true"></span>
           <h3>{{ emptyTitle }}</h3>
           <p>{{ emptyDescription }}</p>
-          <a routerLink="/explorar">Descubrir en Explorar <span>→</span></a>
+          <a routerLink="/explorar">Descubrir en Explorar <i class="bo-chevron-right" aria-hidden="true"></i></a>
         </div>
     </main>
 
     <aside class="bb-home-rail">
       <section class="bb-rail-card">
-        <div class="bb-rail-heading"><span class="bb-rail-icon bo-users"></span><h2>Personas para seguir</h2><a routerLink="/comunidad">Ver más →</a></div>
+        <div class="bb-rail-heading"><span class="bb-rail-icon bo-users" aria-hidden="true"></span><h2>Personas para seguir</h2><a routerLink="/explorar">Ver más <i class="bo-chevron-right" aria-hidden="true"></i></a></div>
         <div class="bb-people-grid" *ngIf="suggestedProfiles.length">
           <div class="bb-person" *ngFor="let person of suggestedProfiles.slice(0,4)">
-            <a [routerLink]="['/profile', person.id]">
+            <a [routerLink]="['/profile', person.id]" [state]="{ breadcrumbParent: { label: 'Inicio', url: '/home' } }">
               <img [src]="person.avatar_url || fallbackAvatar" [alt]="person.display_name || person.username || 'Usuario'">
               <strong>{{ person.display_name || person.username || 'Usuario' }}</strong>
             </a>
@@ -271,13 +272,13 @@
       </section>
 
       <section class="bb-rail-card bb-home-discoveries">
-        <div class="bb-rail-heading"><span class="bb-rail-icon bo-sparkles"></span><h2>Descubrimientos para ti</h2><a routerLink="/explorar">Ver más →</a></div>
+        <div class="bb-rail-heading"><span class="bb-rail-icon bo-compass" aria-hidden="true"></span><h2>Descubrimientos para ti</h2><a routerLink="/explorar">Ver más <i class="bo-chevron-right" aria-hidden="true"></i></a></div>
         <div class="bb-home-discovery-list" *ngIf="discoveryItems.length">
           <a class="bb-home-discovery" *ngFor="let item of discoveryItems.slice(0,4)"
              [routerLink]="item.content_type === 'movie' || item.content_type === 'tv' || item.content_type === 'anime' ? ['/peliculas-series'] : ['/catalogo-dinamico', item.category_slug]">
             <img *ngIf="item.poster_url" [src]="item.poster_url" [alt]="item.title" loading="lazy"
                  (error)="item.poster_url = null">
-            <span class="bb-home-discovery-fallback" *ngIf="!item.poster_url"><i class="bo-sparkles"></i></span>
+            <span class="bb-home-discovery-fallback" *ngIf="!item.poster_url"><i class="bo-image" aria-hidden="true"></i></span>
             <span><strong>{{ item.title }}</strong><small>{{ item.content_type }}<ng-container *ngIf="item.release_year"> · {{ item.release_year }}</ng-container></small></span>
             <i class="bo-chevron-right"></i>
           </a>
@@ -286,7 +287,7 @@
       </section>
 
       <section class="bb-rail-card">
-        <div class="bb-rail-heading"><span class="bb-rail-icon bo-compass"></span><h2>Tus universos</h2><a routerLink="/explorar">Explorar →</a></div>
+        <div class="bb-rail-heading"><span class="bb-rail-icon bo-compass" aria-hidden="true"></span><h2>Tus universos</h2><a routerLink="/explorar">Explorar <i class="bo-chevron-right" aria-hidden="true"></i></a></div>
         <p class="bb-rail-subtitle">Accede a los temas que más te gustan.</p>
         <div class="bb-interest-list" *ngIf="!loadingCategories && myCategories.length">
           <a *ngFor="let category of myCategories" [routerLink]="getCategoryRoute(category)">
@@ -298,10 +299,10 @@
       </section>
 
       <section class="bb-rail-promo">
-        <span class="bo-sparkles"></span>
+        <span class="bo-compass" aria-hidden="true"></span>
         <h2>Tu próximo descubrimiento te espera</h2>
         <p>Encuentra comunidades, creadores y nuevas recomendaciones.</p>
-        <a routerLink="/explorar">Ir a Explorar <span>→</span></a>
+        <a routerLink="/explorar">Ir a Explorar <i class="bo-chevron-right" aria-hidden="true"></i></a>
       </section>
     </aside>
   </div>

@@ -526,6 +526,8 @@ export class PeliculasSeries implements OnInit, OnDestroy {
   openDetails(item: CatalogItem): void {
     const type = this.section === 'movie' ? 'movie' : 'tv';
 
-    this.router.navigate(['/contenido', type, item.id]);
+    this.router.navigate(['/contenido', type, item.id], {
+      state: { breadcrumbParent: { label: 'Series y películas', url: '/peliculas-series' } },
+    });
   }
 }

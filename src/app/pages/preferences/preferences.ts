@@ -124,7 +124,7 @@ export class Preferences implements OnInit {
       await this.onboardingService.completeOnboarding();
 
       this.successMessage =
-        '¡Tus preferencias se han guardado correctamente! 💜';
+        '¡Tus preferencias se han guardado correctamente!';
 
       // Ir a Home
       await this.router.navigate(['/home']);

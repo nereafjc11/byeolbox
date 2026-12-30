@@ -102,10 +102,11 @@ export class Favoritos implements OnInit {
   }
 
   openItem(item: FavoriteView): void {
+    const breadcrumbParent = { label: 'Favoritos', url: '/favoritos' };
     if (item.source === 'tmdb') {
-      void this.router.navigate(['/contenido', item.type, item.contentId]);
+      void this.router.navigate(['/contenido', item.type, item.contentId], { state: { breadcrumbParent } });
     } else {
-      void this.router.navigate(['/ficha-comunidad', item.contentId]);
+      void this.router.navigate(['/ficha-comunidad', item.contentId], { state: { breadcrumbParent } });
     }
   }
 

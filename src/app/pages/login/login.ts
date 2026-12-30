@@ -47,7 +47,7 @@ showConfirmPassword = false;
     this.errorMessage = '';
 
     if (!this.email.trim() || !this.password) {
-      this.errorMessage = 'Introduce tu correo y contraseña 💜';
+      this.errorMessage = 'Introduce tu correo y contraseña';
       return;
     }
 
@@ -91,7 +91,7 @@ showConfirmPassword = false;
       !this.password ||
       !this.confirmPassword
     ) {
-      this.mensaje = 'Completa todos los campos 💜';
+      this.mensaje = 'Completa todos los campos';
       return;
     }
 
@@ -125,11 +125,11 @@ showConfirmPassword = false;
       }
 
       if (data.session) {
-        this.mensaje = '¡Cuenta creada correctamente! 💜';
+        this.mensaje = '¡Cuenta creada correctamente!';
         await this.router.navigate(['/preferences']);
       } else {
         this.mensaje =
-          '¡Cuenta creada! Revisa tu correo y confirma tu dirección. Después inicia sesión para elegir tus preferencias. 💜';
+          '¡Cuenta creada! Revisa tu correo y confirma tu dirección. Después inicia sesión para elegir tus preferencias.';
       }
 
     } catch (error) {

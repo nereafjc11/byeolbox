@@ -6,6 +6,7 @@ import {
   HostListener
 } from '@angular/core';
 import {
+  ActivatedRoute,
   Router,
   RouterOutlet,
   RouterLink,
@@ -19,7 +20,9 @@ import { CategoriesService } from '../../services/categories.service';
 import { UserPreferencesService } from '../../services/user-preferences.service';
 import { GlobalSearchService } from '../../services/global-search.service';
 import { ProfileService } from '../../services/profile.service';
+import { CommunityCatalogService, CommunityCatalogItem } from '../../services/community-catalog.service';
 import { TmdbService, CatalogItem, PersonItem } from '../../services/tmdb.service';
+import { Breadcrumbs } from '../breadcrumbs/breadcrumbs';
 
 interface NotificationItem {
   id: string;
@@ -43,7 +46,7 @@ interface PublicUserResult {
 @Component({
   selector: 'app-main-layout',
   standalone: true,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, FormsModule],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, FormsModule, Breadcrumbs],
   templateUrl: './main-layout.html',
   styleUrl: './main-layout.css'
 })
@@ -62,6 +65,7 @@ export class MainLayout implements OnInit, OnDestroy {
   searchSubmitted = false;
   movieResults: CatalogItem[] = [];
   tvResults: CatalogItem[] = [];
+  catalogResults: CommunityCatalogItem[] = [];
   peopleResults: PersonItem[] = [];
   userResults: PublicUserResult[] = [];
   currentUserId: string | null = null;
@@ -72,17 +76,22 @@ export class MainLayout implements OnInit, OnDestroy {
   notificationsError = '';
   notificationsOpen = false;
   notificationsPinned = false;
+  loggingOut = false;
+  logoutError = '';
   private notificationsRequest = 0;
   private searchRequest = 0;
   private authSubscription: { unsubscribe: () => void } | null = null;
   private searchSubscription?: Subscription;
+  private routeQuerySubscription?: Subscription;
   private searchInput = new Subject<string>();
 
   constructor(
     private supabaseService: SupabaseService,
+    private route: ActivatedRoute,
     private categoriesService: CategoriesService,
     private preferencesService: UserPreferencesService,
     private globalSearchService: GlobalSearchService,
+    private communityCatalogService: CommunityCatalogService,
     private profileService: ProfileService,
     public tmdbService: TmdbService,
     private router: Router,
@@ -100,11 +109,18 @@ export class MainLayout implements OnInit, OnDestroy {
     this.searchSubscription = this.searchInput.pipe(
       debounceTime(350), distinctUntilChanged()
     ).subscribe(query => { void this.runGlobalSearch(query); });
+    this.routeQuerySubscription = this.route.queryParamMap.subscribe(params => {
+      if (this.router.url.startsWith('/buscar')) {
+        this.globalQuery = params.get('q') ?? '';
+        this.cdr.markForCheck();
+      }
+    });
   }
 
   ngOnDestroy(): void {
     this.authSubscription?.unsubscribe();
     this.searchSubscription?.unsubscribe();
+    this.routeQuerySubscription?.unsubscribe();
   }
 
   onGlobalSearchChange(): void {
@@ -154,18 +170,20 @@ onEscape(): void {
     if (query.length < 2) return;
     const request = ++this.searchRequest;
     this.globalSearchService.search(query);
-    const [movies, series, people, users] = await Promise.allSettled([
+    const [movies, series, people, users, catalog] = await Promise.allSettled([
       this.tmdbService.search(query, 'movie'),
       this.tmdbService.search(query, 'tv'),
       this.tmdbService.searchPeople(query),
       this.supabaseService.client.from('profiles')
         .select('id, username, display_name, avatar_url')
         .or(`username.ilike.%${this.escapeSearch(query)}%,display_name.ilike.%${this.escapeSearch(query)}%`)
-        .limit(5)
+        .limit(5),
+      this.communityCatalogService.search(query)
     ]);
     if (request !== this.searchRequest) return;
     this.movieResults = movies.status === 'fulfilled' ? (movies.value ?? []).slice(0, 4) : [];
     this.tvResults = series.status === 'fulfilled' ? (series.value ?? []).slice(0, 4) : [];
+    this.catalogResults = catalog.status === 'fulfilled' ? catalog.value.slice(0, 5) : [];
     this.peopleResults = people.status === 'fulfilled' ? (people.value?.results ?? []).slice(0, 4) : [];
     this.userResults = users.status === 'fulfilled' && !users.value.error
       ? ((users.value.data ?? []) as Omit<PublicUserResult, 'isFollowing'>[])
@@ -200,12 +218,13 @@ onEscape(): void {
   }
 
   get hasSearchResults(): boolean {
-    return !!(this.movieResults.length || this.tvResults.length || this.peopleResults.length || this.userResults.length);
+    return !!(this.movieResults.length || this.tvResults.length || this.catalogResults.length || this.peopleResults.length || this.userResults.length);
   }
 
   private clearResults(): void {
     this.movieResults = [];
     this.tvResults = [];
+    this.catalogResults = [];
     this.peopleResults = [];
     this.userResults = [];
   }
@@ -217,11 +236,15 @@ onEscape(): void {
     this.searchLoading = false;
     this.clearResults();
     this.globalSearchService.search('');
+    if (this.router.url.startsWith('/buscar')) void this.router.navigate(['/buscar']);
   }
 
   openContent(item: CatalogItem, type: 'movie' | 'tv'): void {
     this.searchOpen = false;
-    void this.router.navigate(['/contenido', type, item.id]);
+    const query = this.globalQuery.trim();
+    void this.router.navigate(['/contenido', type, item.id], {
+      state: { breadcrumbParent: { label: 'Explorar', url: '/explorar', ...(query ? { queryParams: { q: query } } : {}) } },
+    });
   }
 
   openPerson(person: PersonItem): void {
@@ -433,7 +456,10 @@ onNotificationsMouseLeave(): void {
 
   openUser(user: PublicUserResult): void {
     this.searchOpen = false;
-    void this.router.navigate(['/profile', user.id]);
+    const query = this.globalQuery.trim();
+    void this.router.navigate(['/profile', user.id], {
+      state: { breadcrumbParent: { label: 'Explorar', url: '/explorar', ...(query ? { queryParams: { q: query } } : {}) } },
+    });
   }
 
   viewAllResults(): void {
@@ -441,7 +467,23 @@ onNotificationsMouseLeave(): void {
     if (!query) return;
     this.searchOpen = false;
     this.globalSearchService.search(query);
-    void this.router.navigate(['/explorar'], { queryParams: { q: query } });
+    void this.router.navigate(['/buscar'], { queryParams: { q: query } });
+  }
+
+  openCatalogItem(item: CommunityCatalogItem): void {
+    this.searchOpen = false;
+    const query = this.globalQuery.trim();
+    void this.router.navigate(['/ficha-comunidad', item.id], {
+      state: { breadcrumbParent: { label: 'Resultados de búsqueda', url: '/buscar', queryParams: { q: query } } },
+    });
+  }
+
+  catalogItemType(item: CommunityCatalogItem): string {
+    const labels: Record<string, string> = {
+      movie: 'Película', tv: 'Serie', music: 'Música', book: 'Libro',
+      skincare: 'Skincare', fashion: 'Moda y estilo', travel: 'Viajes', other: 'Otros',
+    };
+    return labels[item.content_type] ?? 'Contenido';
   }
 
   async loadUserData(userId?: string | null): Promise<void> {
@@ -450,9 +492,9 @@ onNotificationsMouseLeave(): void {
     try {
       let currentUserId = userId;
       if (currentUserId === undefined) {
-        const { data, error } = await this.supabaseService.client.auth.getUser();
-        if (error || !data.user) { this.resetUserData(); return; }
-        currentUserId = data.user.id;
+        const user = await this.supabaseService.getCurrentUser();
+        if (!user) { this.resetUserData(); return; }
+        currentUserId = user.id;
       }
       if (!currentUserId) { this.resetUserData(); return; }
       this.currentUserId = currentUserId;
@@ -489,6 +531,34 @@ onNotificationsMouseLeave(): void {
     this.userInitial = 'A';
     this.loadingUser = false;
     this.cdr.markForCheck();
+  }
+
+  async logout(): Promise<void> {
+    if (this.loggingOut) return;
+    this.loggingOut = true;
+    this.logoutError = '';
+    this.cdr.markForCheck();
+
+    try {
+      const { error } = await this.supabaseService.client.auth.signOut();
+      if (error) {
+        this.logoutError = error.message || 'No se pudo cerrar la sesión.';
+        return;
+      }
+
+      this.cerrarMenu();
+      this.searchOpen = false;
+      this.notificationsOpen = false;
+      this.resetUserData();
+      await this.router.navigateByUrl('/auth/login');
+    } catch (error: unknown) {
+      this.logoutError = error instanceof Error
+        ? error.message
+        : 'No se pudo cerrar la sesión.';
+    } finally {
+      this.loggingOut = false;
+      this.cdr.markForCheck();
+    }
   }
 
   getCategoryIcon(category: any): string {
@@ -580,6 +650,62 @@ onNotificationsMouseLeave(): void {
   // abrimos el catálogo dinámico con su slug.
   return ['/catalogo-dinamico', category?.slug || 'libros'];
 }
+
+  isCategoryActive(category: any): boolean {
+    const tree = this.router.parseUrl(this.router.url);
+    const segments = tree.root.children['primary']?.segments.map((segment) => segment.path) ?? [];
+    let activePath: string | null = null;
+
+    if (segments[0] === 'catalogo-dinamico' && segments[1]) {
+      activePath = this.categoryPathFromValue(segments[1]) ?? `/catalogo-dinamico/${segments[1]}`;
+    } else if (segments[0] === 'peliculas-series' && segments[1] === 'anadir') {
+      activePath = this.categoryPathFromValue(tree.queryParams['category']);
+    } else if (segments[0] === 'peliculas-series') {
+      activePath = '/peliculas-series';
+    } else if (segments[0] === 'ficha-comunidad' && segments[2] === 'editar') {
+      activePath = this.categoryPathFromValue(tree.queryParams['category']);
+    }
+
+    if (!activePath) return false;
+    const categoryRoute = this.router.serializeUrl(
+      this.router.createUrlTree(this.getCategoryRoute(category)),
+    ).split('?')[0];
+    const categorySlug = categoryRoute.split('/').filter(Boolean).at(-1);
+    const categoryPath = categorySlug
+      ? this.categoryPathFromValue(categorySlug) ?? categoryRoute
+      : categoryRoute;
+    return categoryPath === activePath;
+  }
+
+  isExploreNavActive(): boolean {
+    const tree = this.router.parseUrl(this.router.url);
+    const segments = tree.root.children['primary']?.segments.map((segment) => segment.path) ?? [];
+    return segments[0] === 'explorar' && tree.fragment !== 'communities';
+  }
+
+  isCommunityNavActive(): boolean {
+    const tree = this.router.parseUrl(this.router.url);
+    const segments = tree.root.children['primary']?.segments.map((segment) => segment.path) ?? [];
+    return segments[0] === 'explorar' && tree.fragment === 'communities';
+  }
+
+  private categoryPathFromValue(value: unknown): string | null {
+    if (typeof value !== 'string' || !value.trim()) return null;
+    const normalized = value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+    if (/movie|film|pelicula|serie|television|^tv$|cine|anime|variety/.test(normalized)) {
+      return '/peliculas-series';
+    }
+    if (/book|libro|lectura/.test(normalized)) return '/catalogo-dinamico/libros';
+    if (/music|musica/.test(normalized)) return '/catalogo-dinamico/musica';
+    if (/skincare|cuidado.?piel/.test(normalized)) return '/catalogo-dinamico/skincare';
+    if (/beauty|belleza|maquillaje/.test(normalized)) return '/catalogo-dinamico/belleza';
+    if (/fashion|moda|estilo|ropa/.test(normalized)) return '/catalogo-dinamico/moda-estilo';
+    if (/travel|viaje|turismo|aventura/.test(normalized)) return '/catalogo-dinamico/viajes';
+    if (/other|otro|misc/.test(normalized)) return '/catalogo-dinamico/otros';
+
+    return `/catalogo-dinamico/${normalized}`;
+  }
 
   private loadThemePreference(): void {
     try {

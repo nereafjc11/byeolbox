@@ -5,7 +5,7 @@ import { CommunityCategory } from '../models/community-catalog.model';
 
 export interface CommunityCatalogItem {
   id: string;
-  created_by: string;
+  created_by: string | null;
   category_slug: string;
   content_type: CommunityCategory | string;
   title: string;
@@ -18,6 +18,7 @@ export interface CommunityCatalogItem {
   tmdb_id: number | null;
   details: Record<string, string | number | null>;
   created_at: string;
+  updated_at?: string | null;
 }
 
 export interface CreateCommunityItemInput {
@@ -31,6 +32,9 @@ export interface CreateCommunityItemInput {
   tmdb_id?: number | null;
   poster?: File | null;
   details?: Record<string, string | number | null>;
+  category_slug?: string;
+  content_type?: string;
+  removePoster?: boolean;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -169,6 +173,44 @@ export class CommunityCatalogService {
     })();
     this.listInFlight.set(key, promise);
     return promise;
+  }
+
+  async search(query: string): Promise<CommunityCatalogItem[]> {
+    const normalizedQuery = this.normalize(query);
+    if (!normalizedQuery) return [];
+
+    const categories: CommunityCategory[] = [
+      'movie', 'tv', 'music', 'book', 'skincare', 'fashion', 'travel', 'other',
+    ];
+    const results = await Promise.allSettled(categories.map(category => this.list(category)));
+    const available = results.flatMap(result => result.status === 'fulfilled' ? result.value : []);
+    if (!available.length && results.every(result => result.status === 'rejected')) {
+      throw new Error('No se pudieron consultar los catálogos de la comunidad.');
+    }
+
+    const matches = available.filter(item => {
+      const detailsText = Object.values(item.details ?? {}).flatMap(value =>
+        Array.isArray(value) ? value : [value]
+      ).filter(value => value !== null && value !== undefined).join(' ');
+      const searchableText = [
+        item.title,
+        item.original_title ?? '',
+        item.overview ?? '',
+        item.country ?? '',
+        item.content_type,
+        item.category_slug,
+        ...(item.genres ?? []),
+        detailsText,
+      ].join(' ');
+      return this.normalize(searchableText).includes(normalizedQuery);
+    });
+
+    return matches.sort((a, b) => {
+      const titleA = this.normalize(a.title);
+      const titleB = this.normalize(b.title);
+      const score = (title: string): number => title === normalizedQuery ? 0 : title.startsWith(normalizedQuery) ? 1 : title.includes(normalizedQuery) ? 2 : 3;
+      return score(titleA) - score(titleB) || Date.parse(b.created_at) - Date.parse(a.created_at);
+    }).slice(0, 80);
   }
 
   async getById(id: string): Promise<CommunityCatalogItem | null> {
@@ -330,6 +372,87 @@ export class CommunityCatalogService {
 
     this.invalidateCaches();
     return data as CommunityCatalogItem;
+  }
+
+  async update(id: string, input: CreateCommunityItemInput): Promise<CommunityCatalogItem> {
+    const { data: authData, error: authError } = await this.supabase.client.auth.getUser();
+    const user = authData.user;
+    if (authError || !user) throw new Error('Inicia sesión para editar esta ficha.');
+
+    const title = input.title.trim();
+    if (!title) throw new Error('Escribe un título antes de continuar.');
+
+    const { data: existing, error: readError } = await this.supabase.client
+      .from(this.table)
+      .select('id,created_by,poster_url')
+      .eq('id', id)
+      .maybeSingle();
+    if (readError) throw readError;
+    if (!existing) throw new Error('No hemos encontrado esta ficha.');
+    if (existing.created_by !== user.id) {
+      throw new Error('Solo quien creó esta ficha puede editarla.');
+    }
+
+    let uploadedPath: string | null = null;
+    let posterUrl = existing.poster_url as string | null;
+    if (input.poster) {
+      this.validatePoster(input.poster);
+      const ext = input.poster.type === 'image/png' ? 'png' : input.poster.type === 'image/webp' ? 'webp' : 'jpg';
+      uploadedPath = `${user.id}/${crypto.randomUUID()}.${ext}`;
+      const { error } = await this.supabase.client.storage.from(this.bucket).upload(uploadedPath, input.poster, {
+        contentType: input.poster.type,
+        upsert: false,
+        cacheControl: '3600',
+      });
+      if (error) throw error;
+      posterUrl = this.supabase.client.storage.from(this.bucket).getPublicUrl(uploadedPath).data.publicUrl;
+    } else if (input.removePoster) {
+      posterUrl = null;
+    }
+
+    const { data, error } = await this.supabase.client
+      .from(this.table)
+      .update({
+        category_slug: input.category_slug ?? this.categorySlug(input.category),
+        content_type: input.content_type ?? input.category,
+        title,
+        original_title: input.original_title?.trim() || null,
+        release_year: input.release_year ?? null,
+        overview: input.overview?.trim() || null,
+        poster_url: posterUrl,
+        country: input.country?.trim() || null,
+        genres: input.genres ?? [],
+        tmdb_id: input.tmdb_id ?? null,
+        details: input.details ?? {},
+      })
+      .eq('id', id)
+      .eq('created_by', user.id)
+      .select('*')
+      .maybeSingle();
+
+    if (error || !data) {
+      if (uploadedPath) await this.supabase.client.storage.from(this.bucket).remove([uploadedPath]);
+      if (error) throw error;
+      throw new Error('No se pudo guardar la ficha. Comprueba que sigues siendo su creador.');
+    }
+
+    const oldPath = this.storagePathForUser(existing.poster_url as string | null, user.id);
+    if (oldPath && oldPath !== uploadedPath && (input.poster || input.removePoster)) {
+      const { error: removeError } = await this.supabase.client.storage.from(this.bucket).remove([oldPath]);
+      if (removeError) console.warn('La ficha se guardó, pero no se pudo retirar la portada anterior de Storage.', removeError);
+    }
+
+    this.invalidateCaches();
+    return data as CommunityCatalogItem;
+  }
+
+  private storagePathForUser(url: string | null, userId: string): string | null {
+    if (!url) return null;
+    const marker = `/storage/v1/object/public/${this.bucket}/`;
+    const index = url.indexOf(marker);
+    if (index < 0) return null;
+    const path = decodeURIComponent(url.slice(index + marker.length));
+    return path.startsWith(`${userId}/`) ? path : null;
   }
 
   private validatePoster(file: File) {

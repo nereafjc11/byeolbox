@@ -40,8 +40,10 @@ export class SupabaseService {
     let promise!: Promise<User | null>;
     promise = (async () => {
       try {
-        const { data, error } = await this.supabase.auth.getUser();
-        const user = error ? null : (data.user ?? null);
+        // Restore the locally persisted session first. getUser() can briefly
+        // return no user while Supabase is refreshing a valid stored session.
+        const { data, error } = await this.supabase.auth.getSession();
+        const user = error ? null : (data.session?.user ?? null);
         // Only cache if this promise is still current (no auth-state
         // invalidation replaced/cleared it while the request was in flight).
         if (!error && this.currentUserPromise === promise) {

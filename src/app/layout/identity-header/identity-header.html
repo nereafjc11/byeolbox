@@ -2,12 +2,12 @@
   <div class="identity-cover" [style.background-image]="coverUrl ? 'url(\'' + coverUrl + '\')' : null">
     <span class="identity-cover-decoration identity-decoration-one"></span>
     <span class="identity-cover-decoration identity-decoration-two"></span>
-    <span class="identity-cover-heart" aria-hidden="true">♡</span>
+    <span class="identity-cover-heart bo-heart" aria-hidden="true"></span>
   </div>
   <div class="identity-main">
     <div class="identity-avatar">
-      <img *ngIf="avatarUrl" [src]="avatarUrl" [alt]="'Imagen de ' + title">
-      <span *ngIf="!avatarUrl" [ngClass]="'bo-' + fallbackIcon" aria-hidden="true"></span>
+      <img *ngIf="avatarUrl" [src]="avatarUrl" [alt]="'Imagen de ' + title" (error)="avatarUrl = null">
+      <span *ngIf="!avatarUrl" aria-hidden="true">{{ (title || 'A').charAt(0).toUpperCase() }}</span>
     </div>
     <div class="identity-copy">
       <span class="identity-eyebrow" *ngIf="eyebrow">{{ eyebrow }}</span>

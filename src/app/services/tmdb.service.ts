@@ -119,7 +119,7 @@ export class TmdbService {
     type: 'movie' | 'tv' = 'movie',
     page = 1
   ): Promise<CatalogItem[]> {
-    const data = await this.invokeCached<{ results?: CatalogItem[] }>({ action: 'search', query, type, page }, 'Error buscando en TMDB:');
+    const data = await this.invokeCached<{ results?: CatalogItem[] }>({ action: 'search', query, type, page, language: 'es-ES' }, 'Error buscando en TMDB:');
     return data?.results ?? [];
   }
 
@@ -146,7 +146,7 @@ export class TmdbService {
     year?: number | null,
     personId?: number | null
   ): Promise<CatalogResponse> {
-    return this.invokeCached<CatalogResponse>({ action: 'discover', section, country, format, page, year: year ?? null, personId: personId ?? null }, 'Error cargando el catálogo:');
+    return this.invokeCached<CatalogResponse>({ action: 'discover', section, country, format, page, year: year ?? null, personId: personId ?? null, language: 'es-ES' }, 'Error cargando el catálogo:');
   }
 
   // =====================================
@@ -157,7 +157,7 @@ export class TmdbService {
     id: number,
     type: 'movie' | 'tv' = 'movie'
   ): Promise<any> {
-    return this.invokeCached<any>({ action: 'details', id, type }, 'Error cargando la ficha:');
+    return this.invokeCached<any>({ action: 'details', id, type, language: 'es-ES' }, 'Error cargando la ficha:');
   }
 
   // =====================================

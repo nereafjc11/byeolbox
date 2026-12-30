@@ -8,13 +8,15 @@ import {
 
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
 
 import { TmdbService } from '../../services/tmdb.service';
 import { SupabaseService } from '../../services/supabase.service';
 import { ListsService, UserList } from '../../services/lists.service';
 import { ProfileService, UserProfile } from '../../services/profile.service';
+import { BreadcrumbsService } from '../../layout/breadcrumbs/breadcrumbs.service';
+import { ContentDetailLayout } from '../../layout/content-detail-layout/content-detail-layout';
 
 interface Review {
   id: string;
@@ -28,7 +30,7 @@ interface Review {
 @Component({
   selector: 'app-contenido-detalle',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, ContentDetailLayout],
   templateUrl: './contenido-detalle.html',
   styleUrl: './contenido-detalle.css'
 })
@@ -64,7 +66,6 @@ export class ContenidoDetalle implements OnInit, OnDestroy {
   notice = '';
   listsError = '';
   reviewsError = '';
-  tab: 'reviews' | 'info' | 'lists' | 'community' = 'reviews';
 
   private routeSubscription?: Subscription;
   private loadRequest = 0;
@@ -75,7 +76,9 @@ export class ContenidoDetalle implements OnInit, OnDestroy {
     private listsService: ListsService,
     private profileService: ProfileService,
     private route: ActivatedRoute,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private breadcrumbs: BreadcrumbsService,
+    private router: Router,
   ) {}
 
   private refreshView(): void {
@@ -105,6 +108,11 @@ export class ContenidoDetalle implements OnInit, OnDestroy {
 
       this.type = type;
       this.contentId = id;
+      this.breadcrumbs.setContext({
+        routePath: this.router.url.split('?')[0],
+        parents: [this.breadcrumbs.category(type)],
+        currentLabel: type === 'tv' ? 'Detalle de serie' : 'Detalle de película',
+      });
 
       this.content = null;
       this.reviews = [];
@@ -224,6 +232,11 @@ export class ContenidoDetalle implements OnInit, OnDestroy {
       }
 
       this.content = content;
+      this.breadcrumbs.setContext({
+        routePath: this.router.url.split('?')[0],
+        parents: [this.breadcrumbs.category(type)],
+        currentLabel: content.title || content.name || (type === 'tv' ? 'Detalle de serie' : 'Detalle de película'),
+      });
 
     } catch (error: any) {
       if (request !== this.loadRequest) return;
@@ -345,6 +358,14 @@ export class ContenidoDetalle implements OnInit, OnDestroy {
       '';
   }
 
+  get overviewSummary(): string {
+    const text = String(this.content?.overview ?? '').replace(/\s+/g, ' ').trim();
+    if (!text) return 'TodavÃ­a no hay una sinopsis disponible.';
+    const sentenceEnd = text.search(/[.!?](?:\s|$)/);
+    const firstSentence = sentenceEnd >= 0 ? text.slice(0, sentenceEnd + 1) : text;
+    return firstSentence.length <= 230 ? firstSentence : `${firstSentence.slice(0, 227).trimEnd()}…`;
+  }
+
   get releaseDate(): string {
     return this.content?.release_date ||
       this.content?.first_air_date ||
@@ -406,6 +427,37 @@ export class ContenidoDetalle implements OnInit, OnDestroy {
     return episodes.length
       ? `${episodes[0]} min por episodio`
       : '';
+  }
+
+  localizeStatus(status: string): string {
+    const labels: Record<string, string> = {
+      Released: 'Estrenada',
+      'Post Production': 'Posproducción',
+      'In Production': 'En producción',
+      Planned: 'Planificada',
+      Canceled: 'Cancelada',
+      'Returning Series': 'En emisión',
+      Ended: 'Finalizada',
+      Pilot: 'Piloto',
+    };
+    return labels[status] ?? status;
+  }
+
+  localizeCountry(country: { iso_3166_1?: string; name?: string }): string {
+    if (!country.iso_3166_1) return country.name ?? '';
+    try {
+      return new Intl.DisplayNames(['es'], { type: 'region' }).of(country.iso_3166_1) ?? country.name ?? country.iso_3166_1;
+    } catch {
+      return country.name ?? country.iso_3166_1;
+    }
+  }
+
+  localizeLanguage(code: string): string {
+    try {
+      return new Intl.DisplayNames(['es'], { type: 'language' }).of(code) ?? code.toUpperCase();
+    } catch {
+      return code.toUpperCase();
+    }
   }
 
   async saveReview(): Promise<void> {

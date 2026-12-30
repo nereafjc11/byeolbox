@@ -65,7 +65,6 @@
     </div>
   } @else {
     <div class="detail-heading">
-      <button type="button" class="back-button" (click)="backToLists()">← Todas mis listas</button>
       <h2>{{ selectedList.name }}</h2>
       @if (selectedList.description) { <p>{{ selectedList.description }}</p> }
       <span class="visibility-label">{{ selectedList.is_public ? 'Lista pública' : 'Lista privada' }}</span>

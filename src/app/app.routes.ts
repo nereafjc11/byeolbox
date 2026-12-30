@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { unsavedCatalogEditGuard } from './guards/unsaved-catalog-edit.guard';
 
 export const routes: Routes = [
   {
@@ -16,6 +17,10 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/preferences/preferences').then((m) => m.Preferences),
   },
   {
+    path: '404',
+    loadComponent: () => import('./pages/not-found/not-found').then((m) => m.NotFound),
+  },
+  {
     path: '',
     loadComponent: () => import('./layout/main-layout/main-layout').then((m) => m.MainLayout),
     children: [
@@ -26,6 +31,15 @@ export const routes: Routes = [
       {
         path: 'explorar',
         loadComponent: () => import('./pages/explorar/explorar').then((m) => m.Explorar),
+      },
+      {
+        path: 'comunidad',
+        redirectTo: 'explorar',
+        pathMatch: 'full',
+      },
+      {
+        path: 'buscar',
+        loadComponent: () => import('./pages/busqueda-resultados/busqueda-resultados').then((m) => m.BusquedaResultados),
       },
       {
         path: 'peliculas-series',
@@ -61,6 +75,12 @@ export const routes: Routes = [
       {
         path: 'peliculas-series/anadir',
         loadComponent: () => import('./pages/anadir-ficha/anadir-ficha').then((m) => m.AnadirFicha),
+        canDeactivate: [unsavedCatalogEditGuard],
+      },
+      {
+        path: 'ficha-comunidad/:id/editar',
+        loadComponent: () => import('./pages/anadir-ficha/anadir-ficha').then((m) => m.AnadirFicha),
+        canDeactivate: [unsavedCatalogEditGuard],
       },
       {
         path: 'ficha-comunidad/:id',
@@ -82,6 +102,6 @@ export const routes: Routes = [
   },
   {
     path: '**',
-    redirectTo: 'auth/login',
+    redirectTo: '404',
   },
 ];

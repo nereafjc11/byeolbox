@@ -122,8 +122,8 @@ export class Explorar implements OnInit {
     this.loading = true;
     this.errorMessage = '';
     try {
-      const { data: authData } = await this.supabase.client.auth.getUser();
-      this.userId = authData.user?.id ?? null;
+      const user = await this.supabase.getCurrentUser();
+      this.userId = user?.id ?? null;
       await Promise.all([
         this.loadClubs(),
         this.loadCategories(),
@@ -347,7 +347,9 @@ export class Explorar implements OnInit {
       await this.joinClub(club);
     }
     if (club.visibility === 'public') {
-      this.router.navigate(['/comunidades', club.id]);
+      this.router.navigate(['/comunidades', club.id], {
+        state: { breadcrumbParent: { label: 'Explorar', url: '/explorar' } },
+      });
     }
   }
 
@@ -409,7 +411,9 @@ export class Explorar implements OnInit {
       this.avatarPreview = '';
       this.showCreateClub = false;
       await this.loadClubs();
-      this.router.navigate(['/comunidades', created.id]);
+      this.router.navigate(['/comunidades', created.id], {
+        state: { breadcrumbParent: { label: 'Explorar', url: '/explorar' } },
+      });
     } catch (error: any) {
       console.error('Error creando comunidad:', error);
       this.createClubError = error?.message || 'No se ha podido crear la comunidad. Inténtalo de nuevo.';

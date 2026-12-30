@@ -2,7 +2,6 @@
   <header class="bb-explore-heading">
     <div class="bb-explore-title-icon"><span class="bo-compass"></span></div>
     <div><h1>Explorar</h1><p>Descubre comunidades, creadores, listas y mucho más de tus intereses.</p></div>
-    <span class="bb-explore-sparkle">✦</span>
   </header>
 
   <div class="bb-explore-layout">
@@ -27,7 +26,7 @@
           <div class="bb-section-heading">
             <span class="bb-section-icon bo-star"></span>
             <div><h2>Comunidades destacadas</h2><p>Únete a grupos activos, descubre gente con tus mismos gustos y participa en conversaciones.</p></div>
-            <button type="button" (click)="openCreateClub()" [disabled]="!userId">+ Crear</button>
+            <button type="button" (click)="openCreateClub()" [disabled]="!userId"><i class="bo-plus" aria-hidden="true"></i> Crear</button>
           </div>
 
           <div class="bb-community-grid" *ngIf="filteredClubs.length">
@@ -42,7 +41,7 @@
                 <small>{{ club.member_count || 0 }} miembros</small>
                 <button type="button" [disabled]="!userId || clubActionInProgress.has(club.id)"
                   (click)="$event.stopPropagation(); joinClub(club)">
-                  <ng-container *ngIf="club.is_member">✓ Unida</ng-container>
+                  <ng-container *ngIf="club.is_member"><i class="bo-check" aria-hidden="true"></i> Unida</ng-container>
                   <ng-container *ngIf="!club.is_member && club.has_pending_request">Solicitud enviada</ng-container>
                   <ng-container *ngIf="!club.is_member && !club.has_pending_request">{{ club.join_mode === 'open' ? 'Unirme' : 'Solicitar acceso' }}</ng-container>
                 </button>
@@ -54,11 +53,11 @@
             <button *ngIf="!searchQuery && userId" type="button" (click)="openCreateClub()">Crear comunidad</button>
           </div>
           <a class="bb-community-invite" *ngIf="filteredClubs.length > 0 && filteredClubs.length < 4"
-             routerLink="/comunidad">
-            <span class="bb-invite-sparkle">✦</span>
+             href="#communities">
+            <span class="bb-invite-sparkle bo-users" aria-hidden="true"></span>
             <strong>Hay más comunidades por descubrir</strong>
             <small>Encuentra tu gente y participa en nuevas conversaciones.</small>
-            <span class="bb-invite-link">Explorar comunidades <b>→</b></span>
+            <span class="bb-invite-link">Explorar comunidades <i class="bo-chevron-right" aria-hidden="true"></i></span>
           </a>
         </section>
 
@@ -67,23 +66,23 @@
             <div class="bb-section-heading">
               <span class="bb-section-icon bo-bookmark"></span>
               <div><h2>Contenidos recomendados</h2><p>Descubrimientos para añadir a tu universo.</p></div>
-              <a routerLink="/comunidad">Ver más →</a>
+              <a href="#recommendations">Ver más <i class="bo-chevron-right" aria-hidden="true"></i></a>
             </div>
             <div class="bb-content-grid" *ngIf="filteredRecommendations.length">
               <a class="bb-content-card" *ngFor="let item of filteredRecommendations.slice(0,6); trackBy: trackById"
                 [routerLink]="item.content_type === 'movie' || item.content_type === 'tv' ? ['/peliculas-series'] : ['/catalogo-dinamico', item.category_slug]">
                 <div class="bb-content-image">
                   <img *ngIf="item.poster_url" [src]="item.poster_url" [alt]="item.title" loading="lazy" (error)="item.poster_url = null">
-                  <span *ngIf="!item.poster_url" class="bb-content-placeholder"><i class="bo-sparkles"></i><small>{{ item.title }}</small></span>
+                  <span *ngIf="!item.poster_url" class="bb-content-placeholder"><i class="bo-image" aria-hidden="true"></i><small>{{ item.title }}</small></span>
                 </div>
                 <div class="bb-content-copy"><strong>{{ item.title }}</strong>
                 <small>{{ getRecommendationType(item.content_type) }}<ng-container *ngIf="item.release_year"> · {{ item.release_year }}</ng-container></small></div>
               </a>
               <a class="bb-content-invite" *ngIf="filteredRecommendations.length > 0 && filteredRecommendations.length < 3" href="#universes">
-                <span>✦</span>
+                <i class="bo-compass" aria-hidden="true"></i>
                 <strong>Descubre algo nuevo</strong>
                 <small>Explora tus universos y encuentra tu próximo favorito.</small>
-                <b>Ver universos →</b>
+                <b>Ver universos <i class="bo-chevron-right" aria-hidden="true"></i></b>
               </a>
             </div>
             <div class="bb-explore-empty" *ngIf="!filteredRecommendations.length">Aún no hay contenidos que coincidan con tu búsqueda.</div>
@@ -93,11 +92,11 @@
             <div class="bb-section-heading">
               <span class="bb-section-icon bo-user"></span>
               <div><h2>Creadores destacados</h2><p>Perfiles con contenido único.</p></div>
-              <a routerLink="/comunidad">Ver más →</a>
+              <a href="#creators">Ver más <i class="bo-chevron-right" aria-hidden="true"></i></a>
             </div>
             <div class="bb-creator-list" *ngIf="filteredCreators.length">
               <div class="bb-creator" *ngFor="let creator of filteredCreators.slice(0,4); trackBy: trackById">
-                <a [routerLink]="['/profile',creator.id]">
+                <a [routerLink]="['/profile',creator.id]" [state]="{ breadcrumbParent: { label: 'Creadores', url: '/explorar' } }">
                   <img [src]="creator.avatar_url || fallbackAvatar" [alt]="creator.display_name || creator.username || 'Creador'" (error)="creator.avatar_url = null">
                   <span><strong>{{ creator.display_name || creator.username }}</strong><small>@{{ creator.username || 'byeolbox' }}</small></span>
                 </a>
@@ -133,19 +132,19 @@
 
     <aside class="bb-explore-rail">
       <section class="bb-rail-panel">
-        <div class="bb-rail-title"><span class="bo-sparkles"></span><h2>Descubrimiento para ti</h2></div>
+        <div class="bb-rail-title"><span class="bo-compass" aria-hidden="true"></span><h2>Descubrimiento para ti</h2></div>
         <a class="bb-discovery-item" *ngFor="let item of filteredRecommendations.slice(0,4)"
           [routerLink]="item.content_type === 'movie' || item.content_type === 'tv' ? ['/peliculas-series'] : ['/catalogo-dinamico', item.category_slug]">
           <img *ngIf="item.poster_url" [src]="item.poster_url" [alt]="item.title" loading="lazy" (error)="item.poster_url = null">
           <span class="bb-discovery-placeholder" *ngIf="!item.poster_url"><span class="bo-star"></span></span>
           <span><strong>{{ item.title }}</strong><small>{{ getRecommendationType(item.content_type) }}</small></span>
-          <i class="bo-plus"></i>
+          <i class="bo-plus" aria-hidden="true"></i>
         </a>
         <p class="bb-rail-empty" *ngIf="!filteredRecommendations.length">Cuando haya nuevos contenidos aparecerán aquí.</p>
       </section>
 
       <section class="bb-rail-panel">
-        <div class="bb-rail-title"><span class="bo-flame"></span><h2>Universos populares</h2></div>
+        <div class="bb-rail-title"><span class="bo-star" aria-hidden="true"></span><h2>Universos populares</h2></div>
         <div class="bb-trend-chips" *ngIf="selectedCategories.length">
           <a *ngFor="let category of selectedCategories.slice(0,9)" [routerLink]="getCategoryRoute(category)">#{{ category.name }}</a>
         </div>
@@ -153,10 +152,10 @@
       </section>
 
       <section class="bb-explore-promo">
-        <span class="bo-sparkles"></span>
+        <span class="bo-compass" aria-hidden="true"></span>
         <h2>¿No sabes por dónde empezar?</h2>
         <p>Empieza por una comunidad o un tema que te encante. Tu próximo descubrimiento está cerca.</p>
-        <a href="#communities">Descubrir ahora <span>→</span></a>
+         <a href="#communities">Descubrir ahora <i class="bo-chevron-right" aria-hidden="true"></i></a>
       </section>
     </aside>
   </div>

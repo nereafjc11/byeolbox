@@ -1,14 +1,12 @@
 
 <main class="add-page">
-  <a class="back-link" routerLink="/peliculas-series">← Volver</a>
-
   <header class="page-heading">
     <div class="heading-icon">
-      <span class="bo-plus" aria-hidden="true"></span>
+      <i [class.bo-plus]="!isEditMode" [class.bo-edit]="isEditMode" aria-hidden="true"></i>
     </div>
     <div>
-      <h1>Crear nueva ficha</h1>
-      <p>Añade películas y series, libros, música, skincare y belleza, moda y estilo, viajes y otros contenidos al club.</p>
+      <h1>{{ pageTitle }}</h1>
+      <p>{{ isEditMode ? 'Actualiza los datos de esta ficha. Los cambios se guardarán sobre el registro original.' : 'Añade películas y series, libros, música, skincare y belleza, moda y estilo, viajes y otros contenidos al club.' }}</p>
     </div>
   </header>
 
@@ -27,6 +25,7 @@
       <div class="form-main-column">
 
         <!-- CATEGORÍAS -->
+        @if (!categoryLocked) {
         <section class="category-picker">
           <h2 class="main-section-heading">1. Tipo de contenido</h2>
 
@@ -38,11 +37,7 @@
                 [class.active]="category === item.id"
                 (click)="selectCategory(item.id)"
               >
-                <span
-                  class="category-icon"
-                  [ngClass]="getCategoryFeatherIcon(item.id)"
-                  aria-hidden="true">
-                </span>
+                <i class="category-icon" [ngClass]="getCategoryIcon(item.id)" aria-hidden="true"></i>
                 <strong>{{ item.label }}</strong>
               </button>
             }
@@ -52,10 +47,11 @@
             Elige el tipo de contenido que quieres compartir.
           </p>
         </section>
+        }
 
         <!-- FORMULARIO -->
         <section class="form-panel">
-          <h2 class="main-section-heading">2. Información principal</h2>
+          <h2 class="main-section-heading">{{ categoryLocked ? '1.' : '2.' }} Información principal</h2>
 
           <div class="main-form-content">
 
@@ -64,6 +60,8 @@
               <label for="poster" class="poster-upload-box">
                 @if (posterPreview) {
                   <img [src]="posterPreview" alt="Portada seleccionada">
+                } @else if (currentPosterUrl && !removePosterRequested) {
+                  <img [src]="currentPosterUrl" alt="Portada actual de la ficha">
                 } @else if (selectedTmdb?.poster_path && usesTmdb) {
                   <img
                     [src]="tmdb.getPoster(selectedTmdb!.poster_path, 'w500')"
@@ -83,12 +81,12 @@
                 accept="image/jpeg,image/png,image/webp"
                 (change)="onPosterSelected($event)">
 
-              @if (posterPreview) {
+              @if (posterPreview || currentPosterUrl) {
                 <button
                   type="button"
                   class="text-button"
-                  (click)="removePoster()">
-                  Quitar imagen
+                  (click)="removePosterRequested ? keepCurrentPoster() : removePoster()">
+                  {{ removePosterRequested ? 'Mantener portada actual' : 'Quitar imagen' }}
                 </button>
               }
             </div>
@@ -175,18 +173,28 @@
                 </div>
               </div>
 
-              @for (field of selectedCategory.fields; track field.key) {
+              @for (field of formFields; track field.key) {
                 <div class="field">
                   <label [for]="'detail-' + field.key">
                     {{ field.label }}{{ field.required ? ' *' : '' }}
                   </label>
-                  <input
-                    [id]="'detail-' + field.key"
-                    [name]="'detail-' + field.key"
-                    [type]="field.type || 'text'"
-                    [(ngModel)]="details[field.key]"
-                    [placeholder]="field.placeholder || ''"
-                    [required]="!!field.required">
+                  @if (field.type === 'textarea') {
+                    <textarea
+                      [id]="'detail-' + field.key"
+                      [name]="'detail-' + field.key"
+                      [(ngModel)]="details[field.key]"
+                      [placeholder]="field.placeholder || ''"
+                      [required]="!!field.required"
+                      rows="3"></textarea>
+                  } @else {
+                    <input
+                      [id]="'detail-' + field.key"
+                      [name]="'detail-' + field.key"
+                      [type]="field.type || 'text'"
+                      [(ngModel)]="details[field.key]"
+                      [placeholder]="field.placeholder || ''"
+                      [required]="!!field.required">
+                  }
                 </div>
               }
 
@@ -237,7 +245,7 @@
               type="button"
               class="primary-button"
               (click)="openSelectedTmdb()">
-              <span class="bo-external-link" aria-hidden="true"></span>
+              <span class="bo-share" aria-hidden="true"></span>
               Abrir ficha de TMDB
             </button>
           }
@@ -257,17 +265,17 @@
           }
 
           <div class="form-actions">
-            <a class="secondary-button" routerLink="/peliculas-series">Cancelar</a>
+            <a class="secondary-button" [routerLink]="backLink">Cancelar</a>
             <button
               class="primary-button"
               type="submit"
               [disabled]="saving || checking || verificationFailed || (usesTmdb && !!selectedTmdb)">
-              {{ saving ? 'Publicando...' : (usesTmdb && selectedTmdb ? 'Usa la ficha de TMDB' : 'Crear ficha') }}
+              {{ saving ? (isEditMode ? 'Guardando...' : 'Publicando...') : (isEditMode ? 'Guardar cambios' : (usesTmdb && selectedTmdb ? 'Usa la ficha de TMDB' : 'Crear ficha')) }}
             </button>
           </div>
 
           <p class="fine-print">
-            Al publicar, la ficha estará disponible para toda la comunidad.
+            {{ isEditMode ? 'La fecha de creación y el identificador de esta ficha se conservarán.' : 'Al publicar, la ficha estará disponible para toda la comunidad.' }}
           </p>
         </section>
       </div>
@@ -283,18 +291,14 @@
 
           <article class="preview-card">
             <div class="preview-image">
-              @if (posterPreview) {
-                <img [src]="posterPreview" alt="Portada">
+              @if (previewImageUrl) {
+                <img [src]="previewImageUrl" alt="Portada">
               } @else if (selectedTmdb?.poster_path && usesTmdb) {
                 <img
                   [src]="tmdb.getPoster(selectedTmdb!.poster_path, 'w500')"
                   alt="Póster de TMDB">
               } @else {
-                <span
-                  class="bo-icon-placeholder"
-                  [ngClass]="getCategoryFeatherIcon(category)"
-                  aria-hidden="true">
-                </span>
+                <i class="category-icon-placeholder" [ngClass]="getCategoryIcon(category)" aria-hidden="true"></i>
               }
             </div>
 
@@ -320,10 +324,10 @@
           </h2>
 
           <ul>
-            <li>Completa la información principal.</li>
-            <li>Usa una imagen de buena calidad: póster, portada, producto, prenda o lugar.</li>
-            <li>Añade una sinopsis clara y sin spoilers.</li>
-            <li>Revisa que el título no esté ya en el catálogo para evitar duplicados.</li>
+            <li><i class="bo-check" aria-hidden="true"></i>Completa la información principal.</li>
+            <li><i class="bo-check" aria-hidden="true"></i>Usa una imagen de buena calidad: póster, portada, producto, prenda o lugar.</li>
+            <li><i class="bo-check" aria-hidden="true"></i>Añade una sinopsis clara y sin spoilers.</li>
+            <li><i class="bo-check" aria-hidden="true"></i>Revisa que el título no esté ya en el catálogo para evitar duplicados.</li>
           </ul>
         </section>
 

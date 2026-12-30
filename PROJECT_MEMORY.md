@@ -177,3 +177,66 @@ Update this file when:
 Keep confirmed facts separate from ideas, proposals and pending work.
 
 Do not treat planned features as implemented features.
+
+## 13. Catalog add flow status (2026-12-24)
+
+- The add form at `/peliculas-series/anadir` now reads its `category` query parameter and, when it maps to an existing `CommunityCategory`, opens directly on that category without showing the category picker.
+- The movies and series page passes its current `movie`/`tv` tab to the add form. Dynamic catalog pages already pass their current slug.
+- The form heading and back/cancel destination now follow the resolved category.
+- Catalog content types currently supported by the frontend model are `movie`, `tv`, `book`, `music`, `skincare`, `fashion`, `travel`, and `other`. Gastronomy and art are not confirmed in the frontend or repository database schema.
+- The repository has no checked-in Supabase schema or RLS definitions. Do not assume support for new content types or category slugs without inspecting the connected database.
+- A production build passed after these changes; the pre-existing `profile.css` bundle budget warning remains. `npm test -- --watch=false` currently fails because `catalogo-dinamico.spec.ts` is excluded by `tsconfig.app.json` while the test builder attempts to compile it.
+- Content detail pages now present information, reviews, lists, and community discovery in a responsive two-column layout without tabs. The community detail loads public clubs and related catalog entries automatically.
+- The latest detail layout places review writing and community reviews in the main column, with lists followed by category-specific information in the side column. On mobile, the reviews precede lists and information.
+- The TMDB detail page currently has no data query for comments, related posts, TMDB recommendations, or public collections containing a title. Do not claim or add those as existing behaviors without confirming the data/API support.
+
+## 14. Community catalog editing status (2026-12-24)
+
+- The creator editing flow uses `community_catalog_items.created_by`; the existing INSERT policy verifies `auth.uid() = created_by` and the existing UPDATE policy applies that predicate in both `USING` and `WITH CHECK`.
+- The owner editor is available at `/ficha-comunidad/:id/editar`, checks ownership on load, and the service repeats the owner check before updating. RLS remains the authoritative boundary.
+- Existing storage policies supplied for `community-posters` restrict INSERT, UPDATE, and DELETE to the authenticated user's first path segment. The editor uploads replacement files beneath that path and attempts to remove the previous owned object after the row update succeeds.
+- `supabase/migrations/20261224000000_community_catalog_items_updated_at.sql` adds the nullable `updated_at` column if needed and installs a before-update timestamp trigger. It has not been applied to Supabase.
+- Old rows without `created_by` remain read-only in the editor. No owner backfill or admin override was added.
+- Unknown existing content types are edited through the generic `other` form while preserving their original `content_type` and `category_slug` unless the user selects a supported replacement category.
+- Production build passed. `npm test -- --watch=false` remains blocked because `catalogo-dinamico.spec.ts` is excluded from the TypeScript program. No live two-user/RLS/Storage integration test was run.
+
+## 15. Global breadcrumbs and navigation review (2026-12-24)
+
+- The shared `Breadcrumbs` component is rendered in `MainLayout` and gets its shared category labels/routes from `BreadcrumbsService`.
+- Content, community, profile, create/edit and selected-list pages publish dynamic titles. Navigation state can supply a real parent route when opening content from Explore search, a catalogue, a list, favorites, a profile or Home; direct route loads use route-based fallbacks.
+- The selected list ID is represented in `/listas?listId=...`, so breadcrumb navigation back to a list can restore the selected list. Anchor scrolling is enabled for Explore section links.
+- Replaced the old back links in TMDB content, community content, community detail and list detail with global breadcrumbs. Form cancellation remains a form action.
+- The sidebar's old `/comunidad` destination did not exist; its community entry now links to the existing Explore communities section. Explore's self-links now target their in-page sections.
+- There are no separate list-detail, post-detail, profile-edit or profile-subsection routes in the current route table; profile editing and sections are in-page UI states. Do not invent route paths for them.
+- Production build passed with the existing `profile.css` budget warning. `npm test -- --watch=false` fails because `catalogo-dinamico.spec.ts` is not included in the TypeScript compilation. No authenticated end-to-end/mobile browser session was available for live navigation checks.
+
+## 16. Catalog detail and IcoMoon review (2026-12-24)
+
+- Non-movie community catalog entries share the `FichaComunidad` detail route/template; movies and series keep their TMDB-specific `ContenidoDetalle` route/template. Category catalog pages use the shared dynamic catalogue for books, music, skincare, fashion, travel and other items, while movies/series retain their TMDB catalogue.
+- Category icon names now come from the checked BangtanIcons class map, and `CommunityIconClass` restricts the form catalogue icons to known classes. The global stylesheet imports `src/assets/bangtan-icons/style.css`; the referenced WOFF and TTF files exist beside that stylesheet and are resolved through its relative `@font-face` URLs.
+- The dynamic catalogue now gets its category icon through the same category model rather than maintaining a second icon map. Removed obsolete tab and previous grid-wrapper CSS left behind by the earlier detail redesign.
+- Replaced unsupported or Unicode decorative glyphs in category, review, favorite, view-switch and discovery UI with existing `bo-*` classes. A source scan found every used `bo-*` class in `BangtanIcons.css`; no manually assigned private-use glyph codes remain in app CSS.
+- Community detail backdrops render as a separate blurred image layer under a dark gradient, with a Byeolbox gradient fallback when no poster exists. TMDB and community favorite buttons use `bo-heart`; active favorite styling and data flow are unchanged.
+- Added category detail form fields for music album/release date/duration, skincare ingredients/features, fashion materials/sizes and travel category. They continue to persist in the existing `details` JSON object; no table, service or Supabase schema change was made. Form fields with `textarea` type now render as textareas.
+
+## 17. Responsive list controls and tablet navigation (2026-12-24)
+
+- The “Mis listas” card in both shared detail templates now groups each selector/input with its action button in a two-column grid. The select/input expands and the button keeps its content width; a named container query stacks them when the card's inner width is 265px or less.
+- At widths up to 1050px the main sidebar now opens as an overlay drawer, giving tablet layouts the full page width. Desktop keeps the fixed sidebar; the existing mobile drawer behavior remains in place. The drawer remains controlled by the existing `menuOpen` state and overlay.
+- Angular strict compilation (`npx ngc -p tsconfig.app.json --noEmit`) passed. The full Angular build could not resolve app styles or `src/main.ts` because the Angular compiler reports “Access is denied” while reading the project directory. Browser screenshots and live checks at the requested viewport sizes therefore remain unverified.
+- `npx tsc --noEmit -p tsconfig.app.json` and `npx ngc -p tsconfig.app.json --noEmit` passed. Angular build remains blocked because its plugin reports access denied while resolving project-root files such as `src/main.ts` and multiple existing stylesheets. `npm test -- --watch=false` remains blocked because `catalogo-dinamico.spec.ts` is excluded by `tsconfig.app.json`. Runtime browser/Storage checks were not available.
+
+## 18. Shared content-detail frame and compact headers (2026-12-25)
+
+- Movies/series and community catalog details now use `ContentDetailLayout` for the shared visual frame. It projects category-owned hero, opinion, community review, information, list and related sections while preserving the separate TMDB and Supabase data/services.
+- The shared frame orders opinions and reviews in the primary column, then information, lists and related material in the secondary column. Full synopsis text now appears once in Information; the hero keeps its two-line summary. Detail hero posters and vertical space are reduced for laptop-height viewports.
+- TMDB requests now include `language: 'es-ES'`; known status labels and country/language codes also get Spanish client-side labels. Category content type slugs have Spanish display labels.
+- Both detail routes received dark-theme colors for panels, facts and form controls. Angular template/TypeScript compilation and PostCSS parsing passed. `npm run build` remains blocked by the Angular plugin's project-directory “Access is denied” errors. Browser automation couldn't select the local Chrome window, so the requested viewport screenshots, console and social-flow checks remain unverified.
+
+## 19. Global search results page (2026-12-25)
+
+- Enter and the search icon in `MainLayout` now navigate to `/buscar?q=...`; the query is retained in the URL, and a category filter is retained as `category=...`. Clearing the global search on that route removes the query.
+- The lazy-loaded `BusquedaResultados` page searches TMDB movies/series through the existing `TmdbService` and community content through `CommunityCatalogService`. Community search compares normalized title, original title, overview, genres and detail values (including artist, author and brand fields), so matching ignores case and diacritics. It uses the existing per-category catalog list cache and its current 60-row category window.
+- Available result categories are derived from actual matches. Cards link to the existing TMDB or community detail routes; no new Supabase tables or columns were introduced. The global dropdown also shows matching community catalog items.
+- The repository only calls the remote `super-task` edge function and does not contain its implementation or a TMDB collection/keyword relationship endpoint. Search therefore returns real TMDB title-search matches and community metadata matches; broader franchise expansion such as adding every Marvel Universe title from collection relations is not verified or implemented here.
+- Angular strict compilation and PostCSS parsing passed. `npm run build` remains blocked by Angular plugin “Access is denied” errors resolving project files; no live TMDB/Supabase or browser interaction tests were available.

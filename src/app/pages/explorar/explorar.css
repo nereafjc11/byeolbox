@@ -108,7 +108,6 @@
 
 /* Fallback visual cuando el catálogo aún no tiene una portada válida */
 .bb-content-image{position:relative;background:linear-gradient(145deg,#f7eafa,#e8d4f0 55%,#d6b8e4)}
-.bb-content-image:empty:after{content:'✦';color:#a46bb7;font-size:30px}
 .bb-content-card{box-shadow:0 3px 12px rgba(67,35,80,.035)}
 .bb-discovery-placeholder{background:linear-gradient(145deg,#f7eafa,#e7d2ef);font-size:21px}
 .bb-community-cover img{z-index:1}
@@ -195,7 +194,6 @@
 .bb-discovery-item{min-height:90px}
 .bb-explore-rail{align-content:start;gap:15px}
 .bb-explore-promo{position:relative;overflow:hidden}
-.bb-explore-promo:after{content:'✦';position:absolute;right:17px;top:12px;color:#d4a9e3;font-size:35px;opacity:.7}
 
 @media(max-width:1100px){
  .bb-explore-layout{grid-template-columns:minmax(0,1fr) 270px;gap:16px}

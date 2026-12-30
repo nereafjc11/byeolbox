@@ -28,7 +28,7 @@
 
       <a
         routerLink="/explorar"
-        routerLinkActive="active"
+        [class.active]="isExploreNavActive()"
         (click)="cerrarMenu()">
         <span class="nav-icon bo-compass" aria-hidden="true"></span>
         <span>Explorar</span>
@@ -45,7 +45,7 @@
         @for (category of myCategories; track category.id) {
   <a
     [routerLink]="getCategoryRoute(category)"
-    routerLinkActive="active"
+    [class.active]="isCategoryActive(category)"
     (click)="cerrarMenu()">
 
     <span
@@ -78,7 +78,7 @@
         <span>Favoritos</span>
       </a>
 
-      <a routerLink="/comunidad" routerLinkActive="active" (click)="cerrarMenu()">
+      <a routerLink="/explorar" fragment="communities" [class.active]="isCommunityNavActive()" (click)="cerrarMenu()">
         <span class="nav-icon bo-users" aria-hidden="true"></span>
         <span>Comunidad</span>
       </a>
@@ -98,11 +98,21 @@
           [attr.aria-label]="themeMode === 'dark' ? 'Desactivar modo oscuro' : 'Activar modo oscuro'"
           (click)="toggleTheme()">
           <span class="theme-switch-thumb">
-            <span class="theme-switch-sun" aria-hidden="true">☀</span>
-            <span class="theme-switch-moon" aria-hidden="true">☾</span>
           </span>
         </button>
       </div>
+
+      <button
+        class="logout-button"
+        type="button"
+        [disabled]="loggingOut || !currentUserId"
+        [attr.aria-busy]="loggingOut"
+        (click)="logout()">
+        {{ loggingOut ? 'Cerrando sesión…' : 'Cerrar sesión' }}
+      </button>
+      @if (logoutError) {
+        <p class="logout-error" role="alert">{{ logoutError }}</p>
+      }
 
       <div class="sidebar-footer">
         <span>Un universo para tus intereses</span>
@@ -127,7 +137,14 @@
 
       <div class="global-search">
         <div class="search-box">
-          <span class="bo-search search-icon" aria-hidden="true"></span>
+          <button
+            type="button"
+            class="search-submit"
+            [disabled]="globalQuery.trim().length < 2"
+            (click)="viewAllResults()"
+            aria-label="Buscar">
+            <span class="bo-search search-icon" aria-hidden="true"></span>
+          </button>
           <input
             type="search"
             [(ngModel)]="globalQuery"
@@ -202,6 +219,18 @@
                     <button type="button" class="search-result" (click)="openContent(item, 'tv')">
                       @if (item.poster_path) { <img [src]="tmdbService.getPoster(item.poster_path, 'w92')" [alt]="'Póster de ' + (item.name || item.title || '')"> }
                       <span>{{ item.name || item.title }}</span>
+                    </button>
+                  }
+                </section>
+              }
+              @if (catalogResults.length) {
+                <section class="search-result-group">
+                  <h3>Fichas de Byeolbox</h3>
+                  @for (item of catalogResults; track item.id) {
+                    <button type="button" class="search-result" (click)="openCatalogItem(item)">
+                      @if (item.poster_url) { <img [src]="item.poster_url" [alt]="'Imagen de ' + item.title"> }
+                      @else { <span class="search-user-initial"><i class="bo-image" aria-hidden="true"></i></span> }
+                      <span>{{ item.title }}<small>{{ catalogItemType(item) }}</small></span>
                     </button>
                   }
                 </section>
@@ -315,8 +344,9 @@
             <img
               class="account-avatar"
               [src]="avatarUrl"
-              alt="Foto de perfil">
-          } @else {
+              alt="Foto de perfil"
+              (error)="avatarUrl = null">
+          } @else if (!loadingUser) {
             <span class="account-avatar">
               {{ userInitial }}
             </span>
@@ -333,6 +363,7 @@
     </header>
 
     <main class="page-content">
+      <app-breadcrumbs></app-breadcrumbs>
       <router-outlet></router-outlet>
     </main>
 

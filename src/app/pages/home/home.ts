@@ -794,7 +794,9 @@ export class Home implements OnInit {
     if (!route) return;
 
     if (event instanceof KeyboardEvent) event.preventDefault();
-    void this.router.navigate(route);
+    void this.router.navigate(route, {
+      state: { breadcrumbParent: { label: 'Inicio', url: '/home' } },
+    });
   }
 
   onReviewCardKeydown(event: KeyboardEvent, post: FeedItem): void {

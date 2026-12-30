@@ -5,7 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommunityCatalogService, CommunityCatalogItem } from '../../services/community-catalog.service';
-import { CommunityCategory } from '../../models/community-catalog.model';
+import { COMMUNITY_CATEGORIES, CommunityCategory, CommunityIconClass } from '../../models/community-catalog.model';
 
 interface CatalogItem {
   id: number;
@@ -38,15 +38,15 @@ export class CatalogoDinamico implements OnInit {
   filtroActual = 'Todos';
   vista: 'grid' | 'list' = 'grid';
 
-  categorias = [
-    { id: 'series-peliculas', nombre: 'Series y películas', icono: '🎬' },
-    { id: 'skincare-y-belleza', nombre: 'Skincare y belleza', icono: '✨' },
-    { id: 'musica', nombre: 'Música', icono: '🎧' },
-    { id: 'libros', nombre: 'Libros', icono: '📚' },
-    { id: 'moda-y-estilo', nombre: 'Moda y estilo', icono: '👜' },
-    { id: 'otros', nombre: 'Otros', icono: '✳️' },
-    { id: 'viajes', nombre: 'Viajes', icono: '🗺️' }
-  ];
+  private readonly categoryTypes: Record<string, CommunityCategory> = {
+    'series-peliculas': 'movie',
+    libros: 'book',
+    musica: 'music',
+    'skincare-y-belleza': 'skincare',
+    'moda-y-estilo': 'fashion',
+    otros: 'other',
+    viajes: 'travel',
+  };
 
   configuraciones: Record<string, CatalogConfig> = {
     libros: {
@@ -93,10 +93,9 @@ export class CatalogoDinamico implements OnInit {
   error = '';
   private loadRequest = 0;
 
-  get iconoCategoria(): string {
-    return this.categorias.find(
-      categoria => categoria.id === this.categoriaActual
-    )?.icono || '✨';
+  get iconoCategoria(): CommunityIconClass {
+    const category = this.categoryTypes[this.categoriaActual] ?? 'other';
+    return COMMUNITY_CATEGORIES.find((option) => option.id === category)?.icon ?? 'bo-image';
   }
 
   private normalizarCategoria(slug: string): string {
@@ -149,15 +148,7 @@ export class CatalogoDinamico implements OnInit {
   }
 
   private async cargarElementos(): Promise<void> {
-    const categoryMap: Record<string, CommunityCategory> = {
-      libros: 'book',
-      musica: 'music',
-      'skincare-y-belleza': 'skincare',
-      'moda-y-estilo': 'fashion',
-      otros: 'other',
-      viajes: 'travel'
-    };
-    const category = categoryMap[this.categoriaActual];
+    const category = this.categoryTypes[this.categoriaActual];
     if (!category) {
       this.elementos = [];
       this.recomputeFiltrados();
@@ -267,7 +258,14 @@ export class CatalogoDinamico implements OnInit {
   }
 
   openDetails(item: CommunityCatalogItem): void {
-    void this.router.navigate(['/ficha-comunidad', item.id]);
+    void this.router.navigate(['/ficha-comunidad', item.id], {
+      state: {
+        breadcrumbParent: {
+          label: this.configuracion.title,
+          url: this.router.url.split('?')[0],
+        },
+      },
+    });
   }
 
   reintentar(): void {

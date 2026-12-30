@@ -4,13 +4,16 @@
 
     <header class="catalog-header movie-header">
       <div class="catalog-heading-main">
-        <span class="catalog-category-icon" aria-hidden="true">✦</span>
+        <span class="catalog-category-icon" aria-hidden="true"><i class="bo-film"></i></span>
         <div class="catalog-heading-copy">
           <h1>Series y películas</h1>
           <p>Descubre películas, series, anime y entretenimiento para tu próximo maratón.</p>
         </div>
       </div>
-      <a class="add-community-link" routerLink="/peliculas-series/anadir">＋ Añadir ficha</a>
+      <a class="bb-add-catalog-link" routerLink="/peliculas-series/anadir" [queryParams]="{ category: section }">
+        <span class="bo-plus" aria-hidden="true"></span>
+        <span>Añadir ficha</span>
+      </a>
     </header>
 
     <!-- SECCIONES PRINCIPALES -->
@@ -306,11 +309,11 @@
           <button type="button" [class.active]="vista === 'grid'"
                   [attr.aria-pressed]="vista === 'grid'"
                   aria-label="Vista en cuadrícula" title="Cuadrícula"
-                  (click)="cambiarVista('grid')">▦</button>
+                  (click)="cambiarVista('grid')"><i class="bo-grid" aria-hidden="true"></i></button>
           <button type="button" [class.active]="vista === 'list'"
                   [attr.aria-pressed]="vista === 'list'"
                   aria-label="Vista en lista" title="Lista"
-                  (click)="cambiarVista('list')">☷</button>
+                  (click)="cambiarVista('list')"><i class="bo-menu" aria-hidden="true"></i></button>
         </div>
       </div>
     </div>

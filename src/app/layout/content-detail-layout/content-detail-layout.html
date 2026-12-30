@@ -1,0 +1,17 @@
+<div class="shared-detail-layout">
+  <ng-content select="[detail-hero]"></ng-content>
+  <ng-content select="[detail-feedback]"></ng-content>
+
+  <div class="shared-detail-grid">
+    <div class="shared-detail-main">
+      <ng-content select="[detail-opinion]"></ng-content>
+      <ng-content select="[detail-reviews]"></ng-content>
+    </div>
+
+    <aside class="shared-detail-side">
+      <ng-content select="[detail-info]"></ng-content>
+      <ng-content select="[detail-lists]"></ng-content>
+      <ng-content select="[detail-related]"></ng-content>
+    </aside>
+  </div>
+</div>

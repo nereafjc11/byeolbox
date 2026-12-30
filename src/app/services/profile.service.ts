@@ -182,8 +182,7 @@ export class ProfileService {
     const { count, error } = await this.supabaseService.client
       .from('user_lists')
       .select('*', { count: 'exact', head: true })
-      .eq('user_id', userId)
-      .eq('is_public', true);
+      .eq('user_id', userId);
     if (error) throw error;
     return count ?? 0;
   }

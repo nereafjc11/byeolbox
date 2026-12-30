@@ -1,10 +1,11 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { ListsService, UserList, UserListItem } from '../../services/lists.service';
 import { TmdbService } from '../../services/tmdb.service';
 import { CommunityCatalogService } from '../../services/community-catalog.service';
+import { BreadcrumbsService } from '../../layout/breadcrumbs/breadcrumbs.service';
 
 interface ListContentView {
   id: string;
@@ -47,10 +48,13 @@ export class Listas implements OnInit {
     public tmdb: TmdbService,
     private community: CommunityCatalogService,
     private router: Router,
+    private route: ActivatedRoute,
     private cdr: ChangeDetectorRef,
+    private breadcrumbs: BreadcrumbsService,
   ) {}
 
   ngOnInit(): void {
+    this.breadcrumbs.setContext({ routePath: '/listas', parents: [], currentLabel: 'Mis listas' });
     void this.loadLists();
   }
 
@@ -60,7 +64,11 @@ export class Listas implements OnInit {
     this.cdr.markForCheck();
     try {
       this.lists = await this.listsService.getMyLists();
-      if (this.selectedList) {
+      const requestedListId = this.route.snapshot.queryParamMap.get('listId');
+      if (requestedListId) {
+        const requestedList = this.lists.find((list) => list.id === requestedListId);
+        if (requestedList) await this.openList(requestedList);
+      } else if (this.selectedList) {
         this.selectedList = this.lists.find((list) => list.id === this.selectedList?.id) ?? null;
         if (this.selectedList) await this.openList(this.selectedList);
         else this.selectedItems = [];
@@ -102,6 +110,19 @@ export class Listas implements OnInit {
 
   async openList(list: UserList): Promise<void> {
     this.selectedList = list;
+    if (this.route.snapshot.queryParamMap.get('listId') !== list.id) {
+      void this.router.navigate([], {
+        relativeTo: this.route,
+        queryParams: { listId: list.id },
+        queryParamsHandling: 'merge',
+        replaceUrl: true,
+      });
+    }
+    this.breadcrumbs.setContext({
+      routePath: this.router.url.split('?')[0],
+      parents: [{ label: 'Mis listas', url: '/listas' }],
+      currentLabel: list.name,
+    });
     this.itemsLoading = true;
     this.error = '';
     this.cdr.markForCheck();
@@ -156,10 +177,16 @@ export class Listas implements OnInit {
   }
 
   openItem(item: ListContentView): void {
+    const breadcrumbParent = {
+      label: this.selectedList?.name || 'Mis listas',
+      url: '/listas',
+      queryParams: this.selectedList ? { listId: this.selectedList.id } : undefined,
+      ancestors: this.selectedList ? [{ label: 'Mis listas', url: '/listas' }] : [],
+    };
     if (item.source === 'tmdb') {
-      void this.router.navigate(['/contenido', item.type, item.contentId]);
+      void this.router.navigate(['/contenido', item.type, item.contentId], { state: { breadcrumbParent } });
     } else {
-      void this.router.navigate(['/ficha-comunidad', item.contentId]);
+      void this.router.navigate(['/ficha-comunidad', item.contentId], { state: { breadcrumbParent } });
     }
   }
 
@@ -226,6 +253,7 @@ export class Listas implements OnInit {
     this.selectedList = null;
     this.selectedItems = [];
     this.error = '';
+    void this.router.navigate([], { relativeTo: this.route, queryParams: { listId: null }, queryParamsHandling: 'merge', replaceUrl: true });
   }
 }
 

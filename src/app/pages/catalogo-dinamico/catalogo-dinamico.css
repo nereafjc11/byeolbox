@@ -64,27 +64,6 @@
   font-size: 15px;
 }
 
-.add-community-link {
-  display: inline-flex;
-  flex: 0 0 auto;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 48px;
-  padding: 12px 22px;
-  border-radius: 999px;
-  background: #7841a6;
-  color: white;
-  text-decoration: none;
-  font-size: 14px;
-  font-weight: 800;
-  box-shadow: 0 5px 13px #5b2c811f;
-}
-
-.add-community-link:hover {
-  background: #63328d;
-}
-
 /* BARRA PRINCIPAL */
 
 .catalog-toolbar {
@@ -618,12 +597,6 @@
 
   .catalog-heading-copy p {
     font-size: 12px;
-  }
-
-  .add-community-link {
-    min-height: 39px;
-    padding: 9px 12px;
-    font-size: 11px;
   }
 
   .catalog-toolbar {

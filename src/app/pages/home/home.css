@@ -405,7 +405,7 @@
   font-weight: 700;
 }
 
-.bb-rating span {
+.bb-rating .bo-star {
   color: #aa6495;
   letter-spacing: 1px;
 }
@@ -1069,7 +1069,7 @@ button:active:not(:disabled) {
   color: #e2d5e8;
 }
 
-.app-shell.dark-theme .bb-rating span {
+.app-shell.dark-theme .bb-rating .bo-star {
   color: #e2b9d8;
 }
 
@@ -1244,7 +1244,7 @@ button:active:not(:disabled) {
   font-size: 13px;
 }
 
-.post-review .bb-rating span {
+.post-review .bb-rating .bo-star {
   font-size: 15px;
 }
 

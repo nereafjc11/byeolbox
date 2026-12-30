@@ -1,0 +1,16 @@
+@if (items.length) {
+  <nav class="breadcrumbs" aria-label="Ruta de navegación">
+    <ol>
+      @for (item of items; track trackByLabel($index, item); let last = $last) {
+        <li>
+          @if (!last && item.url) {
+            <a [routerLink]="item.url" [queryParams]="item.queryParams">{{ item.label }}</a>
+          } @else {
+            <span [attr.aria-current]="last ? 'page' : null">{{ item.label }}</span>
+          }
+          @if (!last) { <span class="separator" aria-hidden="true">/</span> }
+        </li>
+      }
+    </ol>
+  </nav>
+}

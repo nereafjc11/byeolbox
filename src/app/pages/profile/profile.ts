@@ -15,9 +15,11 @@ import { ReviewsService, ContentReview } from '../../services/reviews.service';
 import { CategoriesService, Category } from '../../services/categories.service';
 import { UserPreferencesService } from '../../services/user-preferences.service';
 import { IdentityHeader } from '../../layout/identity-header/identity-header';
+import { BreadcrumbsService } from '../../layout/breadcrumbs/breadcrumbs.service';
 
 type SocialListType = 'followers' | 'following' | 'friends';
 type ProfileActivityKind = 'post' | 'review' | 'list' | 'favorite';
+type StatState = 'loading' | 'available' | 'empty' | 'error';
 
 interface ProfileActivity {
   id: string;
@@ -59,6 +61,7 @@ export class Profile implements OnInit, OnDestroy {
   private changeDetector = inject(ChangeDetectorRef);
   private categoriesService = inject(CategoriesService);
   private preferencesService = inject(UserPreferencesService);
+  private breadcrumbs = inject(BreadcrumbsService);
 
   categories: Category[] = [];
   selectedCategories: number[] = [];
@@ -92,6 +95,10 @@ export class Profile implements OnInit, OnDestroy {
   listsCount = 0;
   favoritesCount = 0;
   reviewsCount = 0;
+  listsState: StatState = 'loading';
+  favoritesState: StatState = 'loading';
+  reviewsState: StatState = 'loading';
+  socialState: StatState = 'loading';
 
   avatarUrl = '';
   selectedFile: File | null = null;
@@ -158,6 +165,11 @@ export class Profile implements OnInit, OnDestroy {
 
   async loadProfile(requestedId: string | null): Promise<void> {
     const currentRequest = ++this.loadRequest;
+    this.breadcrumbs.setContext({
+      routePath: this.router.url.split('?')[0],
+      parents: [],
+      currentLabel: 'Perfil',
+    });
 
     this.loading = true;
     this.errorMessage = '';
@@ -176,6 +188,10 @@ export class Profile implements OnInit, OnDestroy {
     this.listsCount = 0;
     this.favoritesCount = 0;
     this.reviewsCount = 0;
+    this.listsState = 'loading';
+    this.favoritesState = 'loading';
+    this.reviewsState = 'loading';
+    this.socialState = 'loading';
     this.avatarUrl = '';
     this.coverUrl = '';
 
@@ -203,12 +219,9 @@ export class Profile implements OnInit, OnDestroy {
     }
 
     try {
-      const {
-        data: { user },
-        error,
-      } = await this.supabase.client.auth.getUser();
+      const user = await this.supabase.getCurrentUser();
 
-      if (error || !user) {
+      if (!user) {
         if (currentRequest !== this.loadRequest) return;
         await this.router.navigate(['/auth/login']);
         return;
@@ -225,10 +238,8 @@ export class Profile implements OnInit, OnDestroy {
 
         if (currentRequest !== this.loadRequest) return;
 
-        const registrationName = user.user_metadata?.['nombre'] ?? '';
-
         this.username = this.profile.username ?? '';
-        this.displayName = this.profile.display_name || registrationName;
+        this.displayName = this.profile.display_name ?? '';
         this.bio = this.profile.bio ?? '';
         this.country = this.profile.country ?? '';
         this.location = this.profile.location ?? '';
@@ -239,15 +250,6 @@ export class Profile implements OnInit, OnDestroy {
         this.avatarUrl = this.profile.avatar_url ?? '';
         this.coverUrl = this.profile.cover_url ?? '';
 
-        if (!this.profile.display_name && registrationName) {
-          void this.profileService.updateMyProfile({
-            username: this.username || null,
-            display_name: registrationName,
-            bio: this.bio || null,
-          }).catch(updateError => {
-            console.warn('No se pudo sincronizar el nombre del registro con el perfil:', updateError);
-          });
-        }
       } else {
         if (!requestedId) {
           throw new Error('No se ha indicado el usuario que se quiere consultar.');
@@ -271,6 +273,12 @@ export class Profile implements OnInit, OnDestroy {
       }
 
       if (currentRequest !== this.loadRequest) return;
+
+      this.breadcrumbs.setContext({
+        routePath: this.router.url.split('?')[0],
+        parents: this.isOwnProfile ? [] : [{ label: 'Explorar', url: '/explorar' }],
+        currentLabel: this.isOwnProfile ? 'Mi perfil' : (this.displayName || this.username || 'Perfil'),
+      });
 
       // El perfil base basta para mostrar el shell. Actividad y datos sociales
       // se cargan en paralelo sin retener la vista inicial.
@@ -296,22 +304,33 @@ export class Profile implements OnInit, OnDestroy {
       this.profileService.getProfileSocialSummary(profileId),
       this.profileService.getListsCount(profileId),
       this.profileService.getFavoritesCount(profileId),
+      this.profileService.getReviewsCount(profileId),
       this.isOwnProfile ? Promise.resolve(null) : this.profileService.isFollowing(profileId)
     ]);
     if (request !== this.loadRequest) return;
 
-    const [socialSummary, lists, favorites, followState] = results;
+    const [socialSummary, lists, favorites, reviews, followState] = results;
     if (socialSummary.status === 'fulfilled') {
       this.followersCount = socialSummary.value.followersCount;
       this.followingCount = socialSummary.value.followingCount;
       this.mutualFriends = socialSummary.value.mutualFriends;
+      this.socialState = this.followersCount || this.followingCount ? 'available' : 'empty';
     } else {
+      this.socialState = 'error';
       console.warn('No se pudo cargar el resumen social del perfil:', socialSummary.reason);
     }
-    if (lists.status === 'fulfilled') this.listsCount = lists.value;
-    else console.warn('No se pudo cargar el contador de listas:', lists.reason);
-    if (favorites.status === 'fulfilled') this.favoritesCount = favorites.value;
-    else console.warn('No se pudo cargar el contador de favoritos:', favorites.reason);
+    if (lists.status === 'fulfilled') {
+      this.listsCount = lists.value;
+      this.listsState = lists.value ? 'available' : 'empty';
+    } else { this.listsState = 'error'; console.warn('No se pudo cargar el contador de listas:', lists.reason); }
+    if (favorites.status === 'fulfilled') {
+      this.favoritesCount = favorites.value;
+      this.favoritesState = favorites.value ? 'available' : 'empty';
+    } else { this.favoritesState = 'error'; console.warn('No se pudo cargar el contador de favoritos:', favorites.reason); }
+    if (reviews.status === 'fulfilled') {
+      this.reviewsCount = reviews.value;
+      this.reviewsState = reviews.value ? 'available' : 'empty';
+    } else { this.reviewsState = 'error'; console.warn('No se pudo cargar el contador de reseñas:', reviews.reason); }
     if (followState.status === 'fulfilled' && followState.value !== null) {
       this.isFollowingUser = followState.value;
     } else if (followState.status === 'rejected') {
@@ -809,7 +828,6 @@ export class Profile implements OnInit, OnDestroy {
         displayTitle: this.contentTypeLabel(review.content_type),
         displayImage: null
       }));
-      this.reviewsCount = this.myReviews.length;
 
       this.activity = [
         ...posts.map(post => ({
@@ -988,12 +1006,16 @@ export class Profile implements OnInit, OnDestroy {
   }
 
   openReviewedContent(review: ContentReview): void {
+    const breadcrumbParent = {
+      label: this.displayName || this.username || 'Perfil',
+      url: this.isOwnProfile ? '/profile' : `/profile/${this.profile?.id ?? ''}`,
+    };
     if (review.content_source === 'tmdb') {
-      void this.router.navigate(['/contenido', review.content_type, review.content_id]);
+      void this.router.navigate(['/contenido', review.content_type, review.content_id], { state: { breadcrumbParent } });
       return;
     }
 
-    void this.router.navigate(['/ficha-comunidad', review.content_id]);
+    void this.router.navigate(['/ficha-comunidad', review.content_id], { state: { breadcrumbParent } });
   }
 
   // =====================================

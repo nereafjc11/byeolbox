@@ -43,7 +43,7 @@
                 @if (previewUrl || avatarUrl) {
                   <img [src]="previewUrl || avatarUrl" [alt]="'Avatar de ' + (displayName || username)" />
                 } @else { <span>{{ (displayName || username || 'A').charAt(0).toUpperCase() }}</span> }
-                <label for="avatarEditInput" class="change-avatar-button" title="Cambiar foto de perfil"><span class="bo-camera" aria-hidden="true"></span></label>
+                <label for="avatarEditInput" class="change-avatar-button" title="Cambiar foto de perfil"><span class="bo-image" aria-hidden="true"></span></label>
                 <input id="avatarEditInput" type="file" accept="image/jpeg,image/png,image/webp" (change)="onAvatarSelected($event)" hidden />
               </div>
               <div class="edit-image-hints">JPG, PNG o WEBP · Avatar hasta 2 MB · Portada hasta 5 MB</div>
@@ -138,7 +138,7 @@
         [avatarUrl]="previewUrl || avatarUrl"
         [title]="displayName || username"
         [handle]="username ? '@' + username : 'Usuario'"
-        [description]="bio || 'Un pequeño rincón para compartir todo lo que te gusta 💜'"
+        [description]="bio || 'Un pequeño rincón para compartir todo lo que te gusta'"
         eyebrow="Perfil de Byeolbox"
         fallbackIcon="user">
         <div identity-actions>
@@ -177,7 +177,7 @@
             (click)="openSocialList('followers')"
             [attr.aria-expanded]="socialListType === 'followers'"
           >
-            <strong>{{ followersCount }}</strong>
+            <strong>{{ socialState === 'loading' ? '…' : socialState === 'error' ? '—' : followersCount }}</strong>
             <span>Seguidores</span>
           </button>
 
@@ -189,23 +189,26 @@
             (click)="openSocialList('following')"
             [attr.aria-expanded]="socialListType === 'following'"
           >
-            <strong>{{ followingCount }}</strong>
+            <strong>{{ socialState === 'loading' ? '…' : socialState === 'error' ? '—' : followingCount }}</strong>
             <span>Seguidos</span>
           </button>
 
           <div class="stats-divider"></div>
           <div class="profile-stat profile-stat-static">
-            <strong>{{ reviewsCount }}</strong>
+            <span class="bb-sr-only" [attr.aria-label]="reviewsState === 'loading' ? 'Cargando reseñas' : reviewsState === 'error' ? 'Error al cargar reseñas' : reviewsCount === 0 ? 'Sin reseñas' : reviewsCount + ' reseñas'"></span>
+            <strong>{{ reviewsState === 'loading' ? '…' : reviewsState === 'error' ? '—' : reviewsCount }}</strong>
             <span>Reseñas</span>
           </div>
           <div class="stats-divider"></div>
           <div class="profile-stat profile-stat-static">
-            <strong>{{ listsCount }}</strong>
+            <span class="bb-sr-only" [attr.aria-label]="listsState === 'loading' ? 'Cargando listas' : listsState === 'error' ? 'Error al cargar listas' : listsCount === 0 ? 'Sin listas' : listsCount + ' listas'"></span>
+            <strong>{{ listsState === 'loading' ? '…' : listsState === 'error' ? '—' : listsCount }}</strong>
             <span>Listas</span>
           </div>
           <div class="stats-divider"></div>
           <div class="profile-stat profile-stat-static">
-            <strong>{{ favoritesCount }}</strong>
+            <span class="bb-sr-only" [attr.aria-label]="favoritesState === 'loading' ? 'Cargando favoritos' : favoritesState === 'error' ? 'Error al cargar favoritos' : favoritesCount === 0 ? 'Sin favoritos' : favoritesCount + ' favoritos'"></span>
+            <strong>{{ favoritesState === 'loading' ? '…' : favoritesState === 'error' ? '—' : favoritesCount }}</strong>
             <span>Favoritos</span>
           </div>
 
@@ -238,7 +241,7 @@
                 <span class="panel-eyebrow">TU ACTIVIDAD</span>
                 <h2>{{ isOwnProfile ? 'Tu espacio personal' : 'Actividad' }}</h2>
               </div>
-              <span class="panel-heading-icon">♡</span>
+              <span class="panel-heading-icon bo-heart" aria-hidden="true"></span>
             </div>
 
             @if (reviewsLoading) {
@@ -292,7 +295,7 @@
                         <span class="activity-review-title">{{ review.displayTitle }}</span>
                       <span class="activity-review-rating" [attr.aria-label]="'Valoración ' + review.rating + ' de 5'">
                         @for (star of [1, 2, 3, 4, 5]; track star) {
-                          <span [class.filled]="star <= review.rating">★</span>
+                          <i class="bo-star" [class.filled]="star <= review.rating" aria-hidden="true"></i>
                         }
                         <strong>{{ review.rating }}/5</strong>
                       </span>
@@ -303,7 +306,7 @@
                     </button>
                     <div class="activity-review-footer">
                       <span>Reseña compartida en la comunidad</span>
-                      <button type="button" (click)="openReviewedContent(review)">Ver contenido →</button>
+                      <button type="button" (click)="openReviewedContent(review)">Ver contenido <i class="bo-chevron-right" aria-hidden="true"></i></button>
                     </div>
                   </article>
                   } @else if (entry.kind === 'post') {
@@ -376,7 +379,6 @@
               </div>
               } @else if (!reviewsError) {
               <div class="activity-empty-state">
-                <div class="activity-placeholder-icon">💜</div>
                 <h3>{{ isOwnProfile ? 'Tu espacio empieza aquí' : 'Todavía no hay actividad' }}</h3>
                 <p>
                   {{ isOwnProfile
@@ -474,7 +476,7 @@
                 (click)="openSocialList('friends')"
                 [disabled]="mutualFriends.length === 0"
               >
-                Ver todas <span aria-hidden="true">→</span>
+                Ver todas <i class="bo-chevron-right" aria-hidden="true"></i>
               </button>
             </div>
 
@@ -500,7 +502,7 @@
                 }
               </div>
             } @else {
-              <p class="friends-empty">Cuando tú y otra persona os sigáis mutuamente, aparecerá aquí 💜</p>
+              <p class="friends-empty">Cuando tú y otra persona os sigáis mutuamente, aparecerá aquí</p>
             }
           </section>
 

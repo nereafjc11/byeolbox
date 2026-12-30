@@ -1,8 +1,10 @@
-import { ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, HostListener, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FichaDuplicateModals } from '../ficha-duplicate-modals/ficha-duplicate-modals';
+import { SupabaseService } from '../../services/supabase.service';
+import { BreadcrumbsService } from '../../layout/breadcrumbs/breadcrumbs.service';
 
 import { CategoriesService } from '../../services/categories.service';
 import { UserPreferencesService } from '../../services/user-preferences.service';
@@ -16,6 +18,7 @@ import {
 import {
   COMMUNITY_CATEGORIES,
   CommunityCategory,
+  CommunityIconClass,
   CommunityCategoryOption,
 } from '../../models/community-catalog.model';
 
@@ -31,6 +34,41 @@ export class AnadirFicha implements OnInit, OnDestroy {
   loadingCategories = true;
 
   category: CommunityCategory = 'movie';
+  private readonly requestedCategory: string | null;
+  readonly editId: string | null;
+  editItem: CommunityCatalogItem | null = null;
+  currentPosterUrl: string | null = null;
+  removePosterRequested = false;
+  private initialFormSnapshot = '';
+  private saved = false;
+
+  get isEditMode(): boolean { return this.editId !== null; }
+
+  get categoryLocked(): boolean {
+    return this.isEditMode || this.resolveRequestedCategory(this.requestedCategory) !== null;
+  }
+
+  get pageTitle(): string {
+    const titles: Record<CommunityCategory, string> = {
+      movie: 'Añadir película',
+      tv: 'Añadir serie',
+      book: 'Añadir libro',
+      music: 'Añadir ficha de música',
+      skincare: 'Añadir producto de skincare',
+      fashion: 'Añadir ficha de moda y estilo',
+      travel: 'Añadir destino o lugar',
+      other: 'Añadir ficha',
+    };
+    const title = titles[this.category].replace(/^Añadir /, '');
+    return this.isEditMode ? `Editar ${title}` : 'Crear nueva ficha';
+  }
+
+  get backLink(): string {
+    if (this.editId) return `/ficha-comunidad/${this.editId}`;
+    return this.category === 'movie' || this.category === 'tv'
+      ? '/peliculas-series'
+      : `/catalogo-dinamico/${this.selectedCategory.categorySlug}`;
+  }
 
   title = '';
   originalTitle = '';
@@ -77,11 +115,77 @@ export class AnadirFicha implements OnInit, OnDestroy {
     private categoriesService: CategoriesService,
     private preferencesService: UserPreferencesService,
     private cdr: ChangeDetectorRef,
-  ) {}
+    private route: ActivatedRoute,
+    private supabase: SupabaseService,
+    private breadcrumbs: BreadcrumbsService,
+  ) {
+    this.requestedCategory = this.route.snapshot.queryParamMap.get('category');
+    this.editId = this.route.snapshot.paramMap.get('id');
+  }
 
   async ngOnInit(): Promise<void> {
     this.loadingCategories = true;
     this.error = '';
+    this.breadcrumbs.setContext({
+      routePath: this.router.url.split('?')[0],
+      parents: [],
+      currentLabel: this.isEditMode ? 'Editar ficha' : 'Crear ficha',
+    });
+
+    if (this.editId) {
+      try {
+        const [{ data: authData, error: authError }, item] = await Promise.all([
+          this.supabase.client.auth.getUser(),
+          this.community.getById(this.editId),
+        ]);
+        if (authError || !authData.user) throw new Error('Inicia sesión para editar esta ficha.');
+        if (!item) throw new Error('No hemos encontrado esta ficha.');
+        if (!item.created_by || item.created_by !== authData.user.id) {
+          throw new Error('Solo quien creó esta ficha puede editarla. Las fichas antiguas sin creador no se pueden editar.');
+        }
+        const option = this.resolveRequestedCategory(item.content_type)
+          ?? COMMUNITY_CATEGORIES.find((candidate) => candidate.id === 'other');
+        if (!option) throw new Error('No hay un formulario compatible para esta ficha.');
+        this.editItem = item;
+        this.categories = [...COMMUNITY_CATEGORIES];
+        this.category = option.id;
+        this.title = item.title;
+        this.originalTitle = item.original_title ?? '';
+        this.year = item.release_year;
+        this.overview = item.overview ?? '';
+        this.country = item.country ?? '';
+        this.genresText = (item.genres ?? []).join(', ');
+        this.details = { ...(item.details ?? {}) };
+        this.currentPosterUrl = item.poster_url;
+        this.initialFormSnapshot = this.formSnapshot();
+        this.setBreadcrumbContext();
+        if (!this.route.snapshot.queryParamMap.has('category')) {
+          void this.router.navigate([], {
+            relativeTo: this.route,
+            queryParams: { category: item.category_slug || item.content_type },
+            queryParamsHandling: 'merge',
+            replaceUrl: true,
+          });
+        }
+      } catch (error) {
+        this.error = error instanceof Error ? error.message : 'No se pudo cargar la ficha para editar.';
+      } finally {
+        this.loadingCategories = false;
+        this.cdr.detectChanges();
+      }
+      return;
+    }
+
+    const requested = this.resolveRequestedCategory(this.requestedCategory);
+    if (requested) {
+      this.categories = [requested];
+      this.category = requested.id;
+      this.setBreadcrumbContext();
+      this.loadingCategories = false;
+      this.initialFormSnapshot = this.formSnapshot();
+      this.cdr.detectChanges();
+      return;
+    }
 
     try {
       const [available, selectedIds] = await Promise.all([
@@ -101,10 +205,12 @@ export class AnadirFicha implements OnInit, OnDestroy {
 
       if (this.categories.length > 0) {
         this.category = this.categories[0].id;
+        this.setBreadcrumbContext();
       } else {
         this.error =
           'No tienes categorías seleccionadas. Ve a tu perfil y elige tus intereses para poder crear fichas.';
       }
+      this.initialFormSnapshot = this.formSnapshot();
     } catch (error) {
       console.error('Error cargando las categorías:', error);
       this.error = 'No hemos podido cargar tus categorías. Recarga la página e inténtalo de nuevo.';
@@ -112,6 +218,23 @@ export class AnadirFicha implements OnInit, OnDestroy {
       this.loadingCategories = false;
       this.cdr.detectChanges();
     }
+  }
+
+  private resolveRequestedCategory(value: string | null): CommunityCategoryOption | null {
+    if (!value) return null;
+    const slug = this.normalizeCategory(value);
+    const aliases: Record<CommunityCategory, string[]> = {
+      movie: ['peliculasserie', 'peliculas', 'cine', 'series', 'movie'],
+      tv: ['television', 'tv', 'serie'],
+      book: ['libros', 'lectura', 'book'],
+      music: ['musica', 'music'],
+      skincare: ['skincare', 'belleza', 'beauty'],
+      fashion: ['modaestilo', 'moda', 'estilo', 'fashion'],
+      travel: ['viajes', 'viaje', 'travel', 'turismo'],
+      other: ['otros', 'otro', 'other'],
+    };
+    const match = COMMUNITY_CATEGORIES.find((option) => aliases[option.id].some((alias) => slug.includes(alias)));
+    return match ?? null;
   }
 
   private normalizeCategory(value: string): string {
@@ -137,19 +260,8 @@ export class AnadirFicha implements OnInit, OnDestroy {
     return aliases[id].some((alias) => slug.includes(alias));
   }
 
-  getCategoryFeatherIcon(id: CommunityCategory): string {
-    const icons: Record<CommunityCategory, string> = {
-      movie: 'bo-film',
-      tv: 'bo-film',
-      book: 'bo-book-open',
-      music: 'bo-music',
-      skincare: 'bo-star',
-      fashion: 'bo-image',
-      travel: 'bo-compass',
-      other: 'bo-folder',
-    };
-
-    return icons[id];
+  getCategoryIcon(id: CommunityCategory): CommunityIconClass {
+    return COMMUNITY_CATEGORIES.find((category) => category.id === id)?.icon ?? 'bo-image';
   }
 
   get selectedCategory(): CommunityCategoryOption {
@@ -159,8 +271,58 @@ export class AnadirFicha implements OnInit, OnDestroy {
     );
   }
 
+  get formFields() {
+    if (!this.isEditMode || this.category !== 'other') return this.selectedCategory.fields;
+    const labels: Record<string, string> = {
+      itemType: 'Tipo de contenido', reference: 'Enlace de referencia', location: 'Ubicación',
+      city: 'Ciudad', country: 'País', cuisine: 'Tipo de gastronomía', specialties: 'Especialidades',
+      creator: 'Creador/a', technique: 'Técnica', discipline: 'Disciplina', date: 'Fecha',
+      brand: 'Marca', category: 'Categoría', price: 'Precio', experienceType: 'Tipo de experiencia',
+    };
+    const existing = Object.keys(this.details).map((key) => ({
+      key,
+      label: labels[key] ?? key.replace(/([A-Z])/g, ' $1').replace(/^./, (letter) => letter.toLocaleUpperCase()),
+      type: typeof this.details[key] === 'number' ? 'number' as const : 'text' as const,
+      required: false,
+    }));
+    const fields = [...this.selectedCategory.fields];
+    for (const field of existing) {
+      if (!fields.some((candidate) => candidate.key === field.key)) fields.push(field);
+    }
+    return fields;
+  }
+
   get usesTmdb(): boolean {
-    return this.category === 'movie' || this.category === 'tv';
+    return !this.isEditMode && (this.category === 'movie' || this.category === 'tv');
+  }
+
+  get previewImageUrl(): string | null {
+    return this.posterPreview ?? (this.removePosterRequested ? null : this.currentPosterUrl);
+  }
+
+  get hasUnsavedChanges(): boolean {
+    return !this.saved && this.initialFormSnapshot !== '' && this.formSnapshot() !== this.initialFormSnapshot;
+  }
+
+  canDeactivate(): boolean {
+    return !this.hasUnsavedChanges || this.saving || window.confirm('Tienes cambios sin guardar. ¿Quieres salir de todas formas?');
+  }
+
+  @HostListener('window:beforeunload', ['$event'])
+  warnBeforeUnload(event: BeforeUnloadEvent): void {
+    if (!this.hasUnsavedChanges || this.saving) return;
+    event.preventDefault();
+    event.returnValue = '';
+  }
+
+  private formSnapshot(): string {
+    return JSON.stringify({
+      category: this.category, title: this.title, originalTitle: this.originalTitle,
+      year: this.year, overview: this.overview, country: this.country,
+      genresText: this.genresText, details: this.details,
+      currentPosterUrl: this.currentPosterUrl, removePosterRequested: this.removePosterRequested,
+      poster: this.posterFile ? [this.posterFile.name, this.posterFile.size, this.posterFile.lastModified] : null,
+    });
   }
 
   get previewTitle(): string {
@@ -178,6 +340,7 @@ export class AnadirFicha implements OnInit, OnDestroy {
     if (this.category === category) return;
 
     this.category = category;
+    this.setBreadcrumbContext();
     this.searchRequest++;
     this.similarPosterRequest++;
 
@@ -203,6 +366,18 @@ export class AnadirFicha implements OnInit, OnDestroy {
     this.error = '';
     this.originalTitle = '';
     this.year = null;
+  }
+
+  private setBreadcrumbContext(): void {
+    const category = this.breadcrumbs.category(this.selectedCategory.categorySlug);
+    const parents = this.isEditMode && this.editItem
+      ? [category, { label: this.editItem.title, url: `/ficha-comunidad/${this.editItem.id}` }]
+      : [category];
+    this.breadcrumbs.setContext({
+      routePath: this.router.url.split('?')[0],
+      parents,
+      currentLabel: this.isEditMode ? this.pageTitle : 'Crear ficha',
+    });
   }
 
   dismissDuplicate(): void {
@@ -389,6 +564,7 @@ export class AnadirFicha implements OnInit, OnDestroy {
 
     this.posterFile = file;
     this.posterPreview = URL.createObjectURL(file);
+    this.removePosterRequested = false;
   }
 
   removePoster(): void {
@@ -398,6 +574,11 @@ export class AnadirFicha implements OnInit, OnDestroy {
 
     this.posterPreview = null;
     this.posterFile = null;
+    this.removePosterRequested = this.isEditMode && !!this.currentPosterUrl;
+  }
+
+  keepCurrentPoster(): void {
+    this.removePosterRequested = false;
   }
 
   confirmDifferent(): void {
@@ -555,7 +736,7 @@ export class AnadirFicha implements OnInit, OnDestroy {
       this.notice = 'Este contenido ya tiene ficha en TMDB. Ábrela para valorarlo y reseñarlo.';
       return;
     }
-    const missing = this.selectedCategory.fields
+    const missing = !this.isEditMode && this.formFields
       .filter((field) => field.required)
       .some((field) => !String(this.details[field.key] ?? '').trim());
     if (missing) {
@@ -576,7 +757,7 @@ export class AnadirFicha implements OnInit, OnDestroy {
 
     this.saving = true;
     try {
-      const item = await this.community.create({
+      const input = {
         category: this.category,
         title: this.title,
         original_title: this.originalTitle || null,
@@ -587,8 +768,22 @@ export class AnadirFicha implements OnInit, OnDestroy {
         tmdb_id: null,
         poster: this.posterFile,
         details: this.details,
-      });
-      await this.router.navigate(['/ficha-comunidad', item.id]);
+        category_slug: this.shouldPreserveUnknownEditType ? this.editItem?.category_slug
+          : this.editItem?.content_type === this.category ? this.editItem.category_slug : undefined,
+        content_type: this.shouldPreserveUnknownEditType ? this.editItem?.content_type : undefined,
+        removePoster: this.removePosterRequested,
+      };
+      const item = this.editId
+        ? await this.community.update(this.editId, input)
+        : await this.community.create(input);
+      if (this.editId) {
+        this.saved = true;
+        await this.router.navigate(['/ficha-comunidad', item.id], {
+          state: { catalogNotice: 'Cambios guardados.' },
+        });
+      } else {
+        await this.router.navigate(['/ficha-comunidad', item.id]);
+      }
     } catch (error: any) {
       const message = error?.message || 'No se ha podido publicar la ficha.';
       if (message.startsWith('DUPLICATE:')) {
@@ -600,6 +795,11 @@ export class AnadirFicha implements OnInit, OnDestroy {
     } finally {
       this.saving = false;
     }
+  }
+
+  private get shouldPreserveUnknownEditType(): boolean {
+    return !!this.editItem && this.category === 'other'
+      && !COMMUNITY_CATEGORIES.some((option) => option.id === this.editItem?.content_type);
   }
 
   ngOnDestroy(): void {
