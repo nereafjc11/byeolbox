@@ -54,6 +54,15 @@ export class PeliculasSeries implements OnInit, OnDestroy {
 
   readonly currentYear = new Date().getFullYear();
 
+  /** Número de filtros activos seleccionados (país, año o formato). */
+  get activeFiltersCount(): number {
+    let count = 0;
+    if (this.selectedCountry !== 'all') count++;
+    if (this.selectedYear !== null) count++;
+    if (this.section === 'variety' && this.selectedFormat !== 'all') count++;
+    return count;
+  }
+
   readonly years: number[] = Array.from(
     { length: this.currentYear - 1900 + 1 },
     (_, index) => this.currentYear - index,

@@ -64,6 +64,7 @@
             </span>
             @if (isOwner) {
               <a class="edit-item-link" [routerLink]="['/ficha-comunidad', item.id, 'editar']" [queryParams]="{ category: item.category_slug || item.content_type }"><i class="bo-edit" aria-hidden="true"></i> Editar ficha</a>
+              <button class="delete-item-link" (click)="deleteMyFicha()">Eliminar ficha</button>
             }
           </div>
           @if (item.updated_at && item.updated_at !== item.created_at) {

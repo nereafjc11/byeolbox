@@ -3,16 +3,13 @@
    Barra de navegación inferior fija para móviles y tablets
 ========================================================= */
 
-/* --- Root vars inherited from :host --- */
+/* --- Root vars inherited from app-shell :host --- */
+/* The bottom-nav inherits --bb-ink, --bb-purple, --bb-bg, etc. 
+   from the app-shell :host. No root vars needed here unless overrides. */
+
+/* El host es el elemento posicionado por el layout; el nav interno es fixed. */
 :host {
-  --bb-ink: #3B1E4A;
-  --bb-purple: #7A4F8A;
-  --bb-mauve: #B898BC;
-  --bb-pale: #E7D5EA;
-  --bb-bg: #F7F2F9;
-  --bb-white: #FFFFFF;
-  --bb-line: rgba(122, 79, 138, .13);
-  --bb-shadow: 0 12px 34px rgba(59, 30, 74, .08);
+  display: block;
 }
 
 /* --- Bottom Navigation Container --- */
@@ -29,9 +26,10 @@
   padding: 0 var(--bb-space-sm, 12px);
   height: var(--bb-bottom-nav-height, 64px);
   background: var(--bb-bg, #F7F2F9);
-  border-top: 1px solid var(--bb-line);
-  box-shadow: var(--bb-shadow);
+  border-top: 1px solid var(--bb-line, rgba(122, 79, 138, .13));
+  box-shadow: var(--bb-shadow, 0 12px 34px rgba(59, 30, 74, .08));
   overflow: hidden;
+  flex-shrink: 0;
 }
 
 /* Safe area inset for iPhone/Android gesture area */
@@ -53,25 +51,39 @@
   }
 }
 
+/* Ensure bottom-nav is always above content and never clipped */
+.bottom-nav-z {
+  z-index: 1000 !important;
+}
+
 /* --- Navigation List --- */
 
 .bottom-nav-list {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   align-items: center;
+  justify-content: space-around;
   gap: 2px;
   padding: 0;
   margin: 0;
   list-style: none;
   width: 100%;
+  min-width: 0;
 }
 
-@media (min-width: 768px) {
+/* La barra inferior es siempre una fila de cinco destinos;
+   en tablet se aumenta ligeramente la separación. */
+@media (min-width: 768px) and (max-width: 1024px) {
   .bottom-nav-list {
-    flex-direction: row;
     gap: 4px;
-    width: auto;
   }
+}
+
+/* Los <li> son los ítems flex reales de la fila; el enlace los rellena. */
+.bottom-nav-list > li {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
 }
 
 /* --- Navigation Items --- */
@@ -82,10 +94,12 @@
   align-items: center;
   justify-content: center;
   gap: 2px;
+  width: 100%;
+  min-width: 0;
   padding: 4px 2px;
-  color: var(--bb-ink, #3B1E4A);
+  /* Hereda color de --bb-ink del parent (app-shell) */
+  color: var(--bb-ink, #3B1E4A) !important;
   text-decoration: none;
-  width: calc(100% / 5);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -94,6 +108,8 @@
   transition: color 0.2s ease, background 0.2s ease;
   transform: translateZ(0);
   -webkit-font-smoothing: antialiased;
+  /* Evitar que el texto azul por defecto del navegador sobresalga */
+  -webkit-tap-highlight-color: transparent;
 }
 
 /* Mobile: default item styling */
@@ -105,10 +121,16 @@
   margin-bottom: 2px;
 }
 
+/* Force icon color to inherit from parent */
+.bottom-nav-item .bottom-nav-icon {
+  color: inherit !important;
+}
+
+/* Etiqueta del navegador - asegurar contraste */
 .bottom-nav-item .bottom-nav-label {
   font-size: 0.65rem;
   font-weight: 500;
-  color: inherit;
+  color: inherit !important;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -118,19 +140,28 @@
 /* Hover/focus state (mouse devices) */
 @media (hover: hover) and (pointer: fine) {
   .bottom-nav-item:hover {
-    color: var(--bb-purple, #7A4F8A);
+    color: var(--bb-purple, #7A4F8A) !important;
   }
 
   .bottom-nav-item:hover .bottom-nav-icon {
-    color: var(--bb-purple, #7A4F8A);
+    color: var(--bb-purple, #7A4F8A) !important;
   }
 }
 
-/* Focus state (keyboard accessibility) */
+/* Focus state (keyboard accessibility): el anillo aplica siempre;
+   el fondo/texto de foco solo al ítem inactivo para no pisar la píldora activa. */
 .bottom-nav-item:focus-visible {
   outline: 2px solid var(--bb-purple, #7A4F8A);
   outline-offset: 2px;
-  background: rgba(122, 79, 138, .08);
+}
+
+.bottom-nav-item:focus-visible:not(.bottom-nav-item-active) {
+  background: rgba(122, 79, 138, .08) !important;
+}
+
+/* Cuando está focused, asegurar que el texto no sea azul por defecto */
+.bottom-nav-item:focus-visible:not(.bottom-nav-item-active) .bottom-nav-label {
+  color: var(--bb-ink, #3B1E4A) !important;
 }
 
 /* --- Active Item --- */
@@ -147,13 +178,17 @@
   color: var(--bb-white, #FFFFFF) !important;
 }
 
-/* Active background highlight - purple/lavenda gradient */
+/* Active background highlight: gradiente morado profundo para que el texto
+   blanco mantenga contraste suficiente en toda la píldora (mín. ~5:1). */
 .bottom-nav-item-active {
-  background: linear-gradient(180deg, var(--bb-purple, #7A4F8A), var(--bb-mauve, #B898BC));
-  border-radius: var(--bb-radius-lg, 16px);
-  padding: 6px 2px 4px;
-  margin: -2px;
-  box-shadow: 0 4px 12px rgba(59, 30, 74, .25);
+  background: linear-gradient(180deg, #8A5CA0 0%, #6E4580 100%) !important;
+  border-radius: var(--bb-radius-lg, 16px) !important;
+  padding: 6px 2px 4px !important;
+  margin: -2px !important;
+  box-shadow: 0 4px 12px rgba(59, 30, 74, .25) !important;
+  /* Asegurar que el active sea visible sobre el fixed positioning */
+  position: relative;
+  z-index: 50;
 }
 
 /* When active, shrink the label slightly for better visual balance */
@@ -203,4 +238,39 @@
     width: 16px;
     height: 16px;
   }
+}
+
+/* --- Dark theme overrides --- */
+
+/* Asegurar que en dark mode los íconos y textos tengan buen contraste */
+:host-context(.app-shell.dark-theme) .bottom-nav {
+  background: #493052 !important;
+  border-color: rgba(255, 255, 255, .08) !important;
+}
+
+:host-context(.app-shell.dark-theme) .bottom-nav-item {
+  color: #E4D8E9 !important;
+}
+
+:host-context(.app-shell.dark-theme) .bottom-nav-item:hover {
+  color: #D0B5DA !important;
+}
+
+:host-context(.app-shell.dark-theme) .bottom-nav-item:hover .bottom-nav-icon {
+  color: #D0B5DA !important;
+}
+
+/* Activo en oscuro: píldora lavanda clara con tinta morada oscura
+   (el texto claro sobre lavanda no alcanzaba contraste). */
+:host-context(.app-shell.dark-theme) .bottom-nav-item-active {
+  background: linear-gradient(180deg, #E7D5EA 0%, #C9A9D6 100%) !important;
+  color: #3B1E4A !important;
+}
+
+:host-context(.app-shell.dark-theme) .bottom-nav-item-active .bottom-nav-icon {
+  color: #3B1E4A !important;
+}
+
+:host-context(.app-shell.dark-theme) .bottom-nav-item-active .bottom-nav-label {
+  color: #3B1E4A !important;
 }

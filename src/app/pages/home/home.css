@@ -195,6 +195,76 @@
   background: #704080;
 }
 
+/* --- Responsive tabs --- */
+
+/* Tablet: scrollable tabs */
+@media (max-width: 1024px) {
+  .bb-feed-tabs {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 8px;
+  }
+  .bb-feed-tabs::-webkit-scrollbar {
+    height: 4px;
+  }
+  .bb-feed-tabs::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .bb-feed-tabs::-webkit-scrollbar-thumb {
+    background: var(--line, rgba(122, 79, 138, .13));
+    border-radius: 2px;
+  }
+  .bb-feed-tabs button {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    padding: 8px 12px;
+    font-size: 12px;
+  }
+}
+
+/* Small mobile: single row with visible icons/labels */
+@media (max-width: 680px) {
+  .bb-feed-tabs {
+    grid-template-columns: auto;
+    gap: 2px;
+  }
+  .bb-feed-tabs button {
+    flex: 1 1 calc(25% - 2px);
+    font-size: 11px;
+    padding: 6px 4px;
+  }
+  .bb-feed-tabs button span {
+    display: inline;
+    font-size: 11px;
+  }
+}
+
+/* Very small mobile: full-width buttons */
+@media (max-width: 480px) {
+  .bb-feed-tabs button {
+    width: 100%;
+    justify-content: center;
+    padding: 10px 4px;
+    font-size: 13px;
+  }
+  .bb-feed-tabs button span {
+    display: block;
+    font-size: 12px;
+  }
+}
+
+/* --- Dark theme overrides for tabs --- */
+.app-shell.dark-theme .bb-feed-tabs button {
+  color: #E4D8E9 !important;
+}
+.app-shell.dark-theme .bb-feed-tabs button.active {
+  color: #F7F2F9 !important;
+  background: #A57CB8 !important;
+}
+.app-shell.dark-theme .bb-feed-tabs button:hover:not(.active) {
+  color: #D0B5DA !important;
+}
+
 .bb-post-list {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

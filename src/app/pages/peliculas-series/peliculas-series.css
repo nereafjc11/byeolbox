@@ -170,9 +170,19 @@
   .section-filter { flex-direction:column; align-items:stretch; gap:9px; }
   .section-filter .filter-title { white-space:normal; }
 }
-@media (max-width:479px) {
-  .catalog-category-icon { flex-basis:48px; width:48px; height:48px; font-size:23px; border-radius:16px; }
-  .filters-summary-text small,.filter-active-count { display:none; }
-  .content-tabs { flex-wrap:nowrap; }
-  .results-heading { flex-wrap:wrap; }
+/* ===== Filtros móviles: panel details y selectores ===== */
+/* Asegurar que el panel <details> no cause desbordamiento en móvil */
+@media (max-width:767px) {
+  .filters-panel { width:100%; border-radius:16px; }
+  .filters-summary { padding:0 12px; }
+  .filters-summary-text { font-size:12px; }
+  /* Hacer que los botones de filtro (país, formato) se apilen verticalmente o se adapten */
+  .filter-list { flex-direction:column; width:100%; }
+  .filter-list button { width:100%; text-align:left; padding-left:0; }
+  .filter-title { white-space:normal; margin-bottom:8px; }
+  /* Selectores de año - asegurar que sean accesibles */
+  .year-filter select { width:100%; max-width:none; font-size:14px; }
+  /* Chips de categoría - asegurar que no se desborden */
+  .category-pills { flex-wrap:wrap; justify-content:flex-start; }
+  .category-pills button { flex:1 1 auto; min-width:120px; white-space:normal; }
 }

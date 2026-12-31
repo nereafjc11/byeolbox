@@ -7,7 +7,15 @@
   <!-- Bottom Navigation for Mobile/Tablet: always present in markup but hidden via CSS on desktop -->
   <app-bottom-nav></app-bottom-nav>
 
-  <aside class="sidebar" [class.sidebar-open]="menuOpen">
+  <aside id="primary-sidebar" class="sidebar" [class.sidebar-open]="menuOpen">
+
+    <button
+      type="button"
+      class="sidebar-close"
+      (click)="cerrarMenu()"
+      aria-label="Cerrar menú de navegación">
+      <span class="bo-x" aria-hidden="true"></span>
+    </button>
 
     <a routerLink="/home" class="brand" (click)="cerrarMenu()">
   <img
@@ -24,6 +32,7 @@
         routerLink="/home"
         routerLinkActive="active"
         [routerLinkActiveOptions]="{ exact: true }"
+        ariaCurrentWhenActive="page"
         (click)="cerrarMenu()">
         <span class="nav-icon bo-home" aria-hidden="true"></span>
         <span>Inicio</span>
@@ -32,6 +41,7 @@
       <a
         routerLink="/explorar"
         [class.active]="isExploreNavActive()"
+        [attr.aria-current]="isExploreNavActive() ? 'page' : null"
         (click)="cerrarMenu()">
         <span class="nav-icon bo-compass" aria-hidden="true"></span>
         <span>Explorar</span>
@@ -49,6 +59,7 @@
   <a
     [routerLink]="getCategoryRoute(category)"
     [class.active]="isCategoryActive(category)"
+    [attr.aria-current]="isCategoryActive(category) ? 'page' : null"
     (click)="cerrarMenu()">
 
     <span
@@ -71,22 +82,22 @@
 
       <span class="nav-heading">TU ESPACIO</span>
 
-      <a routerLink="/listas" routerLinkActive="active" (click)="cerrarMenu()">
+      <a routerLink="/listas" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="cerrarMenu()">
         <span class="nav-icon bo-bookmark" aria-hidden="true"></span>
         <span>Listas</span>
       </a>
 
-      <a routerLink="/favoritos" routerLinkActive="active" (click)="cerrarMenu()">
+      <a routerLink="/favoritos" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="cerrarMenu()">
         <span class="nav-icon bo-heart" aria-hidden="true"></span>
         <span>Favoritos</span>
       </a>
 
-      <a routerLink="/comunidad" [class.active]="isCommunityNavActive()" (click)="cerrarMenu()">
+      <a routerLink="/comunidad" [class.active]="isCommunityNavActive()" [attr.aria-current]="isCommunityNavActive() ? 'page' : null" (click)="cerrarMenu()">
         <span class="nav-icon bo-users" aria-hidden="true"></span>
         <span>Comunidad</span>
       </a>
 
-      <a routerLink="/profile" routerLinkActive="active" (click)="cerrarMenu()">
+      <a routerLink="/profile" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="cerrarMenu()">
         <span class="nav-icon bo-user" aria-hidden="true"></span>
         <span>Mi perfil</span>
       </a>
@@ -95,16 +106,15 @@
 
     <div class="sidebar-bottom">
       <div class="theme-switch-row">
-        <span class="theme-switch-label">Modo oscuro</span>
+        <span class="theme-switch-label" id="theme-switch-label">Modo oscuro</span>
         <button
           type="button"
           class="theme-switch"
           role="switch"
           [attr.aria-checked]="themeMode === 'dark'"
-          [attr.aria-label]="themeMode === 'dark' ? 'Desactivar modo oscuro' : 'Activar modo oscuro'"
+          aria-labelledby="theme-switch-label"
           (click)="toggleTheme()">
-          <span class="theme-switch-thumb">
-          </span>
+          <span class="theme-switch-thumb" aria-hidden="true"></span>
         </button>
       </div>
 
@@ -114,15 +124,14 @@
         [disabled]="loggingOut || !currentUserId"
         [attr.aria-busy]="loggingOut"
         (click)="logout()">
-        {{ loggingOut ? 'Cerrando sesión…' : 'Cerrar sesión' }}
+        <span class="logout-label">{{ loggingOut ? 'Cerrando sesión…' : 'Cerrar sesión' }}</span>
       </button>
       @if (logoutError) {
         <p class="logout-error" role="alert">{{ logoutError }}</p>
       }
 
       <div class="sidebar-footer">
-        <span>Un universo para tus intereses</span>
-        <strong>Byeolbox</strong>
+        <span class="sidebar-slogan">Un universo para tus intereses</span>
       </div>
     </div>
 
@@ -136,8 +145,10 @@
         class="menu-toggle"
         type="button"
         (click)="alternarMenu()"
-        aria-label="Abrir menú">
-        <span class="bo-menu" aria-hidden="true"></span>
+        [attr.aria-expanded]="menuOpen"
+        [attr.aria-label]="menuOpen ? 'Cerrar menú de navegación' : 'Abrir menú de navegación'"
+        aria-controls="primary-sidebar">
+        <span [class.bo-menu]="!menuOpen" [class.bo-x]="menuOpen" aria-hidden="true"></span>
       </button>
 
       <div class="global-search">
@@ -288,7 +299,7 @@
                 <button
                   type="button"
                   class="notifications-close"
-                  (click)="notificationsOpen = false"
+                  (click)="closeNotifications()"
                   aria-label="Cerrar notificaciones"><span class="bo-x" aria-hidden="true"></span></button>
               </div>
 
@@ -343,7 +354,10 @@
           }
         </div>
 
-        <a routerLink="/profile" class="account-link">
+        <a
+          routerLink="/profile"
+          class="account-link"
+          [attr.aria-label]="profileName && profileName !== 'Mi cuenta' ? 'Mi perfil: ' + profileName : 'Mi perfil'">
 
           @if (avatarUrl) {
             <img

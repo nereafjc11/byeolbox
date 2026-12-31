@@ -50,12 +50,7 @@
 
           <span class="filters-summary-right">
             <span class="filter-active-count">
-              {{
-              (selectedCountry !== 'all' ? 1 : 0) +
-              (selectedYear !== null ? 1 : 0) +
-              (section === 'variety' && selectedFormat !== 'all' ? 1 : 0)
-              }}
-              activos
+              {{ activeFiltersCount }} activo{{ activeFiltersCount !== 1 ? 's' : '' }}
             </span>
             <span class="filters-chevron" aria-hidden="true"><i class="bo-chevron-down"></i></span>
           </span>

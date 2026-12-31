@@ -404,6 +404,11 @@ export class FichaComunidad implements OnInit {
     this.busy = false; this.changeDetector.markForCheck();
   }
   async deleteReview(): Promise<void> {
+    // Confirm deletion before proceeding
+    if (!window.confirm('¿Estás seguro de que quieres eliminar esta reseña? Esta acción no se puede deshacer.')) {
+      return;
+    }
+
     if (!this.myReview || !this.currentUserId || !this.item) return;
     const request = this.loadRequest;
     this.actionError = ''; this.actionMessage = '';
@@ -415,6 +420,30 @@ export class FichaComunidad implements OnInit {
       if (request !== this.loadRequest) return;
       this.actionMessage = 'Reseña eliminada.';
     } catch { if (request === this.loadRequest) this.actionError = 'No se ha podido eliminar la reseña.'; }
+    this.changeDetector.markForCheck();
+  }
+
+  // Elimina la ficha actual si el usuario es el creador
+  async deleteMyFicha(): Promise<void> {
+    if (!this.currentUserId || !this.item || this.item.created_by !== this.currentUserId) return;
+    if (!window.confirm('¿Estás seguro de que quieres eliminar esta ficha? Esta acción no se puede deshacer.')) {
+      return;
+    }
+
+    const request = this.loadRequest;
+    this.actionError = ''; this.actionMessage = '';
+    try {
+      // Eliminar de la tabla principal
+      const {error} = await this.supabase.client.from('community_catalog_items').delete().eq('id', this.item!.id).eq('created_by', this.currentUserId);
+      if (error) throw error;
+      // También eliminar imágenes del bucket de almacenamiento
+      await this.supabase.client.storage.from('community-posters').remove([this.item!.id + '.jpg']);
+      // Actualizar la UI
+      if (request === this.loadRequest) {
+        this.item = null;
+        this.actionMessage = 'Ficha eliminada.';
+      }
+    } catch { if (request === this.loadRequest) this.actionError = 'No se ha podido eliminar la ficha.'; }
     this.changeDetector.markForCheck();
   }
   async toggleFavorite(): Promise<void> {

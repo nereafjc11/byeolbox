@@ -103,6 +103,51 @@
   }
 }
 
+/* ===== Mejoras desktop: distribución equilibrada ===== */
+
+/* En pantallas muy anchas (1440px+), asegurar que los filtros tengan espacio suficiente
+   y las acciones no se compriman excesivamente */
+@media (min-width: 1440px) {
+  .catalog-toolbar {
+    /* Dar un mínimo a los filtros para evitar que desaparezcan en el vacío */
+    grid-template-columns: minmax(0, 420px) minmax(120px) minmax(0, 1fr);
+  }
+  /* Acción (botones de vista, etc.) se estira para llenar el espacio restante */
+  .toolbar-actions {
+    justify-content: start;
+  }
+}
+
+/* Estado de toolbar cuando los filtros están abiertos (panel expandido) */
+.catalog-toolbar[aria-expanded="true"] {
+  /* Aumentar altura ligeramente cuando los filtros están abiertos */
+  align-items: start;
+}
+
+/* Filtros: asegurar que los botones tengan ancho mínimo decente */
+.filters-summary {
+  min-width: 200px;
+}
+
+/* Grid de catálogo: en desktop amplio, tarjetas un poco más grandes */
+@media (min-width: 1440px) {
+  .catalog-grid {
+    grid-template-columns: repeat(auto-fill, minmax(180px, 220px));
+    gap: 16px;
+  }
+}
+
+/* Vista lista en desktop: las tarjetas no deben ser demasiado estrechas */
+@media (min-width: 1440px) {
+  .catalog-grid.list-view .catalog-card {
+    padding: 12px;
+  }
+  .catalog-grid.list-view .poster-wrapper {
+    flex-basis: 130px;
+    width: 130px;
+  }
+}
+
 /* BÚSQUEDA */
 
 .catalog-search {
@@ -528,13 +573,31 @@
 .catalog-grid.list-view .poster-wrapper {
   flex: 0 0 150px;
   width: 150px;
-  height: 100px;
-  aspect-ratio: auto;
+  /* Mantener proporción de la imagen sin recortar */
+  aspect-ratio: 1.5 / 1;
+  background: #f0e3f4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
 }
 
+.catalog-grid.list-view .poster-wrapper img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* Alternative: if we want fill cover without distortion */
+.catalog-grid.list-view .poster-wrapper.img-fill img {
+  object-fit: cover;
+}
+
+/* Card info in list view */
 .catalog-grid.list-view .card-info {
   min-height: 0;
-  justify-content: center;
+  justify-content: flex-start;
+  flex: 1 1 auto;
 }
 
 /* ESTADOS */

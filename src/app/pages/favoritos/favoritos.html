@@ -41,7 +41,7 @@
           <span class="meta">{{ item.type === 'tv' ? 'Serie' : item.type === 'movie' ? 'Película' : item.type }}@if (item.year) { · {{ item.year }} }</span>
           @if (item.overview) { <p>{{ item.overview }}</p> }
           <button type="button" class="remove-button" [disabled]="removingId === item.id" (click)="removeFavorite(item, $event)">
-            {{ removingId === item.id ? 'Quitando...' : 'Quitar de favoritos' }}
+            @if (removingId === item.id) { Quitando... } @else { Quitar de favoritos }
           </button>
         </div>
       </article>

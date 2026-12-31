@@ -3,8 +3,10 @@
   <ul class="bottom-nav-list">
     <li>
       <a
+        class="bottom-nav-item"
         routerLink="/home"
         routerLinkActive="bottom-nav-item-active"
+        ariaCurrentWhenActive="page"
         [routerLinkActiveOptions]="{ exact: true }"
         (click)="onNavItemClick('/home')"
         aria-label="Inicio">
@@ -15,8 +17,10 @@
 
     <li>
       <a
+        class="bottom-nav-item"
         routerLink="/explorar"
         routerLinkActive="bottom-nav-item-active"
+        ariaCurrentWhenActive="page"
         (click)="onNavItemClick('/explorar')"
         aria-label="Explorar">
         <span class="bottom-nav-icon bo-compass" aria-hidden="true"></span>
@@ -26,8 +30,10 @@
 
     <li>
       <a
+        class="bottom-nav-item"
         routerLink="/comunidad"
         routerLinkActive="bottom-nav-item-active"
+        ariaCurrentWhenActive="page"
         (click)="onNavItemClick('/comunidad')"
         aria-label="Comunidad">
         <span class="bottom-nav-icon bo-users" aria-hidden="true"></span>
@@ -37,8 +43,10 @@
 
     <li>
       <a
+        class="bottom-nav-item"
         routerLink="/favoritos"
         routerLinkActive="bottom-nav-item-active"
+        ariaCurrentWhenActive="page"
         (click)="onNavItemClick('/favoritos')"
         aria-label="Favoritos">
         <span class="bottom-nav-icon bo-heart" aria-hidden="true"></span>
@@ -48,8 +56,10 @@
 
     <li>
       <a
+        class="bottom-nav-item"
         routerLink="/profile"
         routerLinkActive="bottom-nav-item-active"
+        ariaCurrentWhenActive="page"
         (click)="onNavItemClick('/profile')"
         aria-label="Perfil">
         <span class="bottom-nav-icon bo-user" aria-hidden="true"></span>

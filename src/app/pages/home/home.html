@@ -36,8 +36,8 @@
         <button type="button" [class.active]="activeTab === 'friends'" [attr.aria-pressed]="activeTab === 'friends'" (click)="changeTab('friends')">
           <span class="bo-users" aria-hidden="true"></span><span class="bb-tab-label">Amigos</span>
         </button>
-        <button type="button" [class.active]="activeTab === 'mine'" [attr.aria-pressed]="activeTab === 'mine'" (click)="changeTab('mine')">
-          <span class="bo-user" aria-hidden="true"></span><span class="bb-tab-label">Mi actividad</span>
+        <button type="button" [class.active]="activeTab === 'discover'" [attr.aria-pressed]="activeTab === 'discover'" (click)="changeTab('discover')">
+          <span class="bo-compass" aria-hidden="true"></span><span class="bb-tab-label">Descubrir</span>
         </button>
       </nav>
 
@@ -115,143 +115,143 @@
       </div>
       <p class="bb-sr-only" *ngIf="loading && !posts.length" role="status">Cargando actividad…</p>
 
-        <div class="bb-post-list" *ngIf="posts.length">
-          <article class="bb-post-card"
-            [id]="'post-' + post.id"
-            [class.post-standard]="post.type === 'post'"
-            [class.post-review]="post.type === 'review'"
-            [class.post-list]="post.type === 'list'"
-            [class.post-favorite]="post.type === 'favorite'"
-            [class.post-image]="post.type === 'post' && !!post.image_url"
-            [class.post-feature]="isFeaturePost(post)"
-            [attr.role]="post.type === 'review' && getContentRoute(post) ? 'link' : null"
-            [attr.tabindex]="post.type === 'review' && getContentRoute(post) ? 0 : null"
-            [attr.aria-label]="post.type === 'review' && getContentRoute(post) ? 'Ver ficha de ' + (post.title || 'este contenido') : null"
-            (click)="openReviewCard($event, post)"
-            (keydown)="onReviewCardKeydown($event, post)"
-            *ngFor="let post of posts; trackBy: trackPost">
-            <header class="bb-post-header">
-              <a class="bb-post-author-link" *ngIf="getProfileRoute(post) as profileRoute; else unlinkedPostAuthor"
-                [routerLink]="profileRoute" [state]="{ breadcrumbParent: { label: 'Inicio', url: '/home' } }" (click)="$event.stopPropagation()">
-                <img [src]="post.profile?.avatar_url || fallbackAvatar"
-                  alt=""
-                  class="bb-post-avatar" (error)="$any($event.target).src=fallbackAvatar">
-                <span class="bb-post-author">
-                  <strong>{{ post.profile?.display_name || post.profile?.username || 'Usuario de Byeolbox' }}</strong>
-                  <span>hace {{ post.created_at | date:'short' }}
-                    <ng-container *ngIf="post.profile?.username"> · @{{ post.profile?.username }}</ng-container>
-                  </span>
+      <div *ngIf="!loading || posts.length" class="bb-post-list">
+        <article class="bb-post-card"
+          [id]="'post-' + post.id"
+          [class.post-standard]="post.type === 'post'"
+          [class.post-review]="post.type === 'review'"
+          [class.post-list]="post.type === 'list'"
+          [class.post-favorite]="post.type === 'favorite'"
+          [class.post-image]="post.type === 'post' && !!post.image_url"
+          [class.post-feature]="isFeaturePost(post)"
+          [attr.role]="post.type === 'review' && getContentRoute(post) ? 'link' : null"
+          [attr.tabindex]="post.type === 'review' && getContentRoute(post) ? 0 : null"
+          [attr.aria-label]="post.type === 'review' && getContentRoute(post) ? 'Ver ficha de ' + (post.title || 'este contenido') : null"
+          (click)="openReviewCard($event, post)"
+          (keydown)="onReviewCardKeydown($event, post)"
+          *ngFor="let post of posts; trackBy: trackPost">
+          <header class="bb-post-header">
+            <a class="bb-post-author-link" *ngIf="getProfileRoute(post) as profileRoute; else unlinkedPostAuthor"
+              [routerLink]="profileRoute" [state]="{ breadcrumbParent: { label: 'Inicio', url: '/home' } }" (click)="$event.stopPropagation()">
+              <img [src]="post.profile?.avatar_url || fallbackAvatar"
+                alt=""
+                class="bb-post-avatar" (error)="$any($event.target).src=fallbackAvatar">
+              <span class="bb-post-author">
+                <strong>{{ post.profile?.display_name || post.profile?.username || 'Usuario de Byeolbox' }}</strong>
+                <span>hace {{ post.created_at_es }}
+                  <ng-container *ngIf="post.profile?.username"> · @{{ post.profile?.username }}</ng-container>
                 </span>
-              </a>
-              <ng-template #unlinkedPostAuthor>
-                <img [src]="post.profile?.avatar_url || fallbackAvatar"
-                  [alt]="post.profile?.display_name || post.profile?.username || 'Usuario'"
-                  class="bb-post-avatar" (error)="$any($event.target).src=fallbackAvatar">
-                <div class="bb-post-author">
-                  <strong>{{ post.profile?.display_name || post.profile?.username || 'Usuario de Byeolbox' }}</strong>
-                  <span>hace {{ post.created_at | date:'short' }}
-                    <ng-container *ngIf="post.profile?.username"> · @{{ post.profile?.username }}</ng-container>
-                  </span>
-                </div>
-              </ng-template>
-              <span class="bb-post-type" *ngIf="post.type === 'review'">Reseña</span>
-              <span class="bb-post-type" *ngIf="post.type === 'list'">Lista</span>
-              <span class="bb-post-type" *ngIf="post.type === 'favorite'">Favorito</span>
-            </header>
+              </span>
+            </a>
+            <ng-template #unlinkedPostAuthor>
+              <img [src]="post.profile?.avatar_url || fallbackAvatar"
+                [alt]="post.profile?.display_name || post.profile?.username || 'Usuario'"
+                class="bb-post-avatar" (error)="$any($event.target).src=fallbackAvatar">
+              <div class="bb-post-author">
+                <strong>{{ post.profile?.display_name || post.profile?.username || 'Usuario de Byeolbox' }}</strong>
+                <span>hace {{ post.created_at_es }}
+                  <ng-container *ngIf="post.profile?.username"> · @{{ post.profile?.username }}</ng-container>
+                </span>
+              </div>
+            </ng-template>
+            <span class="bb-post-type" *ngIf="post.type === 'review'">Reseña</span>
+            <span class="bb-post-type" *ngIf="post.type === 'list'">Lista</span>
+            <span class="bb-post-type" *ngIf="post.type === 'favorite'">Favorito</span>
+          </header>
 
-            <ng-container *ngIf="post.type === 'post'">
-              <p class="bb-post-copy">{{ post.content }}</p>
-              <a class="bb-shared-content" *ngIf="getContentRoute(post) as contentRoute; else sharedContentDisplay"
-                [routerLink]="contentRoute" [attr.aria-label]="'Ver ficha de ' + (post.content_type || 'contenido compartido')">
+          <ng-container *ngIf="post.type === 'post'">
+            <p class="bb-post-copy">{{ post.content }}</p>
+            <a class="bb-shared-content" *ngIf="getContentRoute(post) as contentRoute; else sharedContentDisplay"
+              [routerLink]="contentRoute" [attr.aria-label]="'Ver ficha de ' + (post.content_type || 'contenido compartido')">
+              <span class="bo-compass" aria-hidden="true"></span>
+              <span><strong>Contenido compartido</strong><small>{{ post.content_type || 'Descubrimiento' }} · {{ post.content_source || 'Byeolbox' }}</small></span>
+              <span class="bo-chevron-right" aria-hidden="true"></span>
+            </a>
+            <ng-template #sharedContentDisplay>
+              <div class="bb-shared-content" *ngIf="post.content_id">
                 <span class="bo-compass" aria-hidden="true"></span>
                 <span><strong>Contenido compartido</strong><small>{{ post.content_type || 'Descubrimiento' }} · {{ post.content_source || 'Byeolbox' }}</small></span>
                 <span class="bo-chevron-right" aria-hidden="true"></span>
-              </a>
-              <ng-template #sharedContentDisplay>
-                <div class="bb-shared-content" *ngIf="post.content_id">
-                  <span class="bo-compass" aria-hidden="true"></span>
-                  <span><strong>Contenido compartido</strong><small>{{ post.content_type || 'Descubrimiento' }} · {{ post.content_source || 'Byeolbox' }}</small></span>
-                  <span class="bo-chevron-right" aria-hidden="true"></span>
-                </div>
-              </ng-template>
-              <img class="bb-post-image" *ngIf="post.image_url" [src]="post.image_url"
-                [alt]="post.content || ('Imagen compartida por ' + (post.profile?.display_name || post.profile?.username || 'una persona'))" loading="lazy">
-            </ng-container>
+              </div>
+            </ng-template>
+            <img class="bb-post-image" *ngIf="post.image_url" [src]="post.image_url"
+              [alt]="post.content || ('Imagen compartida por ' + (post.profile?.display_name || post.profile?.username || 'una persona'))" loading="lazy">
+          </ng-container>
 
-            <div class="bb-review-content bb-review-story" *ngIf="post.type === 'review'">
-              <a class="bb-review-target" *ngIf="getContentRoute(post) as contentRoute; else plainReview"
-                [routerLink]="contentRoute"
-                (click)="$event.stopPropagation()"
-                [attr.aria-label]="'Ver ficha de ' + (post.title || 'este contenido')">
-                <img *ngIf="post.posterUrl" [src]="post.posterUrl" [alt]="post.title || 'Portada'" loading="lazy">
-                <span class="bb-review-details"><strong>{{ post.title }}</strong>
-                  <span class="bb-rating" *ngIf="post.rating"><i class="bo-star" aria-hidden="true"></i><i class="bo-star" aria-hidden="true"></i><i class="bo-star" aria-hidden="true"></i><i class="bo-star" aria-hidden="true"></i><i class="bo-star" aria-hidden="true"></i> {{ post.rating }}/5</span>
-                  <span class="bb-review-copy" *ngIf="post.review_text">{{ post.review_text }}</span>
-                </span>
-              </a>
-              <ng-template #plainReview>
-                <img *ngIf="post.posterUrl" [src]="post.posterUrl" [alt]="post.title || 'Portada'" loading="lazy">
-                <div><strong>{{ post.title }}</strong>
-                  <div class="bb-rating" *ngIf="post.rating"><i class="bo-star" aria-hidden="true"></i><i class="bo-star" aria-hidden="true"></i><i class="bo-star" aria-hidden="true"></i><i class="bo-star" aria-hidden="true"></i><i class="bo-star" aria-hidden="true"></i> {{ post.rating }}/5</div>
-                  <p *ngIf="post.review_text">{{ post.review_text }}</p>
-                </div>
-              </ng-template>
-            </div>
+          <div class="bb-review-content bb-review-story" *ngIf="post.type === 'review'">
+            <a class="bb-review-target" *ngIf="getContentRoute(post) as contentRoute; else plainReview"
+              [routerLink]="contentRoute"
+              (click)="$event.stopPropagation()"
+              [attr.aria-label]="'Ver ficha de ' + (post.title || 'este contenido')">
+              <img *ngIf="post.posterUrl" [src]="post.posterUrl" [alt]="post.title || 'Portada'" loading="lazy">
+              <span class="bb-review-details"><strong>{{ post.title }}</strong>
+                <span class="bb-rating" *ngIf="post.rating"><i class="bo-star" aria-hidden="true"></i><i class="bo-star" aria-hidden="true"></i><i class="bo-star" aria-hidden="true"></i><i class="bo-star" aria-hidden="true"></i><i class="bo-star" aria-hidden="true"></i> {{ post.rating }}/5</span>
+                <span class="bb-review-copy" *ngIf="post.review_text">{{ post.review_text }}</span>
+              </span>
+            </a>
+            <ng-template #plainReview>
+              <img *ngIf="post.posterUrl" [src]="post.posterUrl" [alt]="post.title || 'Portada'" loading="lazy">
+              <div><strong>{{ post.title }}</strong>
+                <div class="bb-rating" *ngIf="post.rating"><i class="bo-star" aria-hidden="true"></i><i class="bo-star" aria-hidden="true"></i><i class="bo-star" aria-hidden="true"></i><i class="bo-star" aria-hidden="true"></i><i class="bo-star" aria-hidden="true"></i> {{ post.rating }}/5</div>
+                <p *ngIf="post.review_text">{{ post.review_text }}</p>
+              </div>
+            </ng-template>
+          </div>
 
-            <div class="bb-review-content bb-list-story" *ngIf="post.type === 'list'">
-              <div><strong>{{ post.listName }}</strong><p *ngIf="post.description">{{ post.description }}</p></div>
-            </div>
+          <div class="bb-review-content bb-list-story" *ngIf="post.type === 'list'">
+            <div><strong>{{ post.listName }}</strong><p *ngIf="post.description">{{ post.description }}</p></div>
+          </div>
 
-            <div class="bb-review-content bb-favorite-story" *ngIf="post.type === 'favorite'">
-              <a class="bb-review-target" *ngIf="getContentRoute(post) as contentRoute; else plainFavorite"
-                [routerLink]="contentRoute"
-                [attr.aria-label]="'Ver ficha de ' + (post.title || 'este contenido')">
-                <img *ngIf="post.posterUrl" [src]="post.posterUrl" [alt]="post.title || 'Portada'" loading="lazy">
-                <span class="bb-review-details"><strong>{{ post.title }}</strong></span>
-              </a>
-              <ng-template #plainFavorite>
+          <div class="bb-review-content bb-favorite-story" *ngIf="post.type === 'favorite'">
+            <a class="bb-review-target" *ngIf="getContentRoute(post) as contentRoute; else plainFavorite"
+              [routerLink]="contentRoute"
+              [attr.aria-label]="'Ver ficha de ' + (post.title || 'este contenido')">
+              <img *ngIf="post.posterUrl" [src]="post.posterUrl" [alt]="post.title || 'Portada'" loading="lazy">
+              <span class="bb-review-details"><strong>{{ post.title }}</strong></span>
+            </a>
+            <ng-template #plainFavorite>
               <img *ngIf="post.posterUrl" [src]="post.posterUrl" [alt]="post.title || 'Portada'" loading="lazy">
               <div><strong>{{ post.title }}</strong></div>
-              </ng-template>
+            </ng-template>
+          </div>
+
+          <footer class="bb-post-actions">
+            <button *ngIf="post.type === 'post'" type="button" [class.liked]="post.liked" [attr.aria-pressed]="post.liked"
+              [attr.aria-label]="(post.liked ? 'Quitar Me gusta' : 'Me gusta') + ', ' + (post.likeCount || 0)"
+              (click)="toggleLike(post)">
+              <span class="bo-heart" aria-hidden="true"></span> {{ post.likeCount || 0 }}
+            </button>
+            <button *ngIf="post.type === 'post'" type="button"
+              [attr.aria-label]="(post.commentsOpen ? 'Ocultar comentarios' : 'Mostrar comentarios') + ', ' + (post.commentCount || 0)"
+              [attr.aria-expanded]="!!post.commentsOpen" (click)="toggleComments(post)">
+              <span class="bo-message-circle" aria-hidden="true"></span> {{ post.commentCount || 0 }}
+            </button>
+            <button type="button" class="bb-share-action" (click)="sharePost(post)">
+              <span class="bo-share-2" aria-hidden="true"></span> Compartir
+            </button>
+          </footer>
+
+          <section class="bb-comments" *ngIf="post.type === 'post' && post.commentsOpen">
+            <div class="bb-comment" *ngFor="let comment of post.comments">
+              <img [src]="comment.profile?.avatar_url || fallbackAvatar" alt="">
+              <div><strong>{{ comment.profile?.display_name || comment.profile?.username || 'Usuario' }}</strong><p>{{ comment.content }}</p></div>
             </div>
+            <p class="bb-no-comments" *ngIf="!post.comments?.length">Todavía no hay comentarios. ¡Sé la primera persona en comentar!</p>
+            <form class="bb-comment-form" (ngSubmit)="addComment(post)">
+              <input [name]="'comment-' + post.id" [(ngModel)]="post.commentDraft"
+                placeholder="Escribe un comentario…" maxlength="1000" required>
+              <button type="submit" [disabled]="!post.commentDraft?.trim() || post.sendingComment">Enviar</button>
+            </form>
+          </section>
+        </article>
+      </div>
 
-            <footer class="bb-post-actions">
-              <button *ngIf="post.type === 'post'" type="button" [class.liked]="post.liked" [attr.aria-pressed]="post.liked"
-                [attr.aria-label]="(post.liked ? 'Quitar Me gusta' : 'Me gusta') + ', ' + (post.likeCount || 0)"
-                (click)="toggleLike(post)">
-                <span class="bo-heart" aria-hidden="true"></span> {{ post.likeCount || 0 }}
-              </button>
-              <button *ngIf="post.type === 'post'" type="button"
-                [attr.aria-label]="(post.commentsOpen ? 'Ocultar comentarios' : 'Mostrar comentarios') + ', ' + (post.commentCount || 0)"
-                [attr.aria-expanded]="!!post.commentsOpen" (click)="toggleComments(post)">
-                <span class="bo-message-circle" aria-hidden="true"></span> {{ post.commentCount || 0 }}
-              </button>
-              <button type="button" class="bb-share-action" (click)="sharePost(post)">
-                <span class="bo-share-2" aria-hidden="true"></span> Compartir
-              </button>
-            </footer>
-
-            <section class="bb-comments" *ngIf="post.type === 'post' && post.commentsOpen">
-              <div class="bb-comment" *ngFor="let comment of post.comments">
-                <img [src]="comment.profile?.avatar_url || fallbackAvatar" alt="">
-                <div><strong>{{ comment.profile?.display_name || comment.profile?.username || 'Usuario' }}</strong><p>{{ comment.content }}</p></div>
-              </div>
-              <p class="bb-no-comments" *ngIf="!post.comments?.length">Todavía no hay comentarios. ¡Sé la primera persona en comentar!</p>
-              <form class="bb-comment-form" (ngSubmit)="addComment(post)">
-                <input [name]="'comment-' + post.id" [(ngModel)]="post.commentDraft"
-                  placeholder="Escribe un comentario…" maxlength="1000" required>
-                <button type="submit" [disabled]="!post.commentDraft?.trim() || post.sendingComment">Enviar</button>
-              </form>
-            </section>
-          </article>
-        </div>
-
-        <div class="bb-empty-feed" *ngIf="!loading && !errorMessage && !posts.length">
-          <span class="bo-compass" aria-hidden="true"></span>
-          <h3>{{ emptyTitle }}</h3>
-          <p>{{ emptyDescription }}</p>
-          <a routerLink="/explorar">Descubrir en Explorar <i class="bo-chevron-right" aria-hidden="true"></i></a>
-        </div>
+      <div class="bb-empty-feed" *ngIf="!loading && !errorMessage && !posts.length">
+        <span class="bo-compass" aria-hidden="true"></span>
+        <h3>{{ emptyTitle }}</h3>
+        <p>{{ emptyDescription }}</p>
+        <a routerLink="/explorar">Descubrir en Explorar <i class="bo-chevron-right" aria-hidden="true"></i></a>
+      </div>
     </main>
 
     <aside class="bb-home-rail">
@@ -279,11 +279,11 @@
             <img *ngIf="item.poster_url" [src]="item.poster_url" [alt]="item.title" loading="lazy"
                  (error)="item.poster_url = null">
             <span class="bb-home-discovery-fallback" *ngIf="!item.poster_url"><i class="bo-image" aria-hidden="true"></i></span>
-            <span><strong>{{ item.title }}</strong><small>{{ item.content_type }}<ng-container *ngIf="item.release_year"> · {{ item.release_year }}</ng-container></small></span>
+            <span><strong>{{ item.title }}</strong><small>{{ item.content_type }}{{ item.release_year ? ' · ' + item.release_year : '' }}</small></span>
             <i class="bo-chevron-right"></i>
           </a>
         </div>
-        <p class="bb-rail-empty" *ngIf="!discoveryItems.length">Cuando haya fichas en tus universos, aparecerán aquí con sus portadas.</p>
+        <p class="bb-rail-empty" *ngIf="!discoveryItems.length">Cuando haya fichas en tus universos, aparecerán aquí.</p>
       </section>
 
       <section class="bb-rail-card">

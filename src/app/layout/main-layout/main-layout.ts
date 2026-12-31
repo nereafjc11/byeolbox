@@ -64,6 +64,7 @@ export class MainLayout implements OnInit, OnDestroy {
   searchOpen = false;
   searchLoading = false;
   searchSubmitted = false;
+  pageTitle = 'Byeolbox';
   movieResults: CatalogItem[] = [];
   tvResults: CatalogItem[] = [];
   catalogResults: CommunityCatalogItem[] = [];
@@ -124,7 +125,10 @@ export class MainLayout implements OnInit, OnDestroy {
       if (this.currentUserId) void this.loadUserData(this.currentUserId);
     });
     this.routerEventSubscription = this.router.events.subscribe(event => {
-      if (event instanceof NavigationEnd) void this.syncActiveDetailCategory(event.urlAfterRedirects);
+      if (event instanceof NavigationEnd) {
+        void this.syncActiveDetailCategory(event.urlAfterRedirects);
+        this.updatePageTitle(event.urlAfterRedirects);
+      }
     });
     void this.syncActiveDetailCategory(this.router.url);
   }
@@ -175,8 +179,8 @@ onDocumentClick(event: MouseEvent): void {
   @HostListener('document:keydown.escape')
 onEscape(): void {
   this.searchOpen = false;
-  this.notificationsOpen = false;
-  this.notificationsPinned = false;
+  this.closeNotifications();
+  this.menuOpen = false;
   this.cdr.markForCheck();
 }
 
@@ -293,11 +297,15 @@ onEscape(): void {
   }
 
 
+closeNotifications(): void {
+  this.notificationsOpen = false;
+  this.notificationsPinned = false;
+}
+
 async toggleNotifications(): Promise<void> {
   if (this.notificationsPinned) {
     // Segundo clic: cerrar el panel
-    this.notificationsPinned = false;
-    this.notificationsOpen = false;
+    this.closeNotifications();
     this.cdr.markForCheck();
     return;
   }
@@ -443,7 +451,7 @@ onNotificationsMouseLeave(): void {
       }
     }
 
-    this.notificationsOpen = false;
+    this.closeNotifications();
     void this.router.navigate(['/profile', notification.actor_id]);
     this.cdr.markForCheck();
   }
@@ -495,7 +503,7 @@ onNotificationsMouseLeave(): void {
   catalogItemType(item: CommunityCatalogItem): string {
     const labels: Record<string, string> = {
       movie: 'Película', tv: 'Serie', music: 'Música', book: 'Libro',
-      skincare: 'Skincare', fashion: 'Moda y estilo', travel: 'Viajes', other: 'Otros',
+      skincare: 'Cuidado de la piel', fashion: 'Moda y estilo', travel: 'Viajes', other: 'Otros',
     };
     return labels[item.content_type] ?? 'Contenido';
   }
@@ -754,6 +762,29 @@ onNotificationsMouseLeave(): void {
     } catch {
       // Si el almacenamiento está bloqueado, el tema sigue funcionando durante esta sesión.
     }
+  }
+
+  private updatePageTitle(url: string): void {
+    let newTitle = 'Byeolbox';
+
+    if (url.includes('/home') || url === '/') {
+      newTitle = 'Inicio | Byeolbox';
+    } else if (url.includes('/explorar') || url.includes('/comunidad')) {
+      newTitle = 'Explorar | Byeolbox';
+    } else if (url.includes('/favoritos')) {
+      newTitle = 'Favoritos | Byeolbox';
+    } else if (url.includes('/profile')) {
+      newTitle = 'Perfil | Byeolbox';
+    } else if (url.includes('/peliculas-series') || url.includes('/catalogo-dinamico')) {
+      newTitle = 'Catálogo | Byeolbox';
+    } else if (url.includes('/buscar')) {
+      newTitle = 'Buscar | Byeolbox';
+    } else if (url.includes('/listas')) {
+      newTitle = 'Listas | Byeolbox';
+    }
+
+    this.pageTitle = newTitle;
+    this.cdr.markForCheck();
   }
 
   cerrarMenu(): void { this.menuOpen = false; }

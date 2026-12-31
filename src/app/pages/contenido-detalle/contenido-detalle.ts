@@ -541,6 +541,11 @@ export class ContenidoDetalle implements OnInit, OnDestroy {
   }
 
   async deleteReview(): Promise<void> {
+    // Confirm deletion before proceeding
+    if (!window.confirm('¿Estás seguro de que quieres eliminar esta reseña? Esta acción no se puede deshacer.')) {
+      return;
+    }
+
     const request = this.loadRequest;
     const userId = this.currentUserId;
     const reviewId = this.myReview?.id;

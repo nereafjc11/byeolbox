@@ -29,8 +29,6 @@ export class Favoritos implements OnInit {
   loading = true;
   error = '';
   removingId: string | null = null;
-  showRemoveConfirm = false;
-  pendingFavorite: FavoriteView | null = null;
 
   // Filtro y ordenación
   activeFilter: 'all' | 'tmdb' | 'community' = 'all';
@@ -169,30 +167,15 @@ export class Favoritos implements OnInit {
     }
   }
 
-  // Abre el modal personalizado antes de quitar un favorito.
-  removeFavorite(item: FavoriteView, event: Event): void {
+  // Quita un favorito con UI optimista y sincronización con backend.
+  // Si falla el backend, se restaura el estado anterior en la UI.
+  async removeFavorite(item: FavoriteView, event: Event): Promise<void> {
     event.stopPropagation();
     if (this.removingId) return;
-    this.pendingFavorite = item;
-    this.showRemoveConfirm = true;
-    this.cdr.markForCheck();
-  }
 
-  closeRemoveConfirm(): void {
-    if (this.removingId) return;
-    this.showRemoveConfirm = false;
-    this.pendingFavorite = null;
-    this.cdr.markForCheck();
-  }
-
-  async confirmRemoveFavorite(): Promise<void> {
-    const item = this.pendingFavorite;
-    if (!item || this.removingId) return;
-
-    // Optimistic UI: remove from view immediately, then sync with backend.
-    // If backend fails, roll back the UI state.
     this.removingId = item.id;
     this.error = '';
+    // Optimistic UI: remove from view immediately
     this.items = this.items.filter((current) => current.id !== item.id);
     this.applyFilterAndSort();
 
@@ -202,9 +185,8 @@ export class Favoritos implements OnInit {
         type: item.type,
         id: item.contentId,
       });
-      // Success: update counter and clean up
-      this.showRemoveConfirm = false;
-      this.pendingFavorite = null;
+      // Success: keep item removed, update counter
+      this.cdr.markForCheck();
     } catch (error) {
       // Rollback: restore the item in UI since backend failed
       console.error('Error eliminando favorito:', error);

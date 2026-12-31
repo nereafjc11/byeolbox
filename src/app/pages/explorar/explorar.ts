@@ -478,7 +478,7 @@ export class Explorar implements OnInit {
   getRecommendationType(type: string): string {
     const labels: Record<string, string> = {
       movie: 'Película', tv: 'Serie', book: 'Libro', music: 'Álbum',
-      skincare: 'Skincare', fashion: 'Moda', travel: 'Viaje', anime: 'Anime'
+      skincare: 'Cuidado de la piel', fashion: 'Moda y estilo', travel: 'Viaje', anime: 'Anime'
     };
     return labels[type] ?? 'Recomendación';
   }
