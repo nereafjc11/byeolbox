@@ -11,7 +11,7 @@ import { SupabaseService } from '../../services/supabase.service';
 import { TmdbService } from '../../services/tmdb.service';
 import { CategoriesService } from '../../services/categories.service';
 import { UserPreferencesService } from '../../services/user-preferences.service';
-import { normalizeCategoryName } from '../../services/category.service';
+import { normalizeCategoryName, formatRelativeTimeSpanish } from '../../services/category.service';
 
 type FeedTab = 'forYou' | 'following' | 'friends' | 'mine';
 type ActivityType = 'post' | 'review' | 'list' | 'favorite';
@@ -52,6 +52,7 @@ interface FeedItem {
   type: ActivityType;
   user_id: string;
   created_at: string;
+  created_at_es?: string;  // Spanish relative date (e.g., "hace 2 días")
   profile?: FeedProfile;
 
   // Publicación
@@ -687,6 +688,7 @@ export class Home implements OnInit {
             profile: commentProfiles.get(comment.user_id)
           } as FeedComment));
 
+        const relativeDate = post.created_at ? formatRelativeTimeSpanish(post.created_at) : '';
         items.push({
           ...post,
           type: 'post',
@@ -697,7 +699,9 @@ export class Home implements OnInit {
           comments,
           commentsOpen: false,
           commentDraft: '',
-          sendingComment: false
+          sendingComment: false,
+          // Spanish relative date for display (e.g., "hace 2 días", "hoy", "ayer")
+          created_at_es: relativeDate
         });
       }
 

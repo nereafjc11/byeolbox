@@ -29,37 +29,40 @@
   overflow-y: auto;
   font-family: 'Nunito Sans', sans-serif;
   background:
-    radial-gradient(ellipse at center, #fffaff 0%, transparent 75%),
     linear-gradient(135deg, #fbf5ff, #f0ddff, #f8edff);
 }
 
 /* DECORACIÓN */
 
+/* Formas decorativas: mantenemos la estructura pero las hacemos
+   responsivas y sin riesgo de crear esquinas negras. En móvil se
+   reducen su impacto visual. */
+
 .background-shape {
   position: absolute;
   z-index: 0;
   pointer-events: none;
-  opacity: .8;
+  opacity: .5;
+}
+
+.shape-top,
+.shape-bottom {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: 0;
+  transform: none;
+  background: transparent;
 }
 
 .shape-top {
-  width: 340px;
-  height: 210px;
-  top: -110px;
-  left: -110px;
-  background: #e8cfff;
-  border-radius: 45% 55% 65% 35%;
-  transform: rotate(-25deg);
+  width: 0;
+  height: 0;
 }
 
 .shape-bottom {
-  width: 390px;
-  height: 180px;
-  bottom: -115px;
-  right: -110px;
-  background: #e6c8ff;
-  border-radius: 60% 40% 35% 65%;
-  transform: rotate(-20deg);
+  width: 0;
+  height: 0;
 }
 
 /* DISTRIBUCIÓN PRINCIPAL: ESCRITORIO */

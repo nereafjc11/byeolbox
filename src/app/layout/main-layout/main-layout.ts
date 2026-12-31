@@ -24,6 +24,7 @@ import { ProfileService } from '../../services/profile.service';
 import { CommunityCatalogService, CommunityCatalogItem } from '../../services/community-catalog.service';
 import { TmdbService, CatalogItem, PersonItem } from '../../services/tmdb.service';
 import { Breadcrumbs } from '../breadcrumbs/breadcrumbs';
+import { BottomNav } from '../bottom-nav/bottom-nav';
 
 interface NotificationItem {
   id: string;
@@ -47,7 +48,7 @@ interface PublicUserResult {
 @Component({
   selector: 'app-main-layout',
   standalone: true,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, FormsModule, Breadcrumbs],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, FormsModule, Breadcrumbs, BottomNav],
   templateUrl: './main-layout.html',
   styleUrl: './main-layout.css'
 })

@@ -4,6 +4,9 @@
     <div class="sidebar-overlay" (click)="cerrarMenu()"></div>
   }
 
+  <!-- Bottom Navigation for Mobile/Tablet: always present in markup but hidden via CSS on desktop -->
+  <app-bottom-nav></app-bottom-nav>
+
   <aside class="sidebar" [class.sidebar-open]="menuOpen">
 
     <a routerLink="/home" class="brand" (click)="cerrarMenu()">

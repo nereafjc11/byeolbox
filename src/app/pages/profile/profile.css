@@ -142,6 +142,8 @@
   font-weight: 700;
   cursor: pointer;
   transition: background 0.2s, border-color 0.2s, transform 0.2s;
+  min-width: 0;
+  flex: 0 0 auto;
 }
 
 .edit-profile-button:hover {
@@ -151,10 +153,11 @@
 }
 
 .follow-button {
-  min-width: 120px;
+  min-width: 0;
   border-color: #8952c8;
   background: linear-gradient(135deg, #965bd2, #7541b7);
   color: #ffffff;
+  flex: 0 0 auto;
 }
 
 .follow-button:hover {
@@ -193,7 +196,8 @@
 
 .stats-divider {
   width: 1px;
-  height: 35px;
+  flex: 0 0 30px;
+  height: 0;
   background: #eee4f8;
 }
 
@@ -1400,7 +1404,8 @@ to {
   cursor: pointer;
   transition: color 0.2s;
   padding: 8px 15px;
-  min-width: 112px;
+  min-width: 0;
+  flex: 1;
 }
 
 .panel-heading {
@@ -1491,10 +1496,7 @@ to {
 .profile-main-info h1 {
   font-size: 22px;
 }
-.edit-profile-button,
-  .follow-button {
-  margin: 0 0 4px 115px;
-}
+
 .profile-stats {
   display: flex;
   justify-content: space-around;
@@ -1952,7 +1954,6 @@ to {
   min-height: 100vh;
   border-radius:28px;
   background:
-    radial-gradient(ellipse at 12% 0%, rgba(215, 190, 255, .30), transparent 38%),
     linear-gradient(145deg, #fbf9ff 0%, #f6f0ff 52%, #fffafd 100%);
   width: 100%;
   max-width: var(--bb-page-max, 1520px);

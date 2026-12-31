@@ -1,8 +1,8 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@500;600;700;800;900&display=swap');
+﻿@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@500;600;700;800;900&display=swap');
 
 /* =========================================================
-   BYEOLBOX — DESIGN SYSTEM
-   Paleta oficial: #3B1E4A · #7A4F8A · #B898BC · #E7D5EA · #F7F2F9
+   BYEOLBOX â?" DESIGN SYSTEM
+   Paleta oficial: #3B1E4A Â· #7A4F8A Â· #B898BC Â· #E7D5EA Â· #F7F2F9
 ========================================================= */
 
 :host {
@@ -456,7 +456,7 @@
 }
 
 /* ============================
-   Search input: hide native clear button (×) on Chrome/Edge/Safari
+   Search input: hide native clear button (Ã-) on Chrome/Edge/Safari
    Keep the Angular .clear-search button for accessibility.
    ============================ */
 
@@ -902,14 +902,17 @@ button:focus-visible {
     cursor: pointer;
   }
 
-  .global-search { flex: 1 1 auto; min-width: 0; gap: 0; }
-  .search-box { height: 38px; padding: 0 11px; gap: 7px; border-radius: 13px; }
-  .search-box input { font-size: 11px; }
+  /* Global search: flexible but with max-width to prevent overflow */
+  .global-search { flex: 1 1 auto; min-width: 0; gap: 0; max-width: calc(100% - 140px); }
+  .search-box { height: 38px; padding: 0 11px; gap: 7px; border-radius: 13px; min-width: 0; }
+  .search-box input { font-size: 11px; min-width: 0; }
   .search-icon { font-size: 16px; }
-  .topbar-actions { gap: 6px; }
-  .account-name { display: none; }
-  .account-avatar { width: 35px; height: 35px; flex-basis: 35px; }
-  .notification-button { min-width: 35px; min-height: 35px; font-size: 19px; }
+
+  /* Actions: avatars and buttons must not shrink beyond their minimum */
+  .topbar-actions { gap: 6px; align-items: center; }
+  .account-avatar { width: 35px; height: 35px; flex-basis: 35px; flex-shrink: 0; }
+  .notification-button { min-width: 35px; min-height: 35px; font-size: 19px; flex-shrink: 0; }
+
   .page-content { min-height: calc(100vh - 56px); padding: 16px 12px 30px; }
 
   .search-dropdown {
@@ -918,6 +921,42 @@ button:focus-visible {
     left: 10px;
     right: 10px;
     max-height: calc(100vh - 90px);
+    overflow-y: auto;
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .search-dropdown::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  .search-dropdown::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .search-dropdown::-webkit-scrollbar-thumb {
+    background: #c5a7d0;
+    border-radius: 3px;
+  }
+  .search-dropdown::-webkit-scrollbar-thumb:hover {
+    background: #9b7cb5;
+  }
+
+  .search-view-all {
+    margin: 10px auto 0;
+    display: block;
+    padding: 8px 16px;
+    border: 1px solid var(--bb-primary);
+    border-radius: 20px;
+    background: var(--bb-primary);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    text-align: center;
+    white-space: nowrap;
+    transition: background .16s ease, transform .16s ease;
+  }
+  .search-view-all:hover {
+    background: #a67cbe;
+    transform: translateY(-2px);
   }
 
   .notifications-panel {
@@ -954,8 +993,8 @@ button:focus-visible {
 
 
 /* =========================================================
-   BYEOLBOX — PALETA EQUILIBRADA
-   Base clara y cálida; el morado queda como acento de marca.
+   BYEOLBOX â?" PALETA EQUILIBRADA
+   Base clara y cÃ¡lida; el morado queda como acento de marca.
 ========================================================= */
 
 :host {
@@ -974,7 +1013,7 @@ button:focus-visible {
 
 .app-shell { background: #FBF9FC; }
 
-/* Menú lateral */
+/* MenÃº lateral */
 .sidebar {
   background: #FFFFFF;
   border-right: 1px solid #EEE8F0;
@@ -1147,7 +1186,7 @@ button:focus-visible {
   outline-color: #A982B5;
 }
 
-/* Móvil */
+/* MÃ³vil */
 @media (max-width: 650px) {
   .sidebar {
     background: #FFFFFF;
@@ -1163,7 +1202,7 @@ button:focus-visible {
 
 
 /* =========================================================
-   SELECTOR DE TEMA — switch compacto y equilibrado
+   SELECTOR DE TEMA â?" switch compacto y equilibrado
 ========================================================= */
 
 .sidebar-bottom {
@@ -1436,9 +1475,9 @@ button:focus-visible {
 
 
 /* =========================================================
-   SIDEBAR FIXA — logo y pie siempre visibles
-   El scroll queda únicamente dentro de los enlaces del menú
-   (barra fina visible); el pie vive fuera del área desplazable.
+   SIDEBAR FIXA â?" logo y pie siempre visibles
+   El scroll queda Ãºnicamente dentro de los enlaces del menÃº
+   (barra fina visible); el pie vive fuera del Ã¡rea desplazable.
 ========================================================= */
 
 .sidebar {
@@ -1536,3 +1575,43 @@ button:focus-visible {
   }
 }
 
+/* Sidebar navigation scroll indicator for mobile */
+.sidebar-nav {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.sidebar-nav::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.sidebar-nav::-webkit-scrollbar-track {
+  background: transparent;
+}
+.sidebar-nav::-webkit-scrollbar-thumb {
+  background: #c5a7d0;
+  border-radius: 3px;
+}
+.sidebar-nav::-webkit-scrollbar-thumb:hover {
+  background: #9b7cb5;
+}
+
+/* Ensure sidebar items are visible and accessible */
+.sidebar-nav a {
+  display: block;
+  min-height: 38px;
+  padding: 7px 0;
+  color: var(--bb-ink);
+  text-decoration: none;
+}
+/* Focus state for keyboard navigation */
+.sidebar-nav a:focus-visible {
+  outline: 2px solid var(--bb-primary);
+  outline-offset: 2px;
+}
+
+
+/ *   D a r k   t h e m e   o v e r r i d e s   f o r   E x p l o r a r   c o m p o n e n t   * / 
+ 
+ . a p p - s h e l l . d a r k - t h e m e   . b b - e x p l o r e   { 
+ 
+ 

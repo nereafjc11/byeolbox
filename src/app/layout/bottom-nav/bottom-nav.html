@@ -1,0 +1,60 @@
+<!-- Bottom Navigation Bar for Mobile/Tablet -->
+<nav class="bottom-nav" role="navigation" aria-label="Navegación principal">
+  <ul class="bottom-nav-list">
+    <li>
+      <a
+        routerLink="/home"
+        routerLinkActive="bottom-nav-item-active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        (click)="onNavItemClick('/home')"
+        aria-label="Inicio">
+        <span class="bottom-nav-icon bo-home" aria-hidden="true"></span>
+        <span class="bottom-nav-label">Inicio</span>
+      </a>
+    </li>
+
+    <li>
+      <a
+        routerLink="/explorar"
+        routerLinkActive="bottom-nav-item-active"
+        (click)="onNavItemClick('/explorar')"
+        aria-label="Explorar">
+        <span class="bottom-nav-icon bo-compass" aria-hidden="true"></span>
+        <span class="bottom-nav-label">Explorar</span>
+      </a>
+    </li>
+
+    <li>
+      <a
+        routerLink="/comunidad"
+        routerLinkActive="bottom-nav-item-active"
+        (click)="onNavItemClick('/comunidad')"
+        aria-label="Comunidad">
+        <span class="bottom-nav-icon bo-users" aria-hidden="true"></span>
+        <span class="bottom-nav-label">Comunidad</span>
+      </a>
+    </li>
+
+    <li>
+      <a
+        routerLink="/favoritos"
+        routerLinkActive="bottom-nav-item-active"
+        (click)="onNavItemClick('/favoritos')"
+        aria-label="Favoritos">
+        <span class="bottom-nav-icon bo-heart" aria-hidden="true"></span>
+        <span class="bottom-nav-label">Favoritos</span>
+      </a>
+    </li>
+
+    <li>
+      <a
+        routerLink="/profile"
+        routerLinkActive="bottom-nav-item-active"
+        (click)="onNavItemClick('/profile')"
+        aria-label="Perfil">
+        <span class="bottom-nav-icon bo-user" aria-hidden="true"></span>
+        <span class="bottom-nav-label">Perfil</span>
+      </a>
+    </li>
+  </ul>
+</nav>

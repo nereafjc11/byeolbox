@@ -587,9 +587,12 @@ export class ContenidoDetalle implements OnInit, OnDestroy {
     const wasFavorite = this.isFavorite;
     if (!userId || this.favoriteLoading) return;
 
+    // Optimistic UI: update view immediately, then sync with backend.
+    // If backend fails, roll back the UI state.
     this.favoriteLoading = true;
     this.error = '';
-    this.notice = '';
+    this.isFavorite = !wasFavorite;
+    this.notice = wasFavorite ? 'Quitando de favoritos...' : 'Añadiendo a favoritos...';
     this.refreshView();
 
     try {
@@ -605,7 +608,6 @@ export class ContenidoDetalle implements OnInit, OnDestroy {
         if (error) throw error;
         if (request !== this.loadRequest) return;
 
-        this.isFavorite = false;
         this.notice = 'Se ha quitado de tus favoritos.';
 
       } else {
@@ -623,15 +625,15 @@ export class ContenidoDetalle implements OnInit, OnDestroy {
         if (error) throw error;
         if (request !== this.loadRequest) return;
 
-        this.isFavorite = true;
         this.notice = 'Añadido a tus favoritos.';
       }
 
     } catch (error: any) {
       if (request !== this.loadRequest) return;
       console.error('Error actualizando favoritos:', error);
-      this.error = error?.message || 'No se han podido actualizar tus favoritos.';
-
+      // Rollback: restore original favorite state
+      this.isFavorite = wasFavorite;
+      this.notice = error?.message || 'No se han podido actualizar tus favoritos.';
     } finally {
       if (request === this.loadRequest) {
         this.favoriteLoading = false;

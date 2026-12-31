@@ -12,8 +12,13 @@
 .bb-explore-main,.bb-explore-rail{min-width:0}
 .bb-explore-search{display:flex;align-items:center;gap:10px;height:43px;margin-bottom:14px;padding:0 15px;border:1px solid #f0e6f3;border-radius:30px;background:#f5edf8;color:#74448a}
 .bb-explore-search input{width:100%;border:0;outline:0;background:transparent;color:#321b40;font:12px Inter,sans-serif}
-.bb-explore-tabs{display:flex;gap:9px;overflow-x:auto;margin-bottom:18px;padding-bottom:2px}
-.bb-explore-tabs a{display:flex;align-items:center;justify-content:center;gap:8px;flex:1;min-width:max-content;padding:11px 15px;border:1px solid #f0e7f3;border-radius:30px;background:#fff;color:#382148;text-decoration:none;font-size:11px;font-weight:800;box-shadow:0 3px 10px #4a2b5508}
+.bb-explore-tabs{display:flex;flex-wrap:wrap;gap:9px;overflow-x:auto;margin-bottom:18px;padding-bottom:2px}
+.bb-explore-tabs::after{content:'';flex-grow:1}
+.bb-explore-tabs::-webkit-scrollbar{width:6px;height:6px}
+.bb-explore-tabs::-webkit-scrollbar-track{background:transparent}
+.bb-explore-tabs::-webkit-scrollbar-thumb{background:#c5a7d0;border-radius:3px}
+.bb-explore-tabs::-webkit-scrollbar-thumb:hover{background:#9b7cb5}
+.bb-explore-tabs a{display:flex;align-items:center;justify-content:center;gap:8px;padding:9px 12px;border:1px solid #f0e7f3;border-radius:30px;background:#fff;color:#382148;text-decoration:none;font-size:11px;font-weight:800;min-width:max-content}
 .bb-explore-tabs a.active{border-color:transparent;color:#fff;background:linear-gradient(110deg,#9055a8,#714083)}
 .bb-explore-section,.bb-rail-panel,.bb-explore-promo{border:1px solid #f0e7f3;border-radius:18px;background:rgba(255,255,255,.88);box-shadow:0 5px 20px #482a5508}
 .bb-explore-section{padding:17px;margin-bottom:15px}

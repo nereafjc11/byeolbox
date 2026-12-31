@@ -1,0 +1,206 @@
+/* =========================================================
+   BYEOLBOX - BOTTOM NAVIGATION (Mobile/Tablet)
+   Barra de navegación inferior fija para móviles y tablets
+========================================================= */
+
+/* --- Root vars inherited from :host --- */
+:host {
+  --bb-ink: #3B1E4A;
+  --bb-purple: #7A4F8A;
+  --bb-mauve: #B898BC;
+  --bb-pale: #E7D5EA;
+  --bb-bg: #F7F2F9;
+  --bb-white: #FFFFFF;
+  --bb-line: rgba(122, 79, 138, .13);
+  --bb-shadow: 0 12px 34px rgba(59, 30, 74, .08);
+}
+
+/* --- Bottom Navigation Container --- */
+
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 var(--bb-space-sm, 12px);
+  height: var(--bb-bottom-nav-height, 64px);
+  background: var(--bb-bg, #F7F2F9);
+  border-top: 1px solid var(--bb-line);
+  box-shadow: var(--bb-shadow);
+  overflow: hidden;
+}
+
+/* Safe area inset for iPhone/Android gesture area */
+@media (bottom: env(safe-area-inset-bottom)) {
+  .bottom-nav {
+    bottom: env(safe-area-inset-bottom);
+  }
+}
+
+@supports (bottom: constant(safe-area-inset-bottom)) {
+  .bottom-nav {
+    bottom: constant(safe-area-inset-bottom);
+  }
+}
+
+@supports (bottom: env(safe-area-inset-bottom)) and (bottom: constant(safe-area-inset-bottom)) {
+  .bottom-nav {
+    bottom: env(safe-area-inset-bottom);
+  }
+}
+
+/* --- Navigation List --- */
+
+.bottom-nav-list {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  width: 100%;
+}
+
+@media (min-width: 768px) {
+  .bottom-nav-list {
+    flex-direction: row;
+    gap: 4px;
+    width: auto;
+  }
+}
+
+/* --- Navigation Items --- */
+
+.bottom-nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 4px 2px;
+  color: var(--bb-ink, #3B1E4A);
+  text-decoration: none;
+  width: calc(100% / 5);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: var(--bb-font-sm, 0.65rem);
+  font-weight: 500;
+  transition: color 0.2s ease, background 0.2s ease;
+  transform: translateZ(0);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Mobile: default item styling */
+.bottom-nav-item .bottom-nav-icon {
+  display: block;
+  width: 20px;
+  height: 20px;
+  font-size: 20px;
+  margin-bottom: 2px;
+}
+
+.bottom-nav-item .bottom-nav-label {
+  font-size: 0.65rem;
+  font-weight: 500;
+  color: inherit;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+/* Hover/focus state (mouse devices) */
+@media (hover: hover) and (pointer: fine) {
+  .bottom-nav-item:hover {
+    color: var(--bb-purple, #7A4F8A);
+  }
+
+  .bottom-nav-item:hover .bottom-nav-icon {
+    color: var(--bb-purple, #7A4F8A);
+  }
+}
+
+/* Focus state (keyboard accessibility) */
+.bottom-nav-item:focus-visible {
+  outline: 2px solid var(--bb-purple, #7A4F8A);
+  outline-offset: 2px;
+  background: rgba(122, 79, 138, .08);
+}
+
+/* --- Active Item --- */
+
+.bottom-nav-item-active {
+  color: var(--bb-white, #FFFFFF) !important;
+}
+
+.bottom-nav-item-active .bottom-nav-icon {
+  color: var(--bb-white, #FFFFFF) !important;
+}
+
+.bottom-nav-item-active .bottom-nav-label {
+  color: var(--bb-white, #FFFFFF) !important;
+}
+
+/* Active background highlight - purple/lavenda gradient */
+.bottom-nav-item-active {
+  background: linear-gradient(180deg, var(--bb-purple, #7A4F8A), var(--bb-mauve, #B898BC));
+  border-radius: var(--bb-radius-lg, 16px);
+  padding: 6px 2px 4px;
+  margin: -2px;
+  box-shadow: 0 4px 12px rgba(59, 30, 74, .25);
+}
+
+/* When active, shrink the label slightly for better visual balance */
+.bottom-nav-item-active .bottom-nav-label {
+  font-weight: 600;
+}
+
+/* --- Desktop Override (sidebar takes over) --- */
+
+@media (min-width: 1025px) {
+  .bottom-nav {
+    display: none !important;
+  }
+}
+
+/* --- Tablet Horizontal Layout --- */
+
+@media (min-width: 768px) and (max-width: 1024px) {
+  .bottom-nav {
+    height: 56px;
+  }
+
+  .bottom-nav-item {
+    padding: 2px 1px;
+    font-size: var(--bb-font-sm, 0.6rem);
+  }
+
+  .bottom-nav-item .bottom-nav-icon {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+/* --- Very small mobile --- */
+
+@media (max-width: 359px) {
+  .bottom-nav {
+    height: 56px;
+    padding: 0 var(--bb-space-xxs, 8px);
+  }
+
+  .bottom-nav-item {
+    font-size: 0.55rem;
+  }
+
+  .bottom-nav-item .bottom-nav-icon {
+    width: 16px;
+    height: 16px;
+  }
+}

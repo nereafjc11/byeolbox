@@ -61,14 +61,29 @@ export class BusquedaResultados implements OnInit {
       const nextQuery = (params.get('q') ?? '').trim();
       const requestedCategory = params.get('category') as SearchCategory | null;
       this.selectedCategory = this.isCategory(requestedCategory) ? requestedCategory : 'all';
-      if (nextQuery !== this.query) {
-        this.query = nextQuery;
-        void this.runSearch(nextQuery);
+
+      // When entering search results, keep the global query only for the global search route.
+      // When navigating away to a catalog, clear the query parameter to avoid contamination.
+      const currentPath = this.router.url.split('?')[0];
+      const isSearchRoute = currentPath.includes('/buscar');
+
+      if (isSearchRoute) {
+        if (nextQuery !== this.query) {
+          this.query = nextQuery;
+          void this.runSearch(nextQuery);
+        }
+      } else {
+        // Non-search route (catalog): clear query and run search with empty query
+        // (catalog has its own independent search mechanism)
+        this.query = '';
+        this.selectedCategory = this.isCategory(requestedCategory) ? requestedCategory : 'all';
+        // Do NOT run global search; let the catalog use its own filter
       }
+
       this.breadcrumbs.setContext({
-        routePath: this.router.url.split('?')[0],
+        routePath: currentPath,
         parents: [{ label: 'Explorar', url: '/explorar' }],
-        currentLabel: 'Resultados de búsqueda',
+        currentLabel: isSearchRoute ? 'Resultados de búsqueda' : 'Explorar',
       });
       this.cdr.markForCheck();
     });
@@ -198,8 +213,10 @@ export class BusquedaResultados implements OnInit {
 
   selectCategory(category: SearchCategory): void {
     this.selectedCategory = category;
+    // When switching category, clear the global query to avoid contaminating the URL.
+    // The global search query is only preserved when explicitly on the /buscar route.
     void this.router.navigate(['/buscar'], {
-      queryParams: { q: this.query, category: category === 'all' ? null : category },
+      queryParams: { category: category === 'all' ? null : category },
     });
   }
 

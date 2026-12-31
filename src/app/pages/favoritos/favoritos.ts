@@ -189,9 +189,12 @@ export class Favoritos implements OnInit {
     const item = this.pendingFavorite;
     if (!item || this.removingId) return;
 
+    // Optimistic UI: remove from view immediately, then sync with backend.
+    // If backend fails, roll back the UI state.
     this.removingId = item.id;
     this.error = '';
-    this.cdr.markForCheck();
+    this.items = this.items.filter((current) => current.id !== item.id);
+    this.applyFilterAndSort();
 
     try {
       await this.favoritesService.removeFavorite({
@@ -199,12 +202,14 @@ export class Favoritos implements OnInit {
         type: item.type,
         id: item.contentId,
       });
-      this.items = this.items.filter((current) => current.id !== item.id);
-      this.applyFilterAndSort();
+      // Success: update counter and clean up
       this.showRemoveConfirm = false;
       this.pendingFavorite = null;
     } catch (error) {
+      // Rollback: restore the item in UI since backend failed
       console.error('Error eliminando favorito:', error);
+      this.items = [...this.items, item].sort((a, b) => 0); // restore and maintain order
+      this.applyFilterAndSort();
       this.error = error instanceof Error ? error.message : 'No se pudo quitar de favoritos.';
     } finally {
       this.removingId = null;
