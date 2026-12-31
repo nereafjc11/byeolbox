@@ -8,6 +8,7 @@ import {
 import {
   ActivatedRoute,
   Router,
+  NavigationEnd,
   RouterOutlet,
   RouterLink,
   RouterLinkActive
@@ -57,7 +58,6 @@ export class MainLayout implements OnInit, OnDestroy {
   myCategories: any[] = [];
   profileName = 'Mi cuenta';
   avatarUrl: string | null = null;
-  userInitial = 'A';
 
   globalQuery = '';
   searchOpen = false;
@@ -83,6 +83,10 @@ export class MainLayout implements OnInit, OnDestroy {
   private authSubscription: { unsubscribe: () => void } | null = null;
   private searchSubscription?: Subscription;
   private routeQuerySubscription?: Subscription;
+  private profileUpdatedSubscription?: Subscription;
+  private routerEventSubscription?: Subscription;
+  private activeDetailCategoryPath: string | null = null;
+  private activeDetailCategoryRequest = 0;
   private searchInput = new Subject<string>();
 
   constructor(
@@ -115,12 +119,21 @@ export class MainLayout implements OnInit, OnDestroy {
         this.cdr.markForCheck();
       }
     });
+    this.profileUpdatedSubscription = this.profileService.profileUpdated$.subscribe(() => {
+      if (this.currentUserId) void this.loadUserData(this.currentUserId);
+    });
+    this.routerEventSubscription = this.router.events.subscribe(event => {
+      if (event instanceof NavigationEnd) void this.syncActiveDetailCategory(event.urlAfterRedirects);
+    });
+    void this.syncActiveDetailCategory(this.router.url);
   }
 
   ngOnDestroy(): void {
     this.authSubscription?.unsubscribe();
     this.searchSubscription?.unsubscribe();
     this.routeQuerySubscription?.unsubscribe();
+    this.profileUpdatedSubscription?.unsubscribe();
+    this.routerEventSubscription?.unsubscribe();
   }
 
   onGlobalSearchChange(): void {
@@ -375,7 +388,7 @@ onNotificationsMouseLeave(): void {
           type: item.type,
           is_read: item.is_read,
           created_at: item.created_at,
-          actorName: actor?.display_name || actor?.username || 'Una persona de la comunidad',
+          actorName: actor?.display_name || 'Una persona de la comunidad',
           actorUsername: actor?.username || null,
           actorAvatar: actor?.avatar_url || null
         };
@@ -499,18 +512,14 @@ onNotificationsMouseLeave(): void {
       if (!currentUserId) { this.resetUserData(); return; }
       this.currentUserId = currentUserId;
       void this.loadNotifications();
-      const [allCategories, selectedIds, profileResult] = await Promise.all([
+      const [allCategories, selectedIds, profile] = await Promise.all([
         this.categoriesService.getActiveCategories(),
         this.preferencesService.getMyPreferences(currentUserId),
-        this.supabaseService.client.from('profiles')
-          .select('display_name, username, avatar_url').eq('id', currentUserId).maybeSingle()
+        this.profileService.getMyProfile(currentUserId)
       ]);
       this.myCategories = allCategories.filter(category => selectedIds.includes(Number(category.id)));
-      if (profileResult.error) console.error('Error al cargar el perfil:', profileResult.error);
-      const profile = profileResult.data;
-      this.profileName = profile?.display_name || profile?.username || 'Mi cuenta';
-      this.avatarUrl = profile?.avatar_url || null;
-      this.userInitial = this.profileName.trim().charAt(0).toUpperCase() || 'A';
+      this.profileName = profile.display_name || 'Mi cuenta';
+      this.avatarUrl = profile.avatar_url || null;
     } catch (error) {
       console.error('Error al cargar los datos del usuario:', error);
       this.myCategories = [];
@@ -528,7 +537,6 @@ onNotificationsMouseLeave(): void {
     this.myCategories = [];
     this.profileName = 'Mi cuenta';
     this.avatarUrl = null;
-    this.userInitial = 'A';
     this.loadingUser = false;
     this.cdr.markForCheck();
   }
@@ -663,7 +671,11 @@ onNotificationsMouseLeave(): void {
     } else if (segments[0] === 'peliculas-series') {
       activePath = '/peliculas-series';
     } else if (segments[0] === 'ficha-comunidad' && segments[2] === 'editar') {
-      activePath = this.categoryPathFromValue(tree.queryParams['category']);
+      activePath = this.categoryPathFromValue(tree.queryParams['category']) ?? this.activeDetailCategoryPath;
+    } else if (segments[0] === 'ficha-comunidad') {
+      activePath = this.activeDetailCategoryPath;
+    } else if (segments[0] === 'contenido' && /^(movie|tv)$/i.test(segments[1] ?? '')) {
+      activePath = '/peliculas-series';
     }
 
     if (!activePath) return false;
@@ -678,15 +690,32 @@ onNotificationsMouseLeave(): void {
   }
 
   isExploreNavActive(): boolean {
-    const tree = this.router.parseUrl(this.router.url);
-    const segments = tree.root.children['primary']?.segments.map((segment) => segment.path) ?? [];
-    return segments[0] === 'explorar' && tree.fragment !== 'communities';
+    const segments = this.router.parseUrl(this.router.url).root.children['primary']?.segments.map((segment) => segment.path) ?? [];
+    return segments[0] === 'explorar';
   }
 
   isCommunityNavActive(): boolean {
-    const tree = this.router.parseUrl(this.router.url);
-    const segments = tree.root.children['primary']?.segments.map((segment) => segment.path) ?? [];
-    return segments[0] === 'explorar' && tree.fragment === 'communities';
+    const segments = this.router.parseUrl(this.router.url).root.children['primary']?.segments.map((segment) => segment.path) ?? [];
+    return segments[0] === 'comunidad' || segments[0] === 'comunidades';
+  }
+
+  private async syncActiveDetailCategory(url: string): Promise<void> {
+    const request = ++this.activeDetailCategoryRequest;
+    const segments = this.router.parseUrl(url).root.children['primary']?.segments.map(segment => segment.path) ?? [];
+    if (segments[0] !== 'ficha-comunidad' || !segments[1] || segments[2] === 'editar') {
+      this.activeDetailCategoryPath = null;
+      this.cdr.markForCheck();
+      return;
+    }
+    this.activeDetailCategoryPath = null;
+    try {
+      const item = await this.communityCatalogService.getById(segments[1]);
+      if (request !== this.activeDetailCategoryRequest) return;
+      this.activeDetailCategoryPath = item ? this.categoryPathFromValue(item.category_slug) : null;
+      this.cdr.markForCheck();
+    } catch (error) {
+      if (request === this.activeDetailCategoryRequest) console.error('No se pudo determinar la categoría de la ficha:', error);
+    }
   }
 
   private categoryPathFromValue(value: unknown): string | null {

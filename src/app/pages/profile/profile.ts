@@ -14,6 +14,7 @@ import { CommunityCatalogService } from '../../services/community-catalog.servic
 import { ReviewsService, ContentReview } from '../../services/reviews.service';
 import { CategoriesService, Category } from '../../services/categories.service';
 import { UserPreferencesService } from '../../services/user-preferences.service';
+import { formatCountSpanish } from '../../services/category.service';
 import { IdentityHeader } from '../../layout/identity-header/identity-header';
 import { BreadcrumbsService } from '../../layout/breadcrumbs/breadcrumbs.service';
 
@@ -277,7 +278,7 @@ export class Profile implements OnInit, OnDestroy {
       this.breadcrumbs.setContext({
         routePath: this.router.url.split('?')[0],
         parents: this.isOwnProfile ? [] : [{ label: 'Explorar', url: '/explorar' }],
-        currentLabel: this.isOwnProfile ? 'Mi perfil' : (this.displayName || this.username || 'Perfil'),
+        currentLabel: this.isOwnProfile ? 'Mi perfil' : (this.displayName || 'Perfil'),
       });
 
       // El perfil base basta para mostrar el shell. Actividad y datos sociales
@@ -1007,7 +1008,7 @@ export class Profile implements OnInit, OnDestroy {
 
   openReviewedContent(review: ContentReview): void {
     const breadcrumbParent = {
-      label: this.displayName || this.username || 'Perfil',
+      label: this.displayName || 'Perfil',
       url: this.isOwnProfile ? '/profile' : `/profile/${this.profile?.id ?? ''}`,
     };
     if (review.content_source === 'tmdb') {

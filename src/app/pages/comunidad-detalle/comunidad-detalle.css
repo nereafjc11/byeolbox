@@ -5,8 +5,15 @@
 
 .club-page-shell {
   min-height: 100%;
-  padding: 20px 22px 42px;
+  min-width: 0;
+  padding: 20px clamp(16px, 2.4vw, 34px) 42px;
   background: linear-gradient(135deg, #fbf8ff 0%, #f8f2fc 55%, #fcf8fd 100%)
+}
+
+.club-detail-page {
+  max-width: var(--bb-page-max, 1520px);
+  margin-inline: auto;
+  min-width: 0
 }
 
 
@@ -30,14 +37,20 @@
 /* La cabecera app-identity-header hereda los mismos estilos globales que Mi perfil */
 .club-stats {
   display: flex;
-  justify-content: center;
+  /* Grouped with the identity header content, not spread full width
+     (identity contract: flex-start, children flex:0 1 150px). */
+  justify-content: flex-start;
   align-items: center;
   gap: 0;
-  min-height: 88px
+  min-height: 0;
+  min-width: 0;
+  flex: 1 1 auto;
+  width: 100%
 }
 
 .club-stats .profile-stat {
-  min-width: 112px;
+  flex: 0 1 150px;
+  min-width: 0;
   padding: 0 20px
 }
 
@@ -83,10 +96,11 @@
 
 .profile-content-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.65fr) minmax(280px, .9fr);
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 340px);
   gap: 16px;
   align-items: start;
-  margin-top: 16px
+  margin-top: 16px;
+  min-width: 0
 }
 
 .profile-main-column,
@@ -273,9 +287,16 @@
 }
 
 .club-post-list {
-  display: flex;
-  flex-direction: column;
-  gap: 10px
+  display: grid;
+  /* auto-fill: unused tracks stay empty boxes with no chrome, so a
+     short list never shows ghost columns. */
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 10px;
+  min-width: 0
+}
+
+.club-post {
+  min-width: 0
 }
 
 .club-post {
@@ -363,7 +384,11 @@
 }
 
 .club-empty-state {
-  padding: 38px 20px 42px
+  max-width: 640px;
+  margin-inline: auto;
+  padding: 38px 20px 42px;
+  text-align: center;
+  min-width: 0
 }
 
 .activity-placeholder-icon {
@@ -559,18 +584,46 @@
 
 @media(max-width:900px) {
   .club-page-shell {
-    padding: 16px 14px 32px
+    padding: 16px clamp(16px, 2.4vw, 34px) 32px
   }
 
   .profile-content-grid {
-    grid-template-columns: minmax(0, 1.4fr) minmax(245px, .9fr);
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 340px);
     gap: 12px
+  }
+}
+
+@media(max-width:768px) {
+  .profile-content-grid {
+    grid-template-columns: minmax(0, 1fr)
+  }
+
+  .profile-sidebar {
+    grid-row: 2
+  }
+
+  /* Identity contract on mobile: stats become a 3-column grid. */
+  .club-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    justify-content: stretch;
+    gap: 6px 2px
+  }
+
+  .club-stats .profile-stat {
+    flex: none;
+    min-width: 0;
+    padding: 0 8px
+  }
+
+  .club-stats .stats-divider {
+    display: none
   }
 }
 
 @media(max-width:700px) {
   .profile-content-grid {
-    grid-template-columns: 1fr
+    grid-template-columns: minmax(0, 1fr)
   }
 
   .profile-sidebar {
@@ -578,7 +631,7 @@
   }
 
   .club-stats .profile-stat {
-    min-width: 90px;
+    min-width: 0;
     padding: 0 12px
   }
 
@@ -594,11 +647,11 @@
 
 @media(max-width:420px) {
   .club-stats {
-    min-height: 72px
+    min-height: 0
   }
 
   .club-stats .profile-stat {
-    min-width: 76px;
+    min-width: 0;
     padding: 0 8px
   }
 
@@ -862,5 +915,66 @@
 
   .club-identity-actions {
     justify-content: flex-start
+  }
+}
+
+/* === Responsive consolidation (Profile + Community pass) ===
+   Hero sizing (cover/avatar) is owned by app-identity-header; this
+   file only constrains the shell, the projected stats/actions and
+   the content grids. */
+.club-detail-page,
+.club-page-shell,
+.profile-content-grid,
+.profile-main-column,
+.profile-sidebar,
+.profile-panel,
+.club-post-list,
+.club-post {
+  min-width: 0
+}
+
+.club-stats .stats-divider {
+  flex: 0 0 auto
+}
+
+@media(max-width:767px) {
+  .club-identity-actions,
+  .club-identity-actions .edit-club-button {
+    width: 100%;
+    min-width: 0
+  }
+
+  .club-member-status {
+    white-space: normal
+  }
+
+  .composer-actions {
+    flex-wrap: wrap
+  }
+
+  .club-empty-state {
+    max-width: 640px;
+    margin-inline: auto
+  }
+}
+
+@media(max-width:520px) {
+  .composer-actions {
+    flex-direction: column-reverse;
+    align-items: stretch
+  }
+
+  .composer-actions .publish-button,
+  .composer-actions .attach-image {
+    width: 100%;
+    min-width: 0
+  }
+
+  .club-edit-actions {
+    flex-direction: column-reverse
+  }
+
+  .club-edit-actions button {
+    width: 100%
   }
 }

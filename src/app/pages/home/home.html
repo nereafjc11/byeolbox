@@ -1,7 +1,7 @@
 <div class="bb-home">
   <header class="bb-page-heading">
     <div>
-      <h1>¡Hola, {{ (email.split('@')[0] || 'de nuevo') }}! </h1>
+      <h1>¡Hola, {{ displayName || 'de nuevo' }}! </h1>
       <p>Esto es lo que está pasando en tu universo.</p>
     </div>
     <span class="bb-online"><i></i> En línea</span>
@@ -10,11 +10,11 @@
   <div class="bb-home-grid">
     <main class="bb-feed-column">
       <form class="bb-composer" (ngSubmit)="createPost()">
-        <img class="bb-composer-avatar" [src]="fallbackAvatar" alt="Tu perfil">
+        <img *ngIf="avatarUrl" class="bb-composer-avatar" [src]="avatarUrl" [alt]="'Avatar de ' + (displayName || 'tu perfil')" (error)="avatarUrl = null"><span *ngIf="!avatarUrl" class="bb-composer-avatar bb-composer-avatar-fallback" aria-hidden="true"><i class="bo-user" aria-hidden="true"></i></span>
         <div class="bb-composer-main">
           <label for="bb-post-content">¿Qué quieres compartir hoy?</label>
           <textarea id="bb-post-content" name="content" [(ngModel)]="newPostContent"
-            rows="2" maxlength="2000"
+            rows="1" maxlength="2000"
             placeholder="Comparte un descubrimiento, una opinión o algo que te encante…"></textarea>
           <div class="bb-composer-bottom">
             <span class="bb-character-count">{{ newPostContent.length }}/2000</span>
@@ -28,16 +28,16 @@
 
       <nav class="bb-feed-tabs" aria-label="Filtrar actividad">
         <button type="button" [class.active]="activeTab === 'forYou'" [attr.aria-pressed]="activeTab === 'forYou'" (click)="changeTab('forYou')">
-          <span class="bo-star" aria-hidden="true"></span> Para ti
+          <span class="bo-star" aria-hidden="true"></span><span class="bb-tab-label">Para ti</span>
         </button>
         <button type="button" [class.active]="activeTab === 'following'" [attr.aria-pressed]="activeTab === 'following'" (click)="changeTab('following')">
-          <span class="bo-user-check" aria-hidden="true"></span> Siguiendo
+          <span class="bo-user-check" aria-hidden="true"></span><span class="bb-tab-label">Siguiendo</span>
         </button>
         <button type="button" [class.active]="activeTab === 'friends'" [attr.aria-pressed]="activeTab === 'friends'" (click)="changeTab('friends')">
-          <span class="bo-users" aria-hidden="true"></span> Amigos
+          <span class="bo-users" aria-hidden="true"></span><span class="bb-tab-label">Amigos</span>
         </button>
         <button type="button" [class.active]="activeTab === 'mine'" [attr.aria-pressed]="activeTab === 'mine'" (click)="changeTab('mine')">
-          <span class="bo-user" aria-hidden="true"></span> Mi actividad
+          <span class="bo-user" aria-hidden="true"></span><span class="bb-tab-label">Mi actividad</span>
         </button>
       </nav>
 

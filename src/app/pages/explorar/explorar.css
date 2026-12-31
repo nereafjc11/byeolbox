@@ -7,7 +7,8 @@
 .bb-explore-heading h1{margin:0;color:var(--ink);font:800 34px/1.1 Poppins,sans-serif;letter-spacing:-1px}
 .bb-explore-heading p{margin:5px 0 0;color:#786982;font-size:13px}
 .bb-explore-sparkle{position:absolute;right:4%;top:0;color:#c68be0;font-size:42px}
-.bb-explore-layout{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(275px,.82fr);gap:19px;align-items:start}
+.bb-explore-layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:22px;align-items:start}
+.bb-explore-layout.bb-community-only{grid-template-columns:minmax(0,1fr)}
 .bb-explore-main,.bb-explore-rail{min-width:0}
 .bb-explore-search{display:flex;align-items:center;gap:10px;height:43px;margin-bottom:14px;padding:0 15px;border:1px solid #f0e6f3;border-radius:30px;background:#f5edf8;color:#74448a}
 .bb-explore-search input{width:100%;border:0;outline:0;background:transparent;color:#321b40;font:12px Inter,sans-serif}
@@ -35,15 +36,14 @@
 .bb-community-copy small{margin-top:5px;color:#8c7c94;font-size:10px}
 .bb-community-copy button{margin-top:auto;min-width:90px;padding:7px 13px;border:0;border-radius:30px;color:#573267;background:#f2e7f6;font:800 10px Inter,sans-serif;cursor:pointer}
 .bb-community-copy button:disabled{opacity:.65}
-.bb-explore-two-cols{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(230px,.9fr);gap:14px}
-.bb-content-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.bb-content-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 .bb-content-card{overflow:hidden;min-width:0;border:1px solid #f0e7f3;border-radius:12px;color:inherit;background:#fff;text-decoration:none}
 .bb-content-image{display:grid;place-items:center;aspect-ratio:1.15/1;overflow:hidden;color:#9763a9;background:#f3e7f6;font-size:25px}
 .bb-content-image img{width:100%;height:100%;object-fit:cover}
 .bb-content-card strong,.bb-content-card small{display:block;overflow:hidden;margin:7px 8px 0;text-overflow:ellipsis;white-space:nowrap}
 .bb-content-card strong{color:#382044;font-size:10px}
 .bb-content-card small{margin-top:4px;margin-bottom:9px;color:#8e8095;font-size:9px}
-.bb-creator-list{display:grid;gap:10px}
+.bb-creator-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));align-items:start;gap:12px}
 .bb-creator{display:flex;align-items:center;gap:8px;min-width:0}
 .bb-creator>a{display:flex;align-items:center;gap:8px;flex:1;min-width:0;color:inherit;text-decoration:none}
 .bb-creator img{width:39px;height:39px;border-radius:50%;object-fit:cover;background:#f2e6f5}
@@ -102,8 +102,8 @@
 .bb-modal-actions button{border:0;border-radius:30px;padding:10px 16px;color:#654075;background:#f2e8f6;font-weight:700;cursor:pointer}
 .bb-modal-actions button:last-child{color:#fff;background:#79449a}
 .bb-modal-actions button:disabled{opacity:.5}
-@media(max-width:1100px){.bb-explore-layout{grid-template-columns:minmax(0,1fr) 260px}.bb-community-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:800px){.bb-explore{padding:18px 14px}.bb-explore-layout{grid-template-columns:1fr}.bb-explore-rail{grid-template-columns:repeat(2,minmax(0,1fr))}.bb-explore-promo{grid-column:1/-1}.bb-explore-two-cols{grid-template-columns:1fr}.bb-community-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:1100px){.bb-community-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:800px){.bb-explore{padding:18px 14px}.bb-explore-layout{grid-template-columns:1fr}.bb-explore-rail{grid-template-columns:repeat(2,minmax(0,1fr))}.bb-explore-promo{grid-column:1/-1}.bb-community-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:560px){.bb-explore-heading h1{font-size:28px}.bb-explore-heading p{font-size:11px}.bb-explore-sparkle{display:none}.bb-explore-tabs{gap:6px}.bb-explore-tabs a{padding:10px 12px;font-size:10px}.bb-community-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.bb-explore-rail{grid-template-columns:1fr}.bb-explore-section{padding:13px}.bb-section-heading h2{font-size:14px}.bb-section-heading p{font-size:9px}.bb-content-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
 /* Fallback visual cuando el catálogo aún no tiene una portada válida */
@@ -152,10 +152,10 @@
 
 /* ===== Ajuste de composición: tarjetas compactas y sin huecos gigantes ===== */
 .bb-explore{max-width:1580px;padding:24px clamp(18px,2.1vw,34px) 42px}
-.bb-explore-layout{grid-template-columns:minmax(0,1.9fr) minmax(285px,.78fr);gap:22px}
+
 .bb-explore-main{display:flex;flex-direction:column;gap:0}
 .bb-explore-section{min-width:0}
-.bb-community-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,190px));align-items:stretch;justify-content:start;gap:13px}
+.bb-community-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));align-items:stretch;justify-content:start;gap:13px}
 .bb-community-card{display:flex;flex-direction:column;min-height:0;height:100%}
 .bb-community-cover{height:112px;flex:0 0 112px}
 .bb-community-copy{min-height:112px;flex:1;padding:12px 10px}
@@ -168,9 +168,7 @@
 .bb-community-invite small{color:#8e7c96;font-size:10px;line-height:1.5}
 .bb-community-invite .bb-invite-link{margin-top:4px;color:#79449a;font-size:10px;font-weight:800}
 .bb-community-invite .bb-invite-link b{margin-left:5px}
-.bb-explore-two-cols{grid-template-columns:minmax(0,1.18fr) minmax(245px,.82fr);align-items:start;gap:16px}
-.bb-explore-two-cols>.bb-explore-section{height:auto;min-height:0;align-self:start}
-.bb-content-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,158px));justify-content:start;align-items:stretch;gap:12px}
+.bb-content-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));justify-content:start;align-items:stretch;gap:12px}
 .bb-content-card{width:100%;min-width:0;min-height:0;align-self:start}
 .bb-content-image{aspect-ratio:3/4;max-height:210px}
 .bb-content-image img{object-fit:cover}
@@ -195,22 +193,8 @@
 .bb-explore-rail{align-content:start;gap:15px}
 .bb-explore-promo{position:relative;overflow:hidden}
 
-@media(max-width:1100px){
- .bb-explore-layout{grid-template-columns:minmax(0,1fr) 270px;gap:16px}
- .bb-explore-two-cols{grid-template-columns:minmax(0,1fr)}
- .bb-creators-section{width:100%}
-}
-@media(max-width:800px){
- .bb-explore-layout{grid-template-columns:1fr}
- .bb-explore-rail{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
- .bb-explore-promo{grid-column:1/-1}
- .bb-community-grid{grid-template-columns:repeat(auto-fill,minmax(165px,190px))}
- .bb-explore-two-cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
- .bb-content-grid{grid-template-columns:repeat(auto-fill,minmax(125px,150px))}
-}
 @media(max-width:560px){
  .bb-explore{padding:16px 12px 28px}
- .bb-explore-two-cols{grid-template-columns:1fr}
  .bb-explore-rail{grid-template-columns:1fr}
  .bb-community-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
  .bb-community-invite{min-height:190px}
@@ -218,4 +202,39 @@
  .bb-content-invite{min-height:230px}
  .bb-universe-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
  .bb-content-image{max-height:none}
+}
+
+/* Canonical responsive layout: single source for Explore columns and grids.
+   The former two-column split and capped content tracks above have been
+   removed; rail keeps Universos populares + promo only. */
+.bb-explore{max-width:var(--bb-page-max,1520px)}
+.bb-explore-layout{grid-template-columns:minmax(0,1fr) 300px;gap:22px}
+.bb-explore-layout>.bb-explore-main,.bb-explore-layout>.bb-explore-rail,.bb-explore-section,.bb-content-card,.bb-content-invite,.bb-creator,.bb-community-card,.bb-universe-tile{min-width:0}
+.bb-content-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));justify-content:stretch}
+.bb-creator-list{grid-template-columns:repeat(auto-fill,minmax(220px,1fr));align-items:start}
+.bb-explore-tabs a:focus-visible,.bb-community-card:focus-visible,.bb-explore-search input:focus-visible{outline:3px solid #7a4f8a;outline-offset:2px}
+@media(min-width:1100px) and (max-width:1439px){
+ .bb-explore-layout{grid-template-columns:minmax(0,1fr) 270px}
+}
+@media(min-width:768px) and (max-width:1099px){
+ .bb-explore-layout{grid-template-columns:minmax(0,1fr)}
+ .bb-explore-rail{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+ .bb-explore-promo{grid-column:1/-1}
+}
+@media(max-width:767px){
+ .bb-explore-layout{grid-template-columns:minmax(0,1fr)}
+ .bb-explore-rail{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+ .bb-explore-promo{grid-column:1/-1}
+ .bb-community-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .bb-explore-tabs{flex-wrap:nowrap;overflow-x:auto;padding:2px 2px 6px}
+}
+@media(max-width:480px){
+ .bb-explore{padding:16px 13px 28px}
+ .bb-content-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .bb-community-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .bb-explore-section{padding:13px}
+ .bb-section-heading h2{font-size:26px}
+ .bb-explore-rail{grid-template-columns:minmax(0,1fr)}
+ .bb-explore-promo{grid-column:auto}
+ .bb-creator-list{grid-template-columns:minmax(0,1fr)}
 }

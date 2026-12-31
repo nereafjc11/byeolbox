@@ -29,7 +29,7 @@ export class SupabaseService {
     return this.supabase;
   }
 
-  /** Deduped auth.getUser(): concurrent callers share one in-flight request; result cached until auth state changes. */
+  /** Deduped session restoration; concurrent callers share one request until auth state changes. */
   getCurrentUser(): Promise<User | null> {
     if (this.hasCachedUser) {
       return Promise.resolve(this.cachedUser);
@@ -40,13 +40,14 @@ export class SupabaseService {
     let promise!: Promise<User | null>;
     promise = (async () => {
       try {
-        // Restore the locally persisted session first. getUser() can briefly
-        // return no user while Supabase is refreshing a valid stored session.
+        // Restore the locally persisted session first. A transient auth error
+        // must not be reported as a signed-out state to route-level callers.
         const { data, error } = await this.supabase.auth.getSession();
-        const user = error ? null : (data.session?.user ?? null);
+        if (error) throw error;
+        const user = data.session?.user ?? null;
         // Only cache if this promise is still current (no auth-state
         // invalidation replaced/cleared it while the request was in flight).
-        if (!error && this.currentUserPromise === promise) {
+        if (this.currentUserPromise === promise) {
           this.cachedUser = user;
           this.hasCachedUser = true;
           return user;
@@ -54,8 +55,8 @@ export class SupabaseService {
         // Auth state changed while in flight: prefer the latest cached
         // session user over the now-stale fetched one.
         return this.hasCachedUser ? this.cachedUser : user;
-      } catch {
-        return null;
+      } catch (error) {
+        throw error;
       } finally {
         if (this.currentUserPromise === promise) {
           this.currentUserPromise = null;

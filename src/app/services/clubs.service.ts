@@ -49,8 +49,7 @@ export class ClubsService {
         'id, name, description, avatar_url, cover_url, created_by, created_at, updated_at, join_mode, visibility, category_id',
       )
       .eq('visibility', 'public')
-      .order('created_at', { ascending: false })
-      .limit(40);
+      .order('created_at', { ascending: false });
 
     if (error) throw error;
     const rows = (clubs ?? []) as Club[];

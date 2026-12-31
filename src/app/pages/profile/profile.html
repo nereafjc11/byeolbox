@@ -41,8 +41,8 @@
             <div class="edit-avatar-row">
               <div class="edit-avatar-preview">
                 @if (previewUrl || avatarUrl) {
-                  <img [src]="previewUrl || avatarUrl" [alt]="'Avatar de ' + (displayName || username)" />
-                } @else { <span>{{ (displayName || username || 'A').charAt(0).toUpperCase() }}</span> }
+                  <img [src]="previewUrl || avatarUrl" [alt]="'Avatar de ' + (displayName || 'perfil')" />
+                } @else { <span class="bo-user" aria-hidden="true"></span> }
                 <label for="avatarEditInput" class="change-avatar-button" title="Cambiar foto de perfil"><span class="bo-image" aria-hidden="true"></span></label>
                 <input id="avatarEditInput" type="file" accept="image/jpeg,image/png,image/webp" (change)="onAvatarSelected($event)" hidden />
               </div>
@@ -136,7 +136,7 @@
       <app-identity-header
         [coverUrl]="profile.cover_url"
         [avatarUrl]="previewUrl || avatarUrl"
-        [title]="displayName || username"
+        [title]="displayName || (isOwnProfile ? 'Mi perfil' : 'Perfil')"
         [handle]="username ? '@' + username : 'Usuario'"
         [description]="bio || 'Un pequeño rincón para compartir todo lo que te gusta'"
         eyebrow="Perfil de Byeolbox"
@@ -177,6 +177,7 @@
             (click)="openSocialList('followers')"
             [attr.aria-expanded]="socialListType === 'followers'"
           >
+            <span class="bb-sr-only" [attr.aria-label]="socialState === 'loading' ? 'Cargando seguidores' : socialState === 'error' ? 'Error al cargar seguidores' : followersCount === 0 ? 'Sin seguidores' : followersCount + ' seguidores'"></span>
             <strong>{{ socialState === 'loading' ? '…' : socialState === 'error' ? '—' : followersCount }}</strong>
             <span>Seguidores</span>
           </button>
@@ -189,6 +190,7 @@
             (click)="openSocialList('following')"
             [attr.aria-expanded]="socialListType === 'following'"
           >
+            <span class="bb-sr-only" [attr.aria-label]="socialState === 'loading' ? 'Cargando seguidos' : socialState === 'error' ? 'Error al cargar seguidos' : followingCount === 0 ? 'No sigue a nadie' : followingCount + ' seguidos'"></span>
             <strong>{{ socialState === 'loading' ? '…' : socialState === 'error' ? '—' : followingCount }}</strong>
             <span>Seguidos</span>
           </button>
@@ -268,13 +270,13 @@
                     <div class="activity-review-top">
                       <div class="activity-mini-avatar">
                         @if (avatarUrl) {
-                          <img [src]="avatarUrl" [alt]="'Avatar de ' + (displayName || username)" loading="lazy" decoding="async" />
+                          <img [src]="avatarUrl" (error)="avatarUrl = ''" [alt]="'Avatar de ' + (displayName || 'perfil')" loading="lazy" decoding="async" />
                         } @else {
-                          <span>{{ (displayName || username || 'A').charAt(0).toUpperCase() }}</span>
+                          <span class="bo-user" aria-hidden="true"></span>
                         }
                       </div>
                       <div class="activity-review-author">
-                        <strong>{{ displayName || username || 'Usuario' }}</strong>
+                        <strong>{{ displayName || 'Usuario' }}</strong>
                         <span>· {{ entry.created_at | date:'d MMM yyyy' }}</span>
                       </div>
                       <span class="activity-review-type">{{ review.content_type === 'tv' ? 'Serie' : review.content_type === 'movie' ? 'Película' : review.content_type }}</span>
@@ -313,11 +315,11 @@
                     <article class="profile-activity-card profile-post-card">
                       <div class="activity-review-top">
                         <div class="activity-mini-avatar">
-                          @if (avatarUrl) { <img [src]="avatarUrl" [alt]="'Avatar de ' + (displayName || username)" loading="lazy" decoding="async" /> }
-                          @else { <span>{{ (displayName || username || 'A').charAt(0).toUpperCase() }}</span> }
+                          @if (avatarUrl) { <img [src]="avatarUrl" (error)="avatarUrl = ''" [alt]="'Avatar de ' + (displayName || 'perfil')" loading="lazy" decoding="async" /> }
+                          @else { <span class="bo-user" aria-hidden="true"></span> }
                         </div>
                         <div class="activity-review-author">
-                          <strong>{{ displayName || username || 'Usuario' }}</strong>
+                          <strong>{{ displayName || 'Usuario' }}</strong>
                           <span>· {{ entry.created_at | date:'d MMM yyyy' }}</span>
                         </div>
                         <span class="activity-review-type">Publicación</span>
@@ -342,11 +344,11 @@
                     <article class="profile-activity-card profile-list-card">
                       <div class="activity-review-top">
                         <div class="activity-mini-avatar">
-                          @if (avatarUrl) { <img [src]="avatarUrl" [alt]="'Avatar de ' + (displayName || username)" loading="lazy" decoding="async" /> }
-                          @else { <span>{{ (displayName || username || 'A').charAt(0).toUpperCase() }}</span> }
+                          @if (avatarUrl) { <img [src]="avatarUrl" (error)="avatarUrl = ''" [alt]="'Avatar de ' + (displayName || 'perfil')" loading="lazy" decoding="async" /> }
+                          @else { <span class="bo-user" aria-hidden="true"></span> }
                         </div>
                         <div class="activity-review-author">
-                          <strong>{{ displayName || username || 'Usuario' }}</strong>
+                          <strong>{{ displayName || 'Usuario' }}</strong>
                           <span>· {{ entry.created_at | date:'d MMM yyyy' }}</span>
                         </div>
                         <span class="activity-review-type">Lista</span>
@@ -358,11 +360,11 @@
                     <article class="activity-review-card profile-activity-card">
                       <div class="activity-review-top">
                         <div class="activity-mini-avatar">
-                          @if (avatarUrl) { <img [src]="avatarUrl" [alt]="'Avatar de ' + (displayName || username)" loading="lazy" decoding="async" /> }
-                          @else { <span>{{ (displayName || username || 'A').charAt(0).toUpperCase() }}</span> }
+                          @if (avatarUrl) { <img [src]="avatarUrl" (error)="avatarUrl = ''" [alt]="'Avatar de ' + (displayName || 'perfil')" loading="lazy" decoding="async" /> }
+                          @else { <span class="bo-user" aria-hidden="true"></span> }
                         </div>
                         <div class="activity-review-author">
-                          <strong>{{ displayName || username || 'Usuario' }}</strong>
+                          <strong>{{ displayName || 'Usuario' }}</strong>
                           <span>· {{ entry.created_at | date:'d MMM yyyy' }}</span>
                         </div>
                         <span class="activity-review-type">Favorito</span>
@@ -425,7 +427,7 @@
               <span class="about-detail-icon bo-users" aria-hidden="true"></span>
               <div>
                 <strong>Seguidores</strong>
-                <span>{{ followersCount }} personas</span>
+                <span>{{ followersCount === 1 ? '1 persona' : `${followersCount} personas` }}</span>
               </div>
             </div>
 
@@ -433,7 +435,7 @@
               <span class="about-detail-icon bo-user-check" aria-hidden="true"></span>
               <div>
                 <strong>Siguiendo</strong>
-                <span>{{ followingCount }} personas</span>
+                <span>{{ followingCount === 1 ? '1 persona' : `${followingCount} personas` }}</span>
               </div>
             </div>
 

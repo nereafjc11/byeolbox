@@ -1,19 +1,19 @@
 <div class="bb-explore">
   <header class="bb-explore-heading">
-    <div class="bb-explore-title-icon"><span class="bo-compass"></span></div>
-    <div><h1>Explorar</h1><p>Descubre comunidades, creadores, listas y mucho más de tus intereses.</p></div>
+    <div class="bb-explore-title-icon"><span [ngClass]="communityOnly ? 'bo-users' : 'bo-compass'"></span></div>
+    <div><h1>{{ communityOnly ? 'Comunidad' : 'Explorar' }}</h1><p>{{ communityOnly ? 'Encuentra comunidades y entra en sus espacios.' : 'Descubre comunidades, creadores, listas y mucho más de tus intereses.' }}</p></div>
   </header>
 
-  <div class="bb-explore-layout">
+  <div class="bb-explore-layout" [class.bb-community-only]="communityOnly">
     <main class="bb-explore-main">
       <div class="bb-explore-search">
         <span class="bo-search"></span>
-        <input type="search" [(ngModel)]="searchQuery" placeholder="¿Qué te apetece descubrir hoy?" aria-label="Buscar en Explorar">
+        <input type="search" [(ngModel)]="searchQuery" placeholder="¿Qué te apetece descubrir hoy?" aria-label="{{ communityOnly ? 'Buscar comunidades' : 'Buscar en Explorar' }}">
       </div>
 
-      <nav class="bb-explore-tabs" aria-label="Secciones de Explorar">
-        <a class="active" href="#for-you"><span class="bo-star"></span> Para ti</a>
-        <a href="#communities"><span class="bo-users"></span> Comunidades</a>
+      <nav class="bb-explore-tabs" aria-label="Secciones de Explorar" *ngIf="!communityOnly">
+        <a class="active" routerLink="/explorar"><span class="bo-star"></span> Para ti</a>
+        <a routerLink="/comunidad"><span class="bo-users"></span> Comunidades</a>
         <a href="#creators"><span class="bo-user"></span> Creadores</a>
         <a href="#recommendations"><span class="bo-bookmark"></span> Contenidos</a>
       </nav>
@@ -25,12 +25,12 @@
         <section class="bb-explore-section bb-community-section" id="communities">
           <div class="bb-section-heading">
             <span class="bb-section-icon bo-star"></span>
-            <div><h2>Comunidades destacadas</h2><p>Únete a grupos activos, descubre gente con tus mismos gustos y participa en conversaciones.</p></div>
+            <div><h2>{{ communityOnly ? 'Todas las comunidades' : 'Comunidades destacadas' }}</h2><p>Únete a grupos activos, descubre gente con tus mismos gustos y participa en conversaciones.</p></div>
             <button type="button" (click)="openCreateClub()" [disabled]="!userId"><i class="bo-plus" aria-hidden="true"></i> Crear</button>
           </div>
 
           <div class="bb-community-grid" *ngIf="filteredClubs.length">
-            <article class="bb-community-card" *ngFor="let club of filteredClubs.slice(0,4); let i=index; trackBy: trackById"
+            <article class="bb-community-card" *ngFor="let club of filteredClubs; let i=index; trackBy: trackById"
               (click)="openClub(club)" tabindex="0" role="button" (keydown.enter)="openClub(club)">
               <div class="bb-community-cover" [class]="'bb-community-cover cover-'+(i%4)">
                 <img *ngIf="club.cover_url" [src]="club.cover_url" [alt]="'Portada de '+club.name" loading="lazy" (error)="club.cover_url = null">
@@ -53,7 +53,7 @@
             <button *ngIf="!searchQuery && userId" type="button" (click)="openCreateClub()">Crear comunidad</button>
           </div>
           <a class="bb-community-invite" *ngIf="filteredClubs.length > 0 && filteredClubs.length < 4"
-             href="#communities">
+             routerLink="/comunidad">
             <span class="bb-invite-sparkle bo-users" aria-hidden="true"></span>
             <strong>Hay más comunidades por descubrir</strong>
             <small>Encuentra tu gente y participa en nuevas conversaciones.</small>
@@ -61,7 +61,7 @@
           </a>
         </section>
 
-        <div class="bb-explore-two-cols">
+        <ng-container *ngIf="!communityOnly">
           <section class="bb-explore-section bb-lists-section" id="recommendations">
             <div class="bb-section-heading">
               <span class="bb-section-icon bo-bookmark"></span>
@@ -107,9 +107,9 @@
             </div>
             <div class="bb-explore-empty" *ngIf="!filteredCreators.length">Todavía no hay creadores que coincidan.</div>
           </section>
-        </div>
+        </ng-container>
 
-        <section class="bb-explore-section bb-universes" id="universes">
+        <section class="bb-explore-section bb-universes" id="universes" *ngIf="!communityOnly">
           <div class="bb-section-heading">
             <span class="bb-section-icon bo-compass"></span>
             <div><h2>Explora por universos</h2><p>Encuentra contenido, comunidades y creadores según tus intereses.</p></div>
@@ -130,19 +130,7 @@
       </ng-container>
     </main>
 
-    <aside class="bb-explore-rail">
-      <section class="bb-rail-panel">
-        <div class="bb-rail-title"><span class="bo-compass" aria-hidden="true"></span><h2>Descubrimiento para ti</h2></div>
-        <a class="bb-discovery-item" *ngFor="let item of filteredRecommendations.slice(0,4)"
-          [routerLink]="item.content_type === 'movie' || item.content_type === 'tv' ? ['/peliculas-series'] : ['/catalogo-dinamico', item.category_slug]">
-          <img *ngIf="item.poster_url" [src]="item.poster_url" [alt]="item.title" loading="lazy" (error)="item.poster_url = null">
-          <span class="bb-discovery-placeholder" *ngIf="!item.poster_url"><span class="bo-star"></span></span>
-          <span><strong>{{ item.title }}</strong><small>{{ getRecommendationType(item.content_type) }}</small></span>
-          <i class="bo-plus" aria-hidden="true"></i>
-        </a>
-        <p class="bb-rail-empty" *ngIf="!filteredRecommendations.length">Cuando haya nuevos contenidos aparecerán aquí.</p>
-      </section>
-
+    <aside class="bb-explore-rail" *ngIf="!communityOnly">
       <section class="bb-rail-panel">
         <div class="bb-rail-title"><span class="bo-star" aria-hidden="true"></span><h2>Universos populares</h2></div>
         <div class="bb-trend-chips" *ngIf="selectedCategories.length">
@@ -155,7 +143,7 @@
         <span class="bo-compass" aria-hidden="true"></span>
         <h2>¿No sabes por dónde empezar?</h2>
         <p>Empieza por una comunidad o un tema que te encante. Tu próximo descubrimiento está cerca.</p>
-         <a href="#communities">Descubrir ahora <i class="bo-chevron-right" aria-hidden="true"></i></a>
+         <a routerLink="/comunidad">Descubrir ahora <i class="bo-chevron-right" aria-hidden="true"></i></a>
       </section>
     </aside>
   </div>

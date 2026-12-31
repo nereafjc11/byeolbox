@@ -12,12 +12,26 @@
 
 .explore-page {
   width: 100%;
+  min-width: 0;
   min-height: 100%;
 }
 
 .catalog-section {
   width: 100%;
-  padding: 28px clamp(22px, 3vw, 52px) 48px;
+  max-width: var(--bb-page-max, 1520px);
+  min-width: 0;
+  margin: 0 auto;
+  padding: clamp(18px, 2.4vw, 28px) clamp(14px, 3vw, 52px) 48px;
+}
+
+.catalog-header > *,
+.catalog-heading-main > *,
+.catalog-heading-copy,
+.catalog-toolbar > *,
+.results-heading > *,
+.catalog-grid > *,
+.card-info > * {
+  min-width: 0;
 }
 
 /* CABECERA */
@@ -68,29 +82,39 @@
 
 .catalog-toolbar {
   display: grid;
-  grid-template-columns: minmax(170px, 300px) minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 320px) auto minmax(0, 1fr);
+  grid-template-areas:
+    "search filters actions"
+    "panel panel panel";
   align-items: center;
-  gap: 18px;
+  gap: 12px;
   width: 100%;
-  min-height: 76px;
   margin: 0 0 16px;
-  padding: 10px 14px;
+  padding: 8px 10px;
   border: 1px solid #eadff3;
   border-radius: 20px;
   background: #fff;
   box-shadow: 0 4px 15px #41205b08;
 }
 
+@media (min-width: 1440px) {
+  .catalog-toolbar {
+    grid-template-columns: minmax(0, 420px) auto minmax(0, 1fr);
+  }
+}
+
 /* BÚSQUEDA */
 
 .catalog-search {
+  grid-area: search;
   min-width: 0;
   width: 100%;
 }
 
 .catalog-search input {
   width: 100%;
-  min-height: 54px;
+  min-height: 44px;
+  height: 44px;
   padding: 7px 14px;
   border: 1px solid #e8d9f3;
   border-radius: 15px;
@@ -111,23 +135,27 @@
 
 /* FILTROS */
 
+/*
+  El <details> no genera caja: su summary ocupa la columna auto de la
+  toolbar (misma fila que búsqueda y vista) y su panel, al abrirse,
+  ocupa la segunda fila a todo el ancho de la barra.
+*/
 .filters-panel {
-  position: relative;
-  min-width: 0;
-  width: 100%;
-  margin: 0;
-  border: 1px solid #e8d9f3;
-  border-radius: 15px;
-  background: #faf7fd;
+  display: contents;
 }
 
 .filters-summary {
+  grid-area: filters;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 15px;
-  min-height: 54px;
-  padding: 7px 14px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 5px 14px;
+  border: 1px solid #e8d9f3;
+  border-radius: 15px;
+  background: #faf7fd;
   cursor: pointer;
   list-style: none;
   color: #62358a;
@@ -208,10 +236,13 @@
 /* FILTROS DESPLEGADOS */
 
 .advanced-filters {
+  grid-area: panel;
   display: block;
+  min-width: 0;
+  margin-top: 10px;
   padding: 17px;
-  border-top: 1px solid #eee4f5;
-  border-radius: 0 0 15px 15px;
+  border: 1px solid #e8d9f3;
+  border-radius: 15px;
   background: #fff;
 }
 
@@ -264,10 +295,12 @@
 /* RESULTADOS Y VISTA */
 
 .toolbar-actions {
+  grid-area: actions;
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 15px;
+  gap: 12px;
+  min-width: 0;
   white-space: nowrap;
 }
 
@@ -283,8 +316,8 @@
   align-items: center;
   justify-content: center;
   gap: 4px;
-  min-width: 96px;
-  min-height: 48px;
+  min-width: 88px;
+  min-height: 44px;
   padding: 4px;
   border: 1px solid #eadff3;
   border-radius: 14px;
@@ -361,12 +394,15 @@
 
 .catalog-grid {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(168px, 208px));
+  justify-content: start;
   gap: 14px;
   width: 100%;
 }
 
 .catalog-card {
+  display: flex;
+  flex-direction: column;
   min-width: 0;
   overflow: hidden;
   padding: 6px;
@@ -390,6 +426,7 @@
 
 .poster-wrapper {
   position: relative;
+  flex: 0 0 auto;
   aspect-ratio: 1.55 / 1;
   overflow: hidden;
   border-radius: 16px;
@@ -429,10 +466,12 @@
 
 .card-info {
   display: flex;
+  flex: 1 1 auto;
   flex-direction: column;
   align-items: flex-start;
   gap: 4px;
-  min-height: 82px;
+  min-width: 0;
+  min-height: 0;
   padding: 10px 8px 8px;
 }
 
@@ -442,12 +481,20 @@
   font-size: 15px;
   font-weight: 850;
   line-height: 1.3;
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 .card-brand {
   margin: 0;
+  max-width: 100%;
+  overflow: hidden;
   color: #88769a;
   font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .card-category {
@@ -472,6 +519,7 @@
 
 .catalog-grid.list-view .catalog-card {
   display: flex;
+  flex-direction: row;
   align-items: center;
   gap: 14px;
   padding: 8px;
@@ -497,9 +545,10 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-height: 210px;
-  margin-top: 22px;
-  padding: 42px 20px;
+  width: 100%;
+  max-width: 640px;
+  margin: 22px auto 0;
+  padding: clamp(28px, 5vw, 44px) clamp(18px, 4vw, 36px);
   border: 1px solid #eadff3;
   border-radius: 22px;
   background: #fff;
@@ -549,23 +598,43 @@
 
 /* RESPONSIVE */
 
-@media (max-width: 1100px) {
-  .catalog-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+/* 768-1099: búsqueda a todo el ancho en la fila 1; filtros y vista en la 2. */
+@media (max-width: 1099px) and (min-width: 768px) {
+  .catalog-toolbar {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "search search"
+      "filters actions"
+      "panel panel";
   }
 }
 
-@media (max-width: 850px) {
+/* <768: siempre 2 columnas; búsqueda completa y filtros/vista a medias. */
+@media (max-width: 767px) {
   .catalog-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
   }
 
   .catalog-toolbar {
-    grid-template-columns: minmax(140px, 220px) minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "search search"
+      "filters actions"
+      "panel panel";
+    gap: 10px;
   }
 
-  .catalog-search {
-    grid-column: 1 / -1;
+  .filters-summary {
+    justify-content: space-between;
+  }
+
+  .toolbar-actions {
+    justify-content: flex-end;
+  }
+
+  .toolbar-actions .results-count {
+    display: none;
   }
 }
 
@@ -599,24 +668,6 @@
     font-size: 12px;
   }
 
-  .catalog-toolbar {
-    grid-template-columns: 1fr;
-    gap: 10px;
-  }
-
-  .toolbar-actions {
-    justify-content: space-between;
-  }
-
-  .filters-panel {
-    width: 100%;
-  }
-
-  .catalog-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-  }
-
   .results-heading h3 {
     font-size: 19px;
   }
@@ -625,6 +676,27 @@
     flex-basis: 95px;
     width: 95px;
     height: 78px;
+  }
+}
+
+@media (max-width: 479px) {
+  .catalog-category-icon {
+    flex-basis: 48px;
+    width: 48px;
+    height: 48px;
+    font-size: 23px;
+  }
+
+  .filters-summary-text small {
+    display: none;
+  }
+
+  .filter-list button {
+    flex: 0 0 auto;
+  }
+
+  .catalog-header {
+    margin-bottom: 20px;
   }
 }
 

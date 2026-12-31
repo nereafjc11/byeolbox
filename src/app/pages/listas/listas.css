@@ -4,8 +4,13 @@
 }
 
 .lists-page {
-  max-width: 1440px;
+  max-width: var(--bb-page-max, 1520px);
   margin: 0 auto;
+  min-width: 0;
+}
+
+.page-heading > div {
+  min-width: 0;
 }
 
 .page-heading {
@@ -101,6 +106,8 @@ h1 .bo-bookmark {
 .create-panel input:not([type=checkbox]),
 .create-panel textarea {
   width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
   padding: 11px 12px;
   border: 1px solid #e4d5f2;
   border-radius: 10px;
@@ -133,11 +140,13 @@ h1 .bo-bookmark {
 
 .lists-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(260px, 340px));
+  justify-content: start;
   gap: 15px;
 }
 
 .list-card {
+  min-width: 0;
   padding: 13px;
   border: 1px solid #eee4f7;
   border-radius: 16px;
@@ -261,6 +270,7 @@ h1 .bo-bookmark {
 }
 
 .content-card {
+  min-width: 0;
   overflow: hidden;
   padding: 10px;
   border: 1px solid #eee4f7;
@@ -320,14 +330,23 @@ h1 .bo-bookmark {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-height: 270px;
-  padding: 32px;
+  width: min(100%, 720px);
+  margin-inline: auto;
+  box-sizing: border-box;
+  min-height: 0;
+  padding: clamp(24px, 4vw, 40px);
   border: 1px dashed #dfc9ef;
   border-radius: 20px;
   background: rgba(255, 255, 255, .75);
   text-align: center;
   color: #8c7d9d;
   font-size: 13px;
+}
+
+.state-card p {
+  max-width: 420px;
+  margin: 10px 0 0;
+  line-height: 1.6;
 }
 
 .empty-icon {
@@ -347,10 +366,13 @@ h1 .bo-bookmark {
 }
 
 .compact-empty {
-  min-height: 220px;
+  min-height: 0;
 }
 
 .error-message {
+  width: min(100%, 720px);
+  margin-inline: auto;
+  box-sizing: border-box;
   margin-bottom: 16px;
   padding: 12px 15px;
   border-radius: 10px;
@@ -359,10 +381,16 @@ h1 .bo-bookmark {
   font-size: 12px;
 }
 
-@media(max-width:650px) {
+@media (max-width: 768px) {
   .page-heading {
     align-items: flex-start;
     flex-direction: column;
+  }
+
+  .page-heading .primary-button {
+    align-self: stretch;
+    justify-content: center;
+    width: 100%;
   }
 
   h1 {
@@ -375,6 +403,22 @@ h1 .bo-bookmark {
 
   .content-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  .create-panel {
+    padding: 16px;
+  }
+
+  .form-actions {
+    flex-direction: column;
+  }
+
+  .form-actions .primary-button,
+  .form-actions .secondary-button {
+    width: 100%;
+    justify-content: center;
   }
 }
 
@@ -539,6 +583,42 @@ h1 .bo-bookmark {
   }
 }
 
+/* Skeleton shimmer for lists loading */
+@keyframes skeleton-shimmer {
+  0% { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+
+.skeleton {
+  background: linear-gradient(90deg, #f0e5fc 25%, #e4d9f2 50%, #f0e5fc 75%);
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.5s ease-in-out infinite;
+}
+
+.skeleton-line {
+  background: linear-gradient(90deg, #f0e5fc 25%, #e4d9f2 50%, #f0e5fa 75%);
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.5s ease-in-out infinite;
+  height: 12px;
+  border-radius: 4px;
+}
+
+.list-card.skeleton .list-icon {
+  background: #e4d9f2;
+}
+
+.list-card.skeleton .list-copy strong {
+  width: 60%;
+}
+
+.list-card.skeleton .list-copy small {
+  width: 70%;
+}
+
+.list-card.skeleton .list-copy em {
+  width: 50%;
+}
+
 .delete-dialog .secondary-button {
   background: #fff;
   color: #7841b8;
@@ -565,4 +645,35 @@ h1 .bo-bookmark {
 .delete-dialog .secondary-button:disabled {
   opacity: 0.55;
   cursor: wait;
+}
+
+/* List card view button - primary action */
+.view-button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #8152a8;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+}
+
+/* Container for secondary actions under the list */
+.list-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid #eee4f7;
+}
+
+/* Hover state for view button */
+.view-button:hover {
+  color: #7a4f8a;
 }

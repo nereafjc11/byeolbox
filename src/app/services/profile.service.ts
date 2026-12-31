@@ -1,5 +1,6 @@
 
 import { Injectable } from '@angular/core';
+import { Subject } from 'rxjs';
 import { SupabaseService } from './supabase.service';
 
 export interface UserProfile {
@@ -29,6 +30,8 @@ export interface ProfileSocialSummary {
   providedIn: 'root'
 })
 export class ProfileService {
+  private readonly profileUpdatedSubject = new Subject<void>();
+  readonly profileUpdated$ = this.profileUpdatedSubject.asObservable();
 
   constructor(
     private supabaseService: SupabaseService
@@ -136,6 +139,7 @@ export class ProfileService {
       console.error('Error al actualizar el perfil:', error);
       throw error;
     }
+    this.profileUpdatedSubject.next();
   }
 
   async updateCoverUrl(coverUrl: string): Promise<void> {
@@ -176,6 +180,7 @@ export class ProfileService {
       console.error('Error al guardar la fotografía:', error);
       throw error;
     }
+    this.profileUpdatedSubject.next();
   }
 
   async getListsCount(userId: string): Promise<number> {
@@ -188,21 +193,31 @@ export class ProfileService {
   }
 
   async getFavoritesCount(userId: string): Promise<number> {
-    const { count, error } = await this.supabaseService.client
-      .from('content_favorites')
-      .select('*', { count: 'exact', head: true })
-      .eq('user_id', userId);
-    if (error) throw error;
-    return count ?? 0;
+    return this.getUniqueContentCount('content_favorites', userId);
   }
 
   async getReviewsCount(userId: string): Promise<number> {
-    const { count, error } = await this.supabaseService.client
-      .from('content_reviews')
-      .select('*', { count: 'exact', head: true })
-      .eq('user_id', userId);
-    if (error) throw error;
-    return count ?? 0;
+    return this.getUniqueContentCount('content_reviews', userId);
+  }
+
+  private async getUniqueContentCount(
+    table: 'content_favorites' | 'content_reviews',
+    userId: string,
+  ): Promise<number> {
+    const uniqueKeys = new Set<string>();
+    const pageSize = 1000;
+    for (let offset = 0; ; offset += pageSize) {
+      const { data, error } = await this.supabaseService.client
+        .from(table)
+        .select('content_source, content_type, content_id')
+        .eq('user_id', userId)
+        .range(offset, offset + pageSize - 1);
+      if (error) throw error;
+      for (const row of data ?? []) {
+        uniqueKeys.add(`${row.content_source}|${row.content_type}|${row.content_id}`);
+      }
+      if ((data?.length ?? 0) < pageSize) return uniqueKeys.size;
+    }
   }
 
   // =====================================

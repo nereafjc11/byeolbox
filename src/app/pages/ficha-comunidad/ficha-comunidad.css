@@ -758,7 +758,7 @@ dd {
   display: block;
   width: 100%;
   aspect-ratio: 2/3;
-  max-height: 290px
+  max-height: 300px
 }
 
 .hero-skeleton .bb-sk {
@@ -847,10 +847,11 @@ dd {
   background: linear-gradient(120deg, #24162e 0%, #493052 54%, #684778 100%);
 }
 
+/* >=1100px hero: poster column capped at 200px, copy takes the rest. */
 .hero-inner {
   position: relative;
   z-index: 2;
-  grid-template-columns: minmax(140px, 180px) minmax(0, 1fr);
+  grid-template-columns: minmax(170px, 200px) minmax(0, 1fr);
   align-items: center;
   gap: clamp(20px, 2.8vw, 36px);
   min-height: 0;
@@ -860,7 +861,7 @@ dd {
 .poster img,
 .poster-placeholder {
   aspect-ratio: 2 / 3;
-  max-height: 240px;
+  max-height: 300px;
   border-radius: 14px;
 }
 
@@ -875,8 +876,9 @@ dd {
   min-width: 0;
 }
 
+/* No max-width on the title: it uses the full copy width. */
 .hero h1 {
-  max-width: 24ch;
+  max-width: none;
   margin: 8px 0;
   font-size: clamp(1.9rem, 2.8vw, 3rem);
   line-height: 1.06;
@@ -910,10 +912,20 @@ dd {
 .hero-byline { font-size: .9rem; }
 .hero-byline strong { color: #ead5ef; }
 
+/* Meta / genres / byline span the full copy width. */
+.metadata,
+.genres,
+.hero-byline {
+  width: 100%;
+  min-width: 0;
+}
+
+/* Hero summary stays a distinct, truncated 2-line preview; the full
+   synopsis appears once, in the Information panel. */
 .overview {
   display: -webkit-box;
   overflow: hidden;
-  max-width: 72ch;
+  max-width: 68ch;
   margin: 10px 0 12px;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -925,6 +937,7 @@ dd {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: space-between;
   gap: 12px 18px;
   margin-top: 10px;
 }
@@ -1022,26 +1035,36 @@ dd {
   }
 }
 
-@media (max-width: 1050px) {
-  .hero-inner { grid-template-columns: minmax(135px, 165px) minmax(0, 1fr); gap: 20px; min-height: 0; padding: 22px; }
-  .poster img, .poster-placeholder { max-height: 220px; }
+/* Tablet (768-1099px): narrower poster column, fluid title scale. */
+@media (min-width: 768px) and (max-width: 1099px) {
+  .hero-inner { grid-template-columns: minmax(140px, 170px) minmax(0, 1fr); gap: 20px; min-height: 0; padding: 22px; }
+  .poster img, .poster-placeholder { max-height: 255px; }
+  .hero h1 { font-size: clamp(1.7rem, 3.4vw, 2.4rem); }
 }
 
-@media (max-width: 680px) {
+@media (max-width: 767px) {
   .community-detail { padding: 0 0 38px; }
   .hero { border-radius: 18px; }
   .hero-inner { grid-template-columns: 88px minmax(0, 1fr); gap: 14px; min-height: 0; padding: 17px; }
   .poster img, .poster-placeholder { max-height: none; border-radius: 10px; }
+  .hero-copy { display: contents; }
+  .hero-skeleton .hero-copy { display: block; }
   .hero h1 { font-size: clamp(1.45rem, 6vw, 1.9rem); line-height: 1.1; }
-  .original-title, .metadata, .genres, .hero-byline, .actions { grid-column: 2; }
+  .eyebrow, .hero h1, .original-title, .metadata, .genres, .hero-byline, .edited-indicator { grid-column: 2; min-width: 0; }
   .overview { grid-column: 1 / -1; max-width: none; margin: 8px 0 3px; font-size: .9rem; -webkit-line-clamp: 3; }
-  .actions { align-items: flex-start; flex-direction: column; gap: 10px; margin-top: 8px; }
+  .actions { grid-column: 1 / -1; align-items: flex-start; flex-direction: column; justify-content: flex-start; gap: 10px; margin-top: 8px; }
   .detail-synopsis p { font-size: .88rem; line-height: 1.58; }
   .panel { padding: 18px; border-radius: 17px; }
   .info-panel dl.facts-grid { grid-template-columns: 1fr; }
   .review-header { grid-template-columns: 38px minmax(0, 1fr) !important; }
   .review-avatar { width: 38px; height: 38px; }
   .review-score { grid-column: 2; justify-self: start; }
+}
+
+@media (max-width: 479px) {
+  .hero-inner { grid-template-columns: 80px minmax(0, 1fr); gap: 12px; padding: 14px; }
+  .hero h1 { font-size: 1.45rem; }
+  .info-panel dl.facts-grid { grid-template-columns: 1fr; }
 }
 
 :host-context(.app-shell.dark-theme) .panel {

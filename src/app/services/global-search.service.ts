@@ -16,7 +16,7 @@ export class GlobalSearchService {
   }
 
   search(query: string): void {
-    const normalizedQuery = query.trim();
+    const normalizedQuery = query.trim().toLowerCase();
     this.lastQuery = normalizedQuery;
     this.searchSubject.next(normalizedQuery);
   }

@@ -1,5 +1,9 @@
 @import './assets/bangtan-icons/style.css';
 
+:root {
+  --bb-page-max: 1520px;
+}
+
 * {
   box-sizing: border-box;
 }

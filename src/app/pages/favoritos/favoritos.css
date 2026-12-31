@@ -4,8 +4,13 @@
 }
 
 .favorites-page {
-  max-width: 1440px;
+  max-width: var(--bb-page-max, 1520px);
   margin: 0 auto;
+  min-width: 0;
+}
+
+.page-heading > div {
+  min-width: 0;
 }
 
 .page-heading {
@@ -53,7 +58,8 @@ h1 .bo-heart {
 
 .favorites-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(270px, 330px));
+  justify-content: start;
   gap: 16px;
 }
 
@@ -165,8 +171,11 @@ h1 .bo-heart {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-height: 300px;
-  padding: 35px;
+  width: min(100%, 720px);
+  margin-inline: auto;
+  box-sizing: border-box;
+  min-height: 0;
+  padding: clamp(24px, 4vw, 40px);
   border: 1px dashed #dfc9ef;
   border-radius: 20px;
   background: rgba(255, 255, 255, .75);
@@ -228,7 +237,7 @@ h1 .bo-heart {
   }
 }
 
-@media(max-width:650px) {
+@media (max-width: 768px) {
   .page-heading {
     align-items: flex-start;
     flex-direction: column;
@@ -240,6 +249,14 @@ h1 .bo-heart {
 
   .favorites-grid {
     grid-template-columns: 1fr;
+  }
+
+  .poster-button {
+    flex: 0 0 88px;
+    flex-basis: 88px;
+    width: 88px;
+    min-width: 88px;
+    height: 126px;
   }
 }
 
@@ -409,6 +426,41 @@ h1 .bo-heart {
   cursor: wait;
 }
 
+/* Filters bar */
+.filters-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 12px;
+  color: #8c7d9d;
+}
+
+.filter-button {
+  padding: 6px 12px;
+  border: 1px solid #e4d5f2;
+  border-radius: 20px;
+  background: #fff;
+  color: #7045a0;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .15s ease, color .15s ease, border-color .15s ease;
+}
+
+.filter-button:hover:not(.active) {
+  background: #f0e5fc;
+  border-color: #d0b5d4;
+  color: #8950c7;
+}
+
+.filter-button.active {
+  background: linear-gradient(100deg, #9853d8, #7538bd);
+  color: #fff;
+  border-color: transparent;
+}
+
 @media (max-width: 560px) {
   .delete-dialog {
     padding: 30px 20px 22px;
@@ -426,4 +478,28 @@ h1 .bo-heart {
   .delete-dialog .dialog-actions button {
     width: 100%;
   }
+}
+
+/* Skeleton shimmer for favorites loading */
+@keyframes skeleton-shimmer {
+  0% { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+
+.skeleton {
+  background: linear-gradient(90deg, #f0e5fa 25%, #e5d9f0 50%, #f0e5fa 75%);
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.5s ease-in-out infinite;
+}
+
+.skeleton-line {
+  background: linear-gradient(90deg, #f0e5fa 25%, #e5d9f0 50%, #f0e5fa 75%);
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.5s ease-in-out infinite;
+  height: 12px;
+  border-radius: 4px;
+}
+
+.favorite-card.skeleton .poster-placeholder {
+  background: #e5d9f0;
 }

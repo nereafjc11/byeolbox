@@ -6,10 +6,12 @@ import { CatalogoDinamico } from './catalogo-dinamico';
 
 function deferred<T>() {
   let resolve!: (value: T) => void;
-  const promise = new Promise<T>(res => {
+  let reject!: (reason?: unknown) => void;
+  const promise = new Promise<T>((res, rej) => {
     resolve = res;
+    reject = rej;
   });
-  return { promise, resolve };
+  return { promise, resolve, reject };
 }
 
 describe('CatalogoDinamico', () => {
@@ -64,6 +66,7 @@ describe('CatalogoDinamico', () => {
     expect(fixture.nativeElement.textContent).toContain('Cargando skincare y belleza...');
 
     skincareResponse.resolve([skincareItem]);
+    await vi.waitFor(() => expect(fixture.componentInstance.loading).toBe(false));
     await fixture.whenStable();
 
     expect(fixture.componentInstance.loading).toBe(false);
@@ -76,6 +79,7 @@ describe('CatalogoDinamico', () => {
     expect(list).toHaveBeenNthCalledWith(2, 'music');
 
     musicResponse.resolve([musicItem]);
+    await vi.waitFor(() => expect(fixture.componentInstance.loading).toBe(false));
     await fixture.whenStable();
 
     expect(fixture.componentInstance.loading).toBe(false);
@@ -104,6 +108,7 @@ describe('CatalogoDinamico', () => {
     fixture.detectChanges();
 
     response.resolve([]);
+    await vi.waitFor(() => expect(fixture.componentInstance.loading).toBe(false));
     await fixture.whenStable();
 
     expect(fixture.componentInstance.loading).toBe(false);
@@ -131,6 +136,7 @@ describe('CatalogoDinamico', () => {
 
     const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     response.reject(new Error('offline'));
+    await vi.waitFor(() => expect(fixture.componentInstance.loading).toBe(false));
     await fixture.whenStable();
 
     expect(fixture.componentInstance.loading).toBe(false);

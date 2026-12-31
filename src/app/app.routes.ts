@@ -34,8 +34,8 @@ export const routes: Routes = [
       },
       {
         path: 'comunidad',
-        redirectTo: 'explorar',
-        pathMatch: 'full',
+        loadComponent: () => import('./pages/explorar/explorar').then((m) => m.Explorar),
+        data: { communityOnly: true },
       },
       {
         path: 'buscar',

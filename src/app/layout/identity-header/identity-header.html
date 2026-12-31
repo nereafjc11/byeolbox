@@ -7,7 +7,7 @@
   <div class="identity-main">
     <div class="identity-avatar">
       <img *ngIf="avatarUrl" [src]="avatarUrl" [alt]="'Imagen de ' + title" (error)="avatarUrl = null">
-      <span *ngIf="!avatarUrl" aria-hidden="true">{{ (title || 'A').charAt(0).toUpperCase() }}</span>
+      <span *ngIf="!avatarUrl" class="bo-user" aria-hidden="true"></span>
     </div>
     <div class="identity-copy">
       <span class="identity-eyebrow" *ngIf="eyebrow">{{ eyebrow }}</span>

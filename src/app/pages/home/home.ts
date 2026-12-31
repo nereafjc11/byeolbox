@@ -11,6 +11,7 @@ import { SupabaseService } from '../../services/supabase.service';
 import { TmdbService } from '../../services/tmdb.service';
 import { CategoriesService } from '../../services/categories.service';
 import { UserPreferencesService } from '../../services/user-preferences.service';
+import { normalizeCategoryName } from '../../services/category.service';
 
 type FeedTab = 'forYou' | 'following' | 'friends' | 'mine';
 type ActivityType = 'post' | 'review' | 'list' | 'favorite';
@@ -106,6 +107,8 @@ export class Home implements OnInit {
   recentFriendPosts: RecentFriendPost[] = [];
   recentFriendsError = false;
 
+  displayName = '';
+  avatarUrl: string | null = null;
   email = '';
   userId = '';
   activeTab: FeedTab = 'forYou';
@@ -134,35 +137,43 @@ export class Home implements OnInit {
       .normalize('NFD')
       .replace(/[\u0300-\u036f]/g, '');
 
-    if (value.includes('serie') || value.includes('pelicula') || value.includes('cine') || value.includes('film')) {
-      return 'film';
+    // Usar normalización consistente del servicio
+    const spanishName = normalizeCategoryName(category?.slug ?? category?.name ?? '');
+
+    // Mapeo de iconos IcoMoon consistente con nombres en español
+    const iconMap: Record<string, string> = {
+      'musica': 'bo-headphones',
+      'music': 'bo-headphones',
+      'cuidado_piel': 'bo-flask-connection',
+      'skincare': 'bo-flask-connection',
+      'cuidado de la piel': 'bo-flask-connection',
+      'moda': 'bo-shirts',
+      'estilo': 'bo-shirts',
+      'fashion': 'bo-shirts',
+      'viaje': 'bo-map',
+      'viajes': 'bo-map',
+      'libro': 'bo-book',
+      'libros': 'bo-book',
+      'lectura': 'bo-book',
+      'pelicula': 'bo-cinema',
+      'cine': 'bo-cinema',
+      'serie': 'bo-tv',
+      'series': 'bo-tv',
+      'book': 'bo-book',
+      'other': 'bo-grid',
+      'otro': 'bo-grid',
+      'misc': 'bo-grid',
+    };
+
+    // Buscar por nombre español normalizado primero, luego por valor original
+    for (const [key, icon] of Object.entries(iconMap)) {
+      if (spanishName.includes(key) || value.includes(key)) {
+        return icon;
+      }
     }
 
-    if (value.includes('skincare') || value.includes('belleza') || value.includes('beauty')) {
-      return 'star';
-    }
-
-    if (value.includes('musica') || value.includes('music')) {
-      return 'music';
-    }
-
-    if (value.includes('libro') || value.includes('lectura') || value.includes('book')) {
-      return 'book-open';
-    }
-
-    if (value.includes('moda') || value.includes('estilo') || value.includes('fashion') || value.includes('ropa')) {
-      return 'shopping-bag';
-    }
-
-    if (value.includes('otro') || value.includes('other') || value.includes('misc')) {
-      return 'grid';
-    }
-
-    if (value.includes('viaje') || value.includes('travel') || value.includes('turismo') || value.includes('aventura')) {
-      return 'map';
-    }
-
-    return 'compass';
+    // Icono por defecto
+    return 'bo-compass';
   }
 
    getCategoryRoute(category: any): string[] {
@@ -171,50 +182,61 @@ export class Home implements OnInit {
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '');
 
+  // Usar normalización consistente
+  const spanishName = normalizeCategoryName(category?.slug ?? category?.name ?? '');
+
   // Películas y series conservan su componente y su API TMDB.
-  if (
-    value.includes('serie') ||
-    value.includes('pelicula') ||
-    value.includes('cine') ||
-    value.includes('film')
-  ) {
+  const routeSlugs = [
+    'pelicula', 'cine', 'film', 'peliculas_series', 'película', 'películas',
+    'serie', 'series', 'tv'
+  ];
+  if (routeSlugs.some(s => spanishName.includes(s) || value.includes(s))) {
     return ['/peliculas-series'];
   }
 
   // Libros
-  if (
-    value.includes('libro') ||
-    value.includes('lectura') ||
-    value.includes('book')
-  ) {
+  const bookSlugs = ['libro', 'libros', 'lectura', 'book'];
+  if (bookSlugs.some(s => spanishName.includes(s) || value.includes(s))) {
     return ['/catalogo-dinamico', 'libros'];
   }
 
   // Música
-  if (value.includes('musica') || value.includes('music')) {
+  const musicSlugs = ['musica', 'musica_music', 'music'];
+  if (musicSlugs.some(s => spanishName.includes(s) || value.includes(s))) {
     return ['/catalogo-dinamico', 'musica'];
   }
 
   // Skincare
-  if (
-    value.includes('skincare') ||
-    value.includes('cuidado-piel') ||
-    value.includes('cuidado de la piel')
-  ) {
+  const skincareSlugs = ['skincare', 'skincare_es', 'cuidado_piel', 'cuidado de la piel', 'skincare-y-belleza'];
+  if (skincareSlugs.some(s => spanishName.includes(s) || value.includes(s))) {
     return ['/catalogo-dinamico', 'skincare'];
   }
 
   // Belleza
-  if (
-    value.includes('belleza') ||
-    value.includes('beauty') ||
-    value.includes('maquillaje')
-  ) {
+  const bellezaSlugs = ['belleza', 'belleza_y_estilo'];
+  if (bellezaSlugs.some(s => spanishName.includes(s) || value.includes(s))) {
     return ['/catalogo-dinamico', 'belleza'];
   }
 
-  // Si todavía no hay un catálogo específico para la categoría,
-  // abrimos el catálogo dinámico con su slug.
+  // Moda y estilo
+  const modaSlugs = ['moda', 'moda-y-estilo', 'moda_y_estilo', 'moda-y-estilo'];
+  if (modaSlugs.some(s => spanishName.includes(s) || value.includes(s))) {
+    return ['/catalogo-dinamico', 'moda-y-estilo'];
+  }
+
+  // Viajes
+  const viajesSlugs = ['viaje', 'viajes', 'viaje_y_naturaleza', 'viajes'];
+  if (viajesSlugs.some(s => spanishName.includes(s) || value.includes(s))) {
+    return ['/catalogo-dinamico', 'viajes'];
+  }
+
+  // Anime
+  const animeSlugs = ['anime'];
+  if (animeSlugs.some(s => spanishName.includes(s) || value.includes(s))) {
+    return ['/catalogo-dinamico', 'anime'];
+  }
+
+  // Por defecto: catálogo dinámico con el slug original
   return ['/catalogo-dinamico', category?.slug || 'libros'];
 }
   get emptyDescription(): string {
@@ -755,9 +777,9 @@ export class Home implements OnInit {
       anime: 'Anime',
       book: 'Libro',
       music: 'Música',
-      skincare: 'Skincare',
-      fashion: 'Moda',
-      travel: 'Viaje'
+      skincare: 'Cuidado de la piel',
+      fashion: 'Moda y estilo',
+      travel: 'Viajes'
     };
     return `${labels[type] ?? 'Contenido'} · ${id}`;
   }

@@ -1,1 +1,216 @@
-:host{display:block}.identity-card{overflow:hidden;border:1px solid #eadfed;border-radius:20px;background:#fff;box-shadow:0 6px 20px #3920420d;color:#321b3c}.identity-cover{position:relative;height:220px;overflow:hidden;background:linear-gradient(110deg,#d9bdf8,#f0d5f5 48%,#f8cfe4);background-position:center 42%;background-size:cover}.identity-cover-decoration{position:absolute;border:1px solid #fff8;border-radius:50%;pointer-events:none}.identity-decoration-one{width:230px;height:230px;right:9%;top:-125px}.identity-decoration-two{width:150px;height:150px;right:23%;bottom:-110px}.identity-cover-heart{position:absolute;right:28px;bottom:15px;color:#fff9;font-size:42px}.identity-main{display:flex;align-items:center;gap:20px;padding:0 25px 18px}.identity-avatar{display:grid;place-items:center;flex:0 0 124px;width:124px;height:124px;margin-top:-48px;overflow:hidden;border:5px solid white;border-radius:50%;background:linear-gradient(135deg,#d9bdf8,#f7dff1);box-shadow:0 5px 17px #371c5b2b;color:#7544ad;font-size:38px;z-index:1}.identity-avatar img{width:100%;height:100%;object-fit:cover}.identity-copy{min-width:0;flex:1;padding-top:12px}.identity-eyebrow{color:#9465a2;font-size:10px;font-weight:850;letter-spacing:1px;text-transform:uppercase}.identity-copy h1{margin:2px 0;color:#321b3c;font-size:27px;font-weight:800}.identity-handle{margin:0 0 5px;color:#896d94;font-size:12px}.identity-description{margin:4px 0;color:#6f6075;font-size:13px;line-height:1.55;white-space:pre-line}.identity-actions{flex:0 0 auto}.identity-stats{display:flex;align-items:center;justify-content:center;gap:0;padding:12px 18px 16px;border-top:1px solid #f0e8f2}.identity-stats:empty{display:none}.identity-stats>*{flex:1;min-width:0}@media(max-width:650px){.identity-cover{height:155px}.identity-main{display:grid;grid-template-columns:82px minmax(0,1fr);gap:10px 14px;padding:0 16px 16px}.identity-avatar{width:82px;height:82px;flex-basis:82px;margin-top:-30px;border-width:4px;font-size:27px}.identity-copy{padding-top:10px}.identity-copy h1{font-size:21px}.identity-description{font-size:12px}.identity-actions{grid-column:1/-1}.identity-actions button{width:100%}.identity-stats{padding:10px 6px 14px}}
+/*
+ * Shared identity header (profile + community detail).
+ * Class names and palette are preserved from the previous stylesheet;
+ * sizes are fluid (clamp) instead of fixed so the header scales with
+ * the viewport instead of only at the breakpoints that existed before.
+ */
+
+:host {
+  --identity-avatar-size: clamp(96px, 10vw, 124px);
+
+  display: block;
+}
+
+.identity-card {
+  overflow: hidden;
+  border: 1px solid #eadfed;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 6px 20px #3920420d;
+  color: #321b3c;
+}
+
+/* Cover */
+
+.identity-cover {
+  position: relative;
+  height: clamp(140px, 20vw, 200px);
+  overflow: hidden;
+  background: linear-gradient(110deg, #d9bdf8, #f0d5f5 48%, #f8cfe4);
+  background-position: center 42%;
+  background-size: cover;
+}
+
+.identity-cover-decoration {
+  position: absolute;
+  border: 1px solid #fff8;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.identity-decoration-one {
+  width: 230px;
+  height: 230px;
+  right: 9%;
+  top: -125px;
+}
+
+.identity-decoration-two {
+  width: 150px;
+  height: 150px;
+  right: 23%;
+  bottom: -110px;
+}
+
+.identity-cover-heart {
+  position: absolute;
+  right: 28px;
+  bottom: 15px;
+  color: #fff9;
+  font-size: 42px;
+}
+
+/* Avatar + copy + actions row */
+
+.identity-main {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  min-width: 0;
+  padding: 0 25px 18px;
+}
+
+.identity-avatar {
+  display: grid;
+  place-items: center;
+  flex: 0 0 var(--identity-avatar-size);
+  width: var(--identity-avatar-size);
+  height: var(--identity-avatar-size);
+  margin-top: calc(var(--identity-avatar-size) / -2.58);
+  overflow: hidden;
+  border: 5px solid white;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #d9bdf8, #f7dff1);
+  box-shadow: 0 5px 17px #371c5b2b;
+  color: #7544ad;
+  font-size: 38px;
+  z-index: 1;
+}
+
+.identity-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.identity-copy {
+  min-width: 0;
+  flex: 1;
+  padding-top: 12px;
+}
+
+.identity-eyebrow {
+  color: #9465a2;
+  font-size: 10px;
+  font-weight: 850;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.identity-copy h1 {
+  margin: 2px 0;
+  color: #321b3c;
+  font-size: 27px;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.identity-handle {
+  margin: 0 0 5px;
+  color: #896d94;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.identity-description {
+  margin: 4px 0;
+  color: #6f6075;
+  font-size: 13px;
+  line-height: 1.55;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.identity-actions {
+  flex: 0 0 auto;
+  min-width: 0;
+}
+
+/*
+ * Stats row attached under the identity block (not spread edge-to-edge).
+ * Direct stat children take a 150px basis and stay left-aligned.
+ * The current consumers project a single stats wrapper
+ * (.profile-stats / .club-stats) as the only child; that wrapper must
+ * fill the row, and the per-stat sizing lives in the consumer CSS
+ * (see the identity-stats contract in the implementation report).
+ */
+.identity-stats {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0;
+  min-width: 0;
+  padding: 14px 25px 18px;
+  border-top: 1px solid #f0e8f2;
+}
+
+.identity-stats:empty {
+  display: none;
+}
+
+.identity-stats > * {
+  flex: 0 1 150px;
+  min-width: 0;
+}
+
+.identity-stats > *:only-child {
+  flex: 1 1 auto;
+}
+
+@media (max-width: 767px) {
+  .identity-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    padding: 12px 16px 16px;
+  }
+
+  .identity-stats > *:only-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 650px) {
+  .identity-main {
+    display: grid;
+    grid-template-columns: var(--identity-avatar-size) minmax(0, 1fr);
+    gap: 10px 14px;
+    padding: 0 16px 16px;
+  }
+
+  .identity-avatar {
+    border-width: 4px;
+    font-size: 27px;
+  }
+
+  .identity-copy {
+    padding-top: 10px;
+  }
+
+  .identity-copy h1 {
+    font-size: 21px;
+  }
+
+  .identity-description {
+    font-size: 12px;
+  }
+
+  .identity-actions {
+    grid-column: 1 / -1;
+  }
+
+  .identity-actions button {
+    width: 100%;
+  }
+}

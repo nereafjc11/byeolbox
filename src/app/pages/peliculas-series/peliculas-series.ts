@@ -27,6 +27,7 @@ export class PeliculasSeries implements OnInit, OnDestroy {
   private globalSearchSubscription?: Subscription;
   private routeQuerySubscription?: Subscription;
   private requestId = 0;
+  private searchDebounceTimer: ReturnType<typeof setTimeout> | null = null;
 
   query = '';
   searched = false;
@@ -104,6 +105,20 @@ export class PeliculasSeries implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.globalSearchSubscription?.unsubscribe();
     this.routeQuerySubscription?.unsubscribe();
+    if (this.searchDebounceTimer) clearTimeout(this.searchDebounceTimer);
+  }
+
+  /** Toolbar search: trim, debounce, and return to catalog when cleared. */
+  onToolbarSearch(rawValue: string): void {
+    if (this.searchDebounceTimer) clearTimeout(this.searchDebounceTimer);
+    const value = rawValue.trim();
+    if (!value) {
+      this.clearSearch();
+      return;
+    }
+    this.searchDebounceTimer = setTimeout(() => {
+      void this.searchAll(value);
+    }, 300);
   }
 
   cambiarVista(vista: 'grid' | 'list'): void {

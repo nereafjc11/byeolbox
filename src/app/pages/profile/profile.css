@@ -789,9 +789,6 @@ to {
 .profile-page {
   padding: 15px 12px 35px;
 }
-.profile-cover-card {
-  border-radius: 17px;
-}
 .profile-cover {
   height: 135px;
 }
@@ -966,9 +963,6 @@ to {
 @media (max-width: 650px) {
 .profile-page {
   padding: 12px 10px 35px;
-}
-.profile-cover-card {
-  border-radius: 18px;
 }
 .profile-cover {
   height: 150px;
@@ -1542,7 +1536,8 @@ to {
 }
 .profile-layout {
   width: 100%;
-  max-width: none;
+  max-width: var(--bb-page-max, 1520px);
+  margin-inline: auto;
 }
 }
 
@@ -1675,7 +1670,8 @@ to {
 }
 
 .edit-page-layout {
-  max-width: none;
+  max-width: var(--bb-page-max, 1520px);
+  margin-inline: auto;
   width: 100%;
 }
 
@@ -1857,12 +1853,6 @@ to {
   margin: 0 0 14px;
 }
 
-@media (max-width: 760px) {
-.profile-cover-card > .profile-cover {
-  height: 190px;
-}
-}
-
 .edit-cover-image {
   display:flex;
   align-items:flex-end;
@@ -1916,12 +1906,6 @@ to {
   padding-top: 22px;
 }
 
-.profile-cover-card > .profile-cover {
-  background-position: center 42%;
-  background-size: cover;
-  height: 250px !important;
-}
-
 @media (max-width: 700px) {
 .edit-cover-image {
   height: 250px !important;
@@ -1971,8 +1955,8 @@ to {
     radial-gradient(ellipse at 12% 0%, rgba(215, 190, 255, .30), transparent 38%),
     linear-gradient(145deg, #fbf9ff 0%, #f6f0ff 52%, #fffafd 100%);
   width: 100%;
-  max-width: none;
-  margin: 0;
+  max-width: var(--bb-page-max, 1520px);
+  margin-inline: auto;
   padding: 0;
   box-sizing: border-box;
   color: #281a3d;
@@ -1980,8 +1964,8 @@ to {
 
 .profile-layout {
   width: 100%;
-  max-width: none;
-  margin: 0;
+  max-width: var(--bb-page-max, 1520px);
+  margin-inline: auto;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -1989,21 +1973,11 @@ to {
   padding: 18px 22px 32px;
 }
 
-.profile-cover-card,
+/* Legacy .profile-cover-card removed: verified unused in any template
+   (the header is rendered by app-identity-header). */
 .profile-panel {
   border: 1px solid #eadcf8;
   box-shadow: 0 8px 28px rgba(73, 39, 105, .055);
-}
-
-.profile-cover-card {
-  position: relative;
-  width: 100%;
-  border: 1px solid #eadcff;
-  box-shadow: 0 12px 38px rgba(74, 43, 112, .09);
-  margin-bottom: 20px;
-  overflow: hidden;
-  border-radius: 20px;
-  background: #fff;
 }
 
 .profile-identity {
@@ -2037,18 +2011,22 @@ to {
   display: flex;
   flex-wrap: wrap;
   width: 100%;
+  min-width: 0;
   margin: 0;
   padding-bottom: 18px;
-  justify-content: center;
+  /* Grouped with the identity header, not spread across the full width
+     (aligns with the identity-header contract: flex-start, 0 1 150px). */
+  justify-content: flex-start;
   margin-left: 0;
   padding: 12px 24px 22px;
 }
 
 .profile-content-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.75fr) minmax(320px, .95fr);
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 340px);
   align-items: start;
   gap: 20px;
+  min-width: 0;
 }
 
 .profile-main-column,
@@ -2692,3 +2670,102 @@ to {
 }
 
 .profile-skeleton{display:grid;gap:10px;padding:6px 0}.skeleton-activity-card{height:96px}.skeleton-avatar{width:44px;height:44px}.profile-skeleton .skeleton-line{display:block;width:100%}.profile-skeleton .skeleton-line.short{width:58%}
+
+/* === Responsive consolidation (Profile + Community pass) ===
+   This file historically redefined the same selectors in several
+   breakpoint blocks; the rules below intentionally come last so they
+   win over those earlier duplicates at equal specificity.
+   Avatar / name / handle / bio / actions / stats are all owned by
+   app-identity-header (cover clamp(140px,20vw,200px), avatar
+   clamp(96px..124px)); profile.css only groups the projected stats
+   and actions, it does not resize the hero. */
+
+.profile-page,
+.profile-layout {
+  max-width: var(--bb-page-max, 1520px);
+  margin-inline: auto;
+  min-width: 0;
+}
+
+.profile-layout.edit-page-layout {
+  max-width: var(--bb-page-max, 1520px);
+  margin-inline: auto;
+}
+
+.profile-content-grid {
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 340px);
+  min-width: 0;
+}
+
+.profile-main-column,
+.profile-sidebar,
+.profile-panel {
+  min-width: 0;
+}
+
+/* Stats grouped at the start of the identity header (identity contract:
+   container justify-content:flex-start, children flex:0 1 150px). */
+.profile-stats {
+  justify-content: flex-start;
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+}
+
+.profile-stats .profile-stat {
+  flex: 0 1 150px;
+  min-width: 0;
+}
+
+.profile-stats .stats-divider {
+  flex: 0 0 auto;
+}
+
+@media (max-width: 1099px) {
+  .profile-content-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .profile-sidebar {
+    order: 2;
+  }
+}
+
+@media (max-width: 767px) {
+  .profile-layout {
+    padding: 12px 10px 24px;
+    gap: 14px;
+  }
+
+  /* Identity contract on mobile: stats become a 3-column grid. */
+  .profile-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    justify-content: stretch;
+    gap: 6px 2px;
+    padding: 10px 8px 14px;
+  }
+
+  .profile-stats .profile-stat {
+    flex: none;
+    min-width: 0;
+    padding-inline: 4px;
+  }
+
+  .profile-stats .stats-divider {
+    display: none;
+  }
+
+  .edit-profile-button,
+  .follow-button {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .activity-empty-state {
+    max-width: 640px;
+    margin-inline: auto;
+    min-width: 0;
+  }
+}

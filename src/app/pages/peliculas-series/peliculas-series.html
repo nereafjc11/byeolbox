@@ -16,56 +16,52 @@
       </a>
     </header>
 
-    <!-- SECCIONES PRINCIPALES -->
-    <div class="filter-group section-filter">
-
-      <h3 class="filter-title">¿Qué te apetece ver?</h3>
-
-      <div class="content-tabs">
-        <button type="button" [class.active]="section === 'movie'" (click)="changeSection('movie')">
-          Películas
-        </button>
-
-        <button type="button" [class.active]="section === 'tv'" (click)="changeSection('tv')">
-          Series y dramas
-        </button>
-
-        <button type="button" [class.active]="section === 'anime'" (click)="changeSection('anime')">
-          Anime
-        </button>
-
-        <button type="button" [class.active]="section === 'variety'" (click)="changeSection('variety')">
-          Variedades y entretenimiento
-        </button>
+    <!-- BARRA DE BÚSQUEDA, FILTROS Y VISTA -->
+    <div class="catalog-toolbar">
+      <div class="search-box" role="search">
+        <i class="bo-search" aria-hidden="true"></i>
+        <label class="bb-sr-only" for="movieCatalogSearch">Buscar películas y series</label>
+        <input
+          id="movieCatalogSearch"
+          name="busquedaPeliculas"
+          type="search"
+          [(ngModel)]="query"
+          (ngModelChange)="onToolbarSearch($event)"
+          placeholder="Buscar películas, series, anime..."
+          aria-label="Buscar películas y series">
+        @if (query) {
+          <button type="button" class="clear-search" (click)="clearSearch()" aria-label="Limpiar búsqueda">
+            <i class="bo-x" aria-hidden="true"></i>
+          </button>
+        }
       </div>
-    </div>
 
-    <!-- FILTROS DESPLEGABLES -->
-    <details class="filters-panel">
+      <!-- FILTROS DESPLEGABLES -->
+      <details class="filters-panel">
 
-      <summary class="filters-summary">
-        <span class="filters-summary-left">
-          <span class="filters-icon" aria-hidden="true"><i class="bo-settings"></i></span>
-          <span class="filters-summary-text">
-            <strong>Filtros</strong>
-            <small>País, año y tipo de contenido</small>
+        <summary class="filters-summary">
+          <span class="filters-summary-left">
+            <span class="filters-icon" aria-hidden="true"><i class="bo-settings"></i></span>
+            <span class="filters-summary-text">
+              <strong>Filtros</strong>
+              <small>País, año y tipo de contenido</small>
+            </span>
           </span>
-        </span>
 
-        <span class="filters-summary-right">
-          <span class="filter-active-count">
-            {{
-            (selectedCountry !== 'all' ? 1 : 0) +
-            (selectedYear !== null ? 1 : 0) +
-            (section === 'variety' && selectedFormat !== 'all' ? 1 : 0)
-            }}
-            activos
+          <span class="filters-summary-right">
+            <span class="filter-active-count">
+              {{
+              (selectedCountry !== 'all' ? 1 : 0) +
+              (selectedYear !== null ? 1 : 0) +
+              (section === 'variety' && selectedFormat !== 'all' ? 1 : 0)
+              }}
+              activos
+            </span>
+            <span class="filters-chevron" aria-hidden="true"><i class="bo-chevron-down"></i></span>
           </span>
-          <span class="filters-chevron" aria-hidden="true"><i class="bo-chevron-down"></i></span>
-        </span>
-      </summary>
+        </summary>
 
-      <div class="advanced-filters">
+        <div class="advanced-filters">
 
         <!-- PAÍS -->
         <div class="filter-group">
@@ -150,8 +146,46 @@
         </div>
         }
 
+        </div>
+      </details>
+
+      <div class="toolbar-actions">
+        <div class="view-switch" role="group" aria-label="Tipo de vista">
+          <button type="button" [class.active]="vista === 'grid'"
+                  [attr.aria-pressed]="vista === 'grid'"
+                  aria-label="Vista en cuadrícula" title="Cuadrícula"
+                  (click)="cambiarVista('grid')"><i class="bo-grid" aria-hidden="true"></i></button>
+          <button type="button" [class.active]="vista === 'list'"
+                  [attr.aria-pressed]="vista === 'list'"
+                  aria-label="Vista en lista" title="Lista"
+                  (click)="cambiarVista('list')"><i class="bo-menu" aria-hidden="true"></i></button>
+        </div>
       </div>
-    </details>
+    </div>
+
+    <!-- SECCIONES PRINCIPALES -->
+    <div class="filter-group section-filter">
+
+      <h3 class="filter-title">¿Qué te apetece ver?</h3>
+
+      <div class="content-tabs">
+        <button type="button" [class.active]="section === 'movie'" (click)="changeSection('movie')">
+          Películas
+        </button>
+
+        <button type="button" [class.active]="section === 'tv'" (click)="changeSection('tv')">
+          Series y dramas
+        </button>
+
+        <button type="button" [class.active]="section === 'anime'" (click)="changeSection('anime')">
+          Anime
+        </button>
+
+        <button type="button" [class.active]="section === 'variety'" (click)="changeSection('variety')">
+          Variedades y entretenimiento
+        </button>
+      </div>
+    </div>
 
     <!-- RESUMEN DE FILTROS ACTIVOS -->
     <div class="active-filters">
@@ -305,16 +339,6 @@
           {{ filteredResults.length }}
           {{ filteredResults.length === 1 ? 'título' : 'títulos' }}
         </span>
-        <div class="view-switch" role="group" aria-label="Tipo de vista">
-          <button type="button" [class.active]="vista === 'grid'"
-                  [attr.aria-pressed]="vista === 'grid'"
-                  aria-label="Vista en cuadrícula" title="Cuadrícula"
-                  (click)="cambiarVista('grid')"><i class="bo-grid" aria-hidden="true"></i></button>
-          <button type="button" [class.active]="vista === 'list'"
-                  [attr.aria-pressed]="vista === 'list'"
-                  aria-label="Vista en lista" title="Lista"
-                  (click)="cambiarVista('list')"><i class="bo-menu" aria-hidden="true"></i></button>
-        </div>
       </div>
     </div>
 

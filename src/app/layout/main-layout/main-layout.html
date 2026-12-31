@@ -78,7 +78,7 @@
         <span>Favoritos</span>
       </a>
 
-      <a routerLink="/explorar" fragment="communities" [class.active]="isCommunityNavActive()" (click)="cerrarMenu()">
+      <a routerLink="/comunidad" [class.active]="isCommunityNavActive()" (click)="cerrarMenu()">
         <span class="nav-icon bo-users" aria-hidden="true"></span>
         <span>Comunidad</span>
       </a>
@@ -88,8 +88,11 @@
         <span>Mi perfil</span>
       </a>
 
-      <div class="sidebar-bottom">
+    </nav>
+
+    <div class="sidebar-bottom">
       <div class="theme-switch-row">
+        <span class="theme-switch-label">Modo oscuro</span>
         <button
           type="button"
           class="theme-switch"
@@ -118,8 +121,7 @@
         <span>Un universo para tus intereses</span>
         <strong>Byeolbox</strong>
       </div>
-      </div>
-    </nav>
+    </div>
 
   </aside>
 
@@ -202,10 +204,10 @@
                 </section>
               }
               @if (movieResults.length) {
-                <section class="search-result-group">
+                <section class="search-result-group" aria-label="Películas">
                   <h3>Películas</h3>
                   @for (item of movieResults; track item.id) {
-                    <button type="button" class="search-result" (click)="openContent(item, 'movie')">
+                    <button type="button" class="search-result" (click)="openContent(item, 'movie')" (keydown.enter)="openContent(item, 'movie')">
                       @if (item.poster_path) { <img [src]="tmdbService.getPoster(item.poster_path, 'w92')" [alt]="'Póster de ' + (item.title || item.name || '')"> }
                       <span>{{ item.title || item.name }}</span>
                     </button>
@@ -213,10 +215,10 @@
                 </section>
               }
               @if (tvResults.length) {
-                <section class="search-result-group">
+                <section class="search-result-group" aria-label="Series">
                   <h3>Series</h3>
                   @for (item of tvResults; track item.id) {
-                    <button type="button" class="search-result" (click)="openContent(item, 'tv')">
+                    <button type="button" class="search-result" (click)="openContent(item, 'tv')" (keydown.enter)="openContent(item, 'tv')">
                       @if (item.poster_path) { <img [src]="tmdbService.getPoster(item.poster_path, 'w92')" [alt]="'Póster de ' + (item.name || item.title || '')"> }
                       <span>{{ item.name || item.title }}</span>
                     </button>
@@ -224,10 +226,10 @@
                 </section>
               }
               @if (catalogResults.length) {
-                <section class="search-result-group">
+                <section class="search-result-group" aria-label="Fichas de Byeolbox">
                   <h3>Fichas de Byeolbox</h3>
                   @for (item of catalogResults; track item.id) {
-                    <button type="button" class="search-result" (click)="openCatalogItem(item)">
+                    <button type="button" class="search-result" (click)="openCatalogItem(item)" (keydown.enter)="openCatalogItem(item)">
                       @if (item.poster_url) { <img [src]="item.poster_url" [alt]="'Imagen de ' + item.title"> }
                       @else { <span class="search-user-initial"><i class="bo-image" aria-hidden="true"></i></span> }
                       <span>{{ item.title }}<small>{{ catalogItemType(item) }}</small></span>
@@ -236,10 +238,10 @@
                 </section>
               }
               @if (peopleResults.length) {
-                <section class="search-result-group">
+                <section class="search-result-group" aria-label="Personas">
                   <h3>Personas</h3>
                   @for (person of peopleResults; track person.id) {
-                    <button type="button" class="search-result" (click)="openPerson(person)">
+                    <button type="button" class="search-result" (click)="openPerson(person)" (keydown.enter)="openPerson(person)">
                       <img [src]="tmdbService.getProfile(person.profile_path)" [alt]="'Fotografía de ' + person.name">
                       <span>{{ person.name }}<small>{{ person.known_for_department || 'Profesional del cine y la televisión' }}</small></span>
                     </button>
@@ -347,9 +349,7 @@
               alt="Foto de perfil"
               (error)="avatarUrl = null">
           } @else if (!loadingUser) {
-            <span class="account-avatar">
-              {{ userInitial }}
-            </span>
+            <span class="account-avatar bo-user" aria-hidden="true"></span>
           }
 
           <span class="account-name">

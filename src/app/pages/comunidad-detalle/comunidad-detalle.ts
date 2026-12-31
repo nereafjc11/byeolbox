@@ -73,19 +73,19 @@ export class ComunidadDetalle implements OnInit, OnDestroy {
     this.error = '';
     this.breadcrumbs.setContext({
       routePath: this.router.url.split('?')[0],
-      parents: [{ label: 'Explorar', url: '/explorar' }],
+      parents: [{ label: 'Comunidad', url: '/comunidad' }],
       currentLabel: 'Comunidad',
     });
     try {
       const id = this.route.snapshot.paramMap.get('id');
       if (!id) throw new Error('No se ha encontrado esta comunidad.');
 
-      const { data } = await this.supabase.client.auth.getUser();
-      this.userId = data.user?.id ?? null;
+      const user = await this.supabase.getCurrentUser();
+      this.userId = user?.id ?? null;
       this.club = await this.clubsService.getClubById(id);
       this.breadcrumbs.setContext({
         routePath: this.router.url.split('?')[0],
-        parents: [{ label: 'Explorar', url: '/explorar' }],
+        parents: [{ label: 'Comunidad', url: '/comunidad' }],
         currentLabel: this.club.name,
       });
       this.isOwner = this.club.created_by === this.userId;

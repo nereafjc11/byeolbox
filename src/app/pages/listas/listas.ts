@@ -109,6 +109,7 @@ export class Listas implements OnInit {
   }
 
   async openList(list: UserList): Promise<void> {
+    this.showCreateForm = false;
     this.selectedList = list;
     if (this.route.snapshot.queryParamMap.get('listId') !== list.id) {
       void this.router.navigate([], {

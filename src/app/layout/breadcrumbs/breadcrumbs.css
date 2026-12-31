@@ -1,1 +1,96 @@
-:host{display:block;min-width:0}.breadcrumbs{margin:0 0 16px;color:#75677c;font-size:.78rem;line-height:1.35}.breadcrumbs ol{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin:0;padding:0;list-style:none}.breadcrumbs li{display:inline-flex;align-items:center;gap:7px;min-width:0}.breadcrumbs a{color:#765687;text-decoration:none}.breadcrumbs a:hover{text-decoration:underline}.breadcrumbs [aria-current=page]{overflow:hidden;color:#3b1e4a;font-weight:700;text-overflow:ellipsis;white-space:nowrap}.separator{color:#b4a8ba}@media(max-width:600px){.breadcrumbs{margin-bottom:11px;font-size:.73rem}.breadcrumbs ol{gap:5px}.breadcrumbs li{gap:5px}}
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.breadcrumbs {
+  margin: 0 0 16px;
+  color: #75677c;
+  font-size: .78rem;
+  line-height: 1.35;
+}
+
+.app-shell.dark-theme & {
+  color: #c9b5d0;
+}
+
+.app-shell.dark-theme & a {
+  color: #c9b5d0;
+}
+
+.app-shell.dark-theme & a:hover {
+  color: #e7d5ea;
+}
+
+.app-shell.dark-theme & [aria-current='page'] {
+  color: #e7d5ea;
+  font-weight: 700;
+}
+
+.app-shell.dark-theme & .separator {
+  color: #9a81a8;
+}
+
+.breadcrumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.breadcrumbs li {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.breadcrumbs a {
+  color: #765687;
+  text-decoration: none;
+}
+
+.breadcrumbs a:hover {
+  text-decoration: underline;
+}
+
+.breadcrumbs [aria-current='page'] {
+  overflow: hidden;
+  color: #3b1e4a;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.separator {
+  color: #b4a8ba;
+}
+
+@media (max-width: 600px) {
+  .breadcrumbs {
+    margin-bottom: 11px;
+    font-size: .73rem;
+  }
+
+  .breadcrumbs ol {
+    gap: 5px;
+  }
+
+  .breadcrumbs li {
+    gap: 5px;
+  }
+}
+
+/*
+ * Below 768px the current-page item duplicates the detail hero <h1>
+ * stacked directly above it, so it is hidden (CSS only; the span keeps
+ * aria-current="page" in the DOM and the hero heading names the page).
+ */
+@media (max-width: 767px) {
+  .breadcrumbs li:last-child {
+    display: none;
+  }
+}

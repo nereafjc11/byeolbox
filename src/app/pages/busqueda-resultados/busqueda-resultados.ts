@@ -94,6 +94,7 @@ export class BusquedaResultados implements OnInit {
 
     this.loading = true;
     this.cdr.markForCheck();
+    // Buscar en TMDB (películas y series) y catálogo comunitario (música, libros, skincare, moda, viajes, otros)
     const [movies, series, community] = await Promise.allSettled([
       this.tmdb.search(query, 'movie'),
       this.tmdb.search(query, 'tv'),
@@ -101,9 +102,9 @@ export class BusquedaResultados implements OnInit {
     ]);
     if (request !== this.requestId) return;
 
-    const movieItems = movies.status === 'fulfilled' ? movies.value : [];
-    const seriesItems = series.status === 'fulfilled' ? series.value : [];
-    const communityItems = community.status === 'fulfilled' ? community.value : [];
+    const movieItems = movies.status === 'fulfilled' ? movies.value ?? [] : [];
+    const seriesItems = series.status === 'fulfilled' ? series.value ?? [] : [];
+    const communityItems = community.status === 'fulfilled' ? community.value ?? [] : [];
     this.results = this.buildResults(movieItems, seriesItems, communityItems);
     const failedCount = [movies, series, community].filter(result => result.status === 'rejected').length;
     this.partialFailure = failedCount > 0;
@@ -123,12 +124,15 @@ export class BusquedaResultados implements OnInit {
       ...movies.map(item => this.tmdbResult(item, 'movie')),
       ...series.map(item => this.tmdbResult(item, 'tv')),
     ];
+    // Add community items, avoiding duplicates with TMDB items having the same id
     const tmdbKeys = new Set(results.map(item => `${item.category}:${item.id}`));
     for (const item of communityItems) {
       if (item.tmdb_id && (item.content_type === 'movie' || item.content_type === 'tv')
         && tmdbKeys.has(`${item.content_type}:${item.tmdb_id}`)) continue;
       results.push(this.communityResult(item));
     }
+    // Ensure music items from community catalog are not filtered out;
+    // they have content_type='music' and will appear under the "Música" filter.
     return results;
   }
 

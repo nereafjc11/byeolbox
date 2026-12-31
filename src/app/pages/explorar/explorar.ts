@@ -39,6 +39,7 @@ interface ExploreRecommendation {
   styleUrl: './explorar.css'
 })
 export class Explorar implements OnInit {
+  communityOnly = false;
   loading = true;
   errorMessage = '';
   searchQuery = '';
@@ -83,6 +84,7 @@ export class Explorar implements OnInit {
   ) {}
 
   async ngOnInit(): Promise<void> {
+    this.communityOnly = this.route.snapshot.data['communityOnly'] === true;
     this.route.queryParamMap.subscribe(params => {
       this.searchQuery = params.get('q') ?? '';
       this.cdr.markForCheck();
@@ -145,6 +147,7 @@ export class Explorar implements OnInit {
     } catch (error) {
       console.error('Error cargando comunidades:', error);
       this.clubs = [];
+      this.errorMessage = 'No se pudieron cargar las comunidades. Inténtalo de nuevo.';
     }
   }
 

@@ -5,8 +5,8 @@
       <h1><span class="bo-bookmark" aria-hidden="true"></span> Mis listas</h1>
       <p>Organiza tus películas, series y otros contenidos en colecciones propias.</p>
     </div>
-    @if (!selectedList) {
-      <button type="button" class="primary-button" (click)="showCreateForm = !showCreateForm">
+    @if (lists.length > 0 && !showCreateForm && !selectedList) {
+      <button type="button" class="primary-button" (click)="showCreateForm = true">
         <span class="bo-plus" aria-hidden="true"></span> Crear lista
       </button>
     }
@@ -36,7 +36,10 @@
   }
 
   @if (loading) {
-    <div class="state-card">Cargando tus listas...</div>
+    <div class="state-card">
+      <span class="bo-bookmark empty-icon" aria-hidden="true"></span>
+      <p>Cargando tus listas...</p>
+    </div>
   } @else if (!selectedList && lists.length === 0) {
     <div class="empty-state">
       <span class="bo-bookmark empty-icon" aria-hidden="true"></span>
@@ -57,21 +60,33 @@
             </span>
             <span class="bo-chevron-right arrow" aria-hidden="true"></span>
           </button>
-          <button type="button" class="delete-button" [disabled]="deletingListId === list.id" (click)="deleteList(list)">
-            Eliminar lista
-          </button>
+          <!-- Actions: view action is primary, delete is secondary -->
+          <div class="list-actions">
+            <button type="button" class="view-button" (click)="openList(list)" aria-label="Ver {{ list.name }}">
+              <i class="bo-eye" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="delete-button" [disabled]="deletingListId === list.id" (click)="deleteList(list)">
+              <i class="bo-trash" aria-hidden="true"></i>
+            </button>
+          </div>
         </article>
       }
     </div>
   } @else {
     <div class="detail-heading">
+      <button type="button" class="back-button" (click)="backToLists()">
+        <span class="bo-chevron-left" aria-hidden="true"></span> Volver a mis listas
+      </button>
       <h2>{{ selectedList.name }}</h2>
       @if (selectedList.description) { <p>{{ selectedList.description }}</p> }
       <span class="visibility-label">{{ selectedList.is_public ? 'Lista pública' : 'Lista privada' }}</span>
     </div>
 
     @if (itemsLoading) {
-      <div class="state-card">Cargando contenidos...</div>
+      <div class="state-card">
+        <span class="bo-film empty-icon" aria-hidden="true"></span>
+        <p>Cargando contenidos...</p>
+      </div>
     } @else if (selectedItems.length === 0) {
       <div class="empty-state compact-empty">
         <span class="bo-film empty-icon" aria-hidden="true"></span>
