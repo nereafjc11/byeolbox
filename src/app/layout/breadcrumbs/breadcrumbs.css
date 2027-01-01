@@ -10,27 +10,6 @@
   line-height: 1.35;
 }
 
-:host-context(.app-shell.dark-theme) & {
-  color: #c9b5d0;
-}
-
-:host-context(.app-shell.dark-theme) & a {
-  color: #c9b5d0;
-}
-
-:host-context(.app-shell.dark-theme) & a:hover {
-  color: #e7d5ea;
-}
-
-:host-context(.app-shell.dark-theme) & [aria-current='page'] {
-  color: #e7d5ea;
-  font-weight: 700;
-}
-
-:host-context(.app-shell.dark-theme) & .separator {
-  color: #9a81a8;
-}
-
 .breadcrumbs ol {
   display: flex;
   flex-wrap: wrap;
@@ -51,9 +30,11 @@
 .breadcrumbs a {
   color: #765687;
   text-decoration: none;
+  transition: color .18s ease;
 }
 
 .breadcrumbs a:hover {
+  color: #4b245d;
   text-decoration: underline;
 }
 
@@ -65,8 +46,30 @@
   white-space: nowrap;
 }
 
-.separator {
+.breadcrumbs .separator {
   color: #b4a8ba;
+}
+
+/* Modo oscuro: aumentar contraste para que la ruta se lea con claridad. */
+:host-context(.app-shell.dark-theme) .breadcrumbs {
+  color: #e2d4e9;
+}
+
+:host-context(.app-shell.dark-theme) .breadcrumbs a {
+  color: #d9c4e5;
+}
+
+:host-context(.app-shell.dark-theme) .breadcrumbs a:hover {
+  color: #ffffff;
+}
+
+:host-context(.app-shell.dark-theme) .breadcrumbs [aria-current='page'] {
+  color: #ffffff;
+  font-weight: 700;
+}
+
+:host-context(.app-shell.dark-theme) .breadcrumbs .separator {
+  color: #bda2ca;
 }
 
 @media (max-width: 600px) {
@@ -86,8 +89,8 @@
 
 /*
  * Below 768px the current-page item duplicates the detail hero <h1>
- * stacked directly above it, so it is hidden (CSS only; the span keeps
- * aria-current="page" in the DOM and the hero heading names the page).
+ * stacked directly above it, so it is hidden. The span keeps
+ * aria-current='page' in the DOM and the hero heading names the page.
  */
 @media (max-width: 767px) {
   .breadcrumbs li:last-child {

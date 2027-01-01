@@ -385,3 +385,929 @@
 :host-context(.app-shell.dark-theme) .review-author-info a:hover {
   color: #C9A9D6;
 }
+
+/* =========================================================
+   BYEOLBOX — reseñas: autor/fecha y contraste en modo oscuro
+   ========================================================= */
+
+/* Angular puede eliminar el espacio entre nodos inline del template.
+   La columna con gap separa siempre el nombre de la fecha. */
+.review-author-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+}
+
+.review-author-info > a,
+.review-author-info > strong {
+  display: block;
+  line-height: 1.35;
+}
+
+.review-author-info > small {
+  display: block;
+  line-height: 1.4;
+}
+
+/* En oscuro, el texto de la reseña y sus metadatos usan tonos claros
+   para que no hereden los grises definidos para el tema claro. */
+:host-context(.app-shell.dark-theme) .opinion-panel h2,
+:host-context(.app-shell.dark-theme) .community-reviews h2 {
+  color: #F7F2F9;
+}
+
+:host-context(.app-shell.dark-theme) .opinion-panel label,
+:host-context(.app-shell.dark-theme) .opinion-panel .rating-value,
+:host-context(.app-shell.dark-theme) .community-reviews .review-author-info,
+:host-context(.app-shell.dark-theme) .community-reviews .review-author-info small,
+:host-context(.app-shell.dark-theme) .community-reviews .review-card-rating {
+  color: #EADFED;
+}
+
+:host-context(.app-shell.dark-theme) .community-reviews .review-card p {
+  color: #F7F2F9;
+  line-height: 1.55;
+}
+
+:host-context(.app-shell.dark-theme) .community-reviews .review-author-info a {
+  color: #F7F2F9;
+}
+
+:host-context(.app-shell.dark-theme) .community-reviews .review-author-info a:hover {
+  color: #D8BCE5;
+}
+
+:host-context(.app-shell.dark-theme) .opinion-panel textarea {
+  border-color: #806B89;
+  background: #493052;
+  color: #F7F2F9;
+  caret-color: #F7F2F9;
+}
+
+:host-context(.app-shell.dark-theme) .opinion-panel textarea::placeholder {
+  color: #BDAFC2;
+  opacity: 1;
+}
+
+
+/* =========================================================
+   BYEOLBOX — Mis listas: selector único + acción contextual
+   ========================================================= */
+
+.list-panel {
+  gap: 12px;
+}
+
+.list-panel .section-description {
+  margin: 0 0 3px;
+  max-width: 48ch;
+  line-height: 1.5;
+}
+
+.list-picker {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+}
+
+.list-picker > label,
+.new-list-field > label {
+  margin: 0;
+  color: #F5ECF8;
+  font-size: .84rem;
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+.list-picker select,
+.new-list-field input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  box-sizing: border-box;
+  padding: 0 14px;
+  border: 1px solid rgba(226, 199, 239, .27);
+  border-radius: 13px;
+  background: #493052;
+  color: #FFF;
+  font: inherit;
+  font-size: .9rem;
+  line-height: 1.4;
+  outline: none;
+  transition: border-color .18s ease, background-color .18s ease, box-shadow .18s ease;
+}
+
+.list-picker select {
+  cursor: pointer;
+}
+
+.list-picker select:focus-visible,
+.new-list-field input:focus-visible {
+  border-color: #C99BDB;
+  box-shadow: 0 0 0 3px rgba(201, 155, 219, .18);
+}
+
+.list-picker select option {
+  background: #493052;
+  color: #FFF;
+}
+
+.new-list-field {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+  padding-top: 2px;
+}
+
+.new-list-field input::placeholder {
+  color: #BDAFC2;
+  opacity: 1;
+}
+
+.list-picker .list-action-button {
+  width: 100%;
+  min-height: 45px;
+  margin-top: 2px;
+  border-radius: 13px;
+  font-size: .88rem;
+  font-weight: 700;
+}
+
+.list-picker .list-action-button:disabled {
+  cursor: not-allowed;
+  opacity: .55;
+}
+
+.lists-loading {
+  display: grid;
+  gap: 10px;
+}
+
+@media (max-width: 600px) {
+  .list-picker {
+    gap: 9px;
+  }
+
+  .list-picker select,
+  .new-list-field input {
+    min-height: 45px;
+    font-size: .86rem;
+  }
+
+  .list-picker .list-action-button {
+    min-height: 44px;
+  }
+}
+
+
+/* =========================================================
+   BYEOLBOX — selector personalizado de Mis listas
+   Sustituye el desplegable nativo para controlar también
+   el aspecto del menú abierto y sus opciones.
+   ========================================================= */
+.list-picker .list-select-wrap {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  z-index: 2;
+}
+
+.list-picker .list-select-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  box-sizing: border-box;
+  padding: 0 15px;
+  border: 1px solid rgba(226, 199, 239, .3);
+  border-radius: 14px;
+  background: #493052;
+  color: #F8F1FA;
+  font: inherit;
+  font-size: .9rem;
+  font-weight: 550;
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color .18s ease, background-color .18s ease, box-shadow .18s ease;
+}
+
+.list-picker .list-select-trigger:hover {
+  border-color: rgba(218, 183, 233, .58);
+  background: #50365A;
+}
+
+.list-picker .list-select-trigger:focus-visible {
+  outline: none;
+  border-color: #D0A7E0;
+  box-shadow: 0 0 0 3px rgba(201, 155, 219, .2);
+}
+
+.list-picker .list-select-trigger.is-open {
+  border-color: #C99BDB;
+  border-bottom-left-radius: 10px;
+  border-bottom-right-radius: 10px;
+}
+
+.list-picker .list-select-chevron {
+  flex: 0 0 9px;
+  width: 9px;
+  height: 9px;
+  margin: -4px 2px 0 0;
+  border-right: 2px solid #EADBED;
+  border-bottom: 2px solid #EADBED;
+  transform: rotate(45deg);
+  transition: transform .18s ease, margin .18s ease;
+}
+
+.list-picker .list-select-trigger.is-open .list-select-chevron {
+  margin-top: 5px;
+  transform: rotate(225deg);
+}
+
+.list-picker .list-select-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  left: 0;
+  z-index: 20;
+  display: grid;
+  gap: 3px;
+  max-height: 240px;
+  overflow-y: auto;
+  padding: 6px;
+  border: 1px solid rgba(226, 199, 239, .3);
+  border-radius: 13px;
+  background: #402747;
+  box-shadow: 0 14px 32px rgba(17, 8, 24, .38);
+  scrollbar-width: thin;
+  scrollbar-color: #9B78A8 transparent;
+}
+
+.list-picker .list-select-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 39px;
+  box-sizing: border-box;
+  padding: 9px 11px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: #F5EDF8;
+  font: inherit;
+  font-size: .86rem;
+  font-weight: 500;
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+
+.list-picker .list-select-option:hover,
+.list-picker .list-select-option:focus-visible {
+  outline: none;
+  border-color: rgba(220, 190, 233, .16);
+  background: rgba(207, 169, 222, .16);
+}
+
+.list-picker .list-select-option.is-selected {
+  background: rgba(190, 145, 207, .2);
+  color: #FFFFFF;
+  font-weight: 650;
+}
+
+.list-picker .list-option-check {
+  flex: 0 0 auto;
+  color: #E5C5F0;
+  font-size: .95rem;
+  font-weight: 700;
+}
+
+.list-picker .list-select-divider {
+  height: 1px;
+  margin: 4px 5px;
+  background: rgba(235, 213, 244, .16);
+}
+
+.list-picker .list-select-option.create-list-option {
+  color: #E5C5F0;
+  font-weight: 650;
+}
+
+.list-picker .list-select-option.create-list-option:hover,
+.list-picker .list-select-option.create-list-option:focus-visible {
+  background: rgba(190, 145, 207, .2);
+}
+
+@media (max-width: 600px) {
+  .list-picker .list-select-trigger {
+    min-height: 46px;
+    font-size: .87rem;
+  }
+
+  .list-picker .list-select-option {
+    min-height: 40px;
+    font-size: .84rem;
+  }
+}
+
+
+/* =========================================================
+   BYEOLBOX — reseñas: avatar, contenido y puntuación en columnas
+   Mantiene el diseño de las tarjetas sin afectar al selector.
+   ========================================================= */
+.community-reviews .review-list {
+  display: grid;
+  gap: 12px;
+}
+
+.community-reviews .review-card {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) max-content;
+  align-items: center;
+  column-gap: 13px;
+  row-gap: 0;
+  padding: 15px 16px;
+  border: 1px solid rgba(226, 199, 239, .2);
+  border-radius: 15px;
+  background: rgba(255, 255, 255, .075);
+  box-sizing: border-box;
+}
+
+.community-reviews .review-avatar-column {
+  grid-column: 1;
+  align-self: center;
+  justify-self: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  min-width: 44px;
+}
+
+.community-reviews .review-avatar-column .review-avatar {
+  display: block;
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  max-width: 40px;
+  aspect-ratio: 1;
+  flex: 0 0 40px;
+  margin: 0;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center;
+  box-sizing: border-box;
+}
+
+.community-reviews .review-content-column {
+  grid-column: 2;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 9px;
+}
+
+.community-reviews .review-content-column .review-author-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+}
+
+.community-reviews .review-content-column .review-author-info > a,
+.community-reviews .review-content-column .review-author-info > strong {
+  display: block;
+  line-height: 1.35;
+}
+
+.community-reviews .review-content-column .review-author-info > small {
+  display: block;
+  line-height: 1.4;
+}
+
+.community-reviews .review-content-column .review-text {
+  margin: 0;
+  color: #F7F2F9;
+  font-size: .88rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.community-reviews .review-rating-column {
+  grid-column: 3;
+  align-self: center;
+  justify-self: end;
+  min-width: max-content;
+}
+
+.community-reviews .review-rating-column .review-card-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0;
+  white-space: nowrap;
+  color: #EADFED;
+  font-size: .86rem;
+  font-weight: 600;
+}
+
+:host-context(.app-shell.dark-theme) .community-reviews .review-card {
+  border-color: rgba(226, 199, 239, .2);
+  background: rgba(255, 255, 255, .075);
+}
+
+:host-context(.app-shell.dark-theme) .community-reviews .review-content-column .review-text {
+  color: #F7F2F9;
+}
+
+@media (max-width: 600px) {
+  .community-reviews .review-card {
+    grid-template-columns: 40px minmax(0, 1fr);
+    column-gap: 11px;
+    row-gap: 9px;
+    padding: 13px;
+  }
+
+  .community-reviews .review-avatar-column {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    width: 40px;
+    min-width: 40px;
+  }
+
+  .community-reviews .review-content-column {
+    grid-column: 2;
+    grid-row: 1;
+    gap: 7px;
+  }
+
+  .community-reviews .review-rating-column {
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: start;
+  }
+
+  .community-reviews .review-content-column .review-text {
+    font-size: .84rem;
+  }
+}
+
+
+/* =========================================================
+   BYEOLBOX — reseñas: composición final en tres columnas
+   Avatar centrado | autor + fecha + opinión | cinco estrellas
+   ========================================================= */
+.community-reviews .review-card {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) max-content;
+  align-items: stretch;
+  column-gap: 14px;
+  row-gap: 0;
+  padding: 15px 16px;
+  box-sizing: border-box;
+}
+
+.community-reviews .review-avatar-column {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: stretch;
+  justify-self: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  min-width: 48px;
+}
+
+.community-reviews .review-avatar-column .review-avatar {
+  display: block;
+  width: 42px;
+  height: 42px;
+  min-width: 42px;
+  max-width: 42px;
+  aspect-ratio: 1 / 1;
+  flex: 0 0 42px;
+  margin: 0;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center;
+  box-sizing: border-box;
+}
+
+.community-reviews .review-content-column {
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 8px;
+}
+
+.community-reviews .review-content-column .review-author-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+}
+
+.community-reviews .review-content-column .review-author-info a,
+.community-reviews .review-content-column .review-author-info strong {
+  display: block;
+  line-height: 1.3;
+}
+
+.community-reviews .review-content-column .review-author-info small {
+  display: block;
+  line-height: 1.35;
+}
+
+.community-reviews .review-content-column .review-text {
+  margin: 0;
+  color: #F7F2F9;
+  font-size: .88rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.community-reviews .review-rating-column {
+  grid-column: 3;
+  grid-row: 1;
+  align-self: center;
+  justify-self: end;
+  min-width: max-content;
+}
+
+.community-reviews .review-rating-column .review-card-rating {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #EADFED;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.community-reviews .review-stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex: 0 0 auto;
+}
+
+.community-reviews .review-star {
+  position: relative;
+  display: inline-block;
+  flex: 0 0 17px;
+  width: 17px;
+  height: 17px;
+  line-height: 0;
+}
+
+.community-reviews .review-star svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 17px;
+  height: 17px;
+}
+
+.community-reviews .review-star-outline {
+  fill: transparent;
+  stroke: #E8D4F0;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+
+.community-reviews .review-star-fill {
+  fill: #DDB8EF;
+  stroke: #DDB8EF;
+  stroke-width: .8;
+  opacity: 0;
+}
+
+.community-reviews .review-star.filled .review-star-fill {
+  opacity: 1;
+}
+
+.community-reviews .review-star.half-filled .review-star-fill {
+  opacity: 1;
+  clip-path: inset(0 50% 0 0);
+}
+
+.community-reviews .review-rating-number {
+  display: inline-block;
+  color: #F7EFFA;
+  font-size: .8rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+/* En móvil se conserva la jerarquía, pero la puntuación pasa
+   debajo del autor para que el texto tenga anchura suficiente. */
+@media (max-width: 600px) {
+  .community-reviews .review-card {
+    grid-template-columns: 42px minmax(0, 1fr);
+    column-gap: 11px;
+    row-gap: 8px;
+    padding: 13px;
+  }
+
+  .community-reviews .review-avatar-column {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    width: 42px;
+    min-width: 42px;
+  }
+
+  .community-reviews .review-content-column {
+    grid-column: 2;
+    grid-row: 1;
+    gap: 7px;
+  }
+
+  .community-reviews .review-rating-column {
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: start;
+  }
+
+  .community-reviews .review-star {
+    flex-basis: 15px;
+    width: 15px;
+    height: 15px;
+  }
+
+  .community-reviews .review-star svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .community-reviews .review-content-column .review-text {
+    font-size: .84rem;
+  }
+}
+
+
+/* =========================================================
+   BYEOLBOX — Ficha: formulario + listas arriba,
+   opiniones de la comunidad a ancho completo debajo.
+   ========================================================= */
+
+.detail-page {
+  display: block;
+}
+
+.detail-top-grid {
+  display: grid;
+  /* Dos columnas equilibradas: opinión y listas con el mismo ancho. */
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: stretch;
+  gap: 20px;
+  margin-top: 20px;
+}
+
+.detail-top-grid > .detail-panel,
+.detail-list-rail {
+  min-width: 0;
+  height: 100%;
+  box-sizing: border-box;
+}
+
+.detail-list-rail .list-panel {
+  height: 100%;
+  box-sizing: border-box;
+}
+
+.detail-page > .community-reviews {
+  width: 100%;
+  min-width: 0;
+  margin-top: 20px;
+  box-sizing: border-box;
+}
+
+/* Datos de estado, país, idioma y productora integrados en el banner. */
+.hero-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 12px 0 14px;
+  padding: 0;
+}
+
+.hero-fact {
+  display: inline-flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 5px;
+  min-width: 0;
+  padding: 6px 10px;
+  border: 1px solid rgba(255, 255, 255, .2);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .1);
+}
+
+.hero-fact dt,
+.hero-fact dd {
+  margin: 0;
+}
+
+.hero-fact dt {
+  color: #E8D8EF;
+  font-size: .64rem;
+  font-weight: 750;
+  letter-spacing: .045em;
+  text-transform: uppercase;
+}
+
+.hero-fact dd {
+  color: #FFFFFF;
+  font-size: .76rem;
+  font-weight: 550;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+/* En pantallas medianas se apilan las dos tarjetas superiores.
+   Las opiniones siguen ocupando todo el ancho. */
+@media (max-width: 900px) {
+  .detail-top-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .detail-top-grid > .detail-panel {
+    height: auto;
+  }
+
+  .detail-list-rail .list-panel {
+    height: auto;
+  }
+}
+
+@media (max-width: 600px) {
+  .detail-top-grid {
+    gap: 13px;
+    margin-top: 14px;
+  }
+
+  .detail-page > .community-reviews {
+    margin-top: 14px;
+  }
+
+  .hero-facts {
+    gap: 6px;
+    margin: 10px 0 12px;
+  }
+
+  .hero-fact {
+    padding: 5px 8px;
+    border-radius: 10px;
+  }
+
+  .hero-fact dt {
+    font-size: .58rem;
+  }
+
+  .hero-fact dd {
+    font-size: .7rem;
+  }
+}
+
+
+/* =========================================================
+   BYEOLBOX — Ajuste compacto de Tu opinión y Mis listas
+   ========================================================= */
+
+@media (min-width: 901px) {
+  .detail-top-grid {
+    /* La tarjeta de opinión deja de dominar el espacio; ambas tarjetas
+       mantienen una proporción más equilibrada y la misma altura. */
+    grid-template-columns: minmax(0, 1.35fr) minmax(300px, .7fr);
+    align-items: stretch;
+  }
+}
+
+.detail-top-grid > .opinion-panel,
+.detail-list-rail .list-panel {
+  min-height: 0;
+  height: 100%;
+  box-sizing: border-box;
+}
+
+.opinion-panel {
+  gap: 8px;
+}
+
+.opinion-panel h2 {
+  margin-bottom: 3px;
+}
+
+.opinion-panel > .section-description {
+  margin: 0 0 2px;
+  line-height: 1.35;
+}
+
+.opinion-panel .review-form {
+  display: grid;
+  gap: 8px;
+}
+
+.opinion-panel .rating-label {
+  margin-bottom: -2px;
+}
+
+.opinion-panel .rating-inline {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  min-height: 31px;
+}
+
+.opinion-panel .star-rating {
+  display: inline-flex;
+  margin: 0;
+  gap: 6px;
+}
+
+.opinion-panel .rating-value {
+  display: inline-flex;
+  align-items: center;
+  margin: 0;
+  color: #EADCF0;
+  font-size: .78rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.opinion-panel .review-form > label[for="review"] {
+  margin-top: 1px;
+}
+
+.opinion-panel .review-form textarea {
+  min-height: 88px;
+  height: 88px;
+  max-height: 110px;
+  padding: 11px 13px;
+  resize: vertical;
+  line-height: 1.45;
+}
+
+.opinion-panel .review-actions {
+  margin-top: 2px;
+  gap: 10px;
+}
+
+.detail-list-rail .list-panel {
+  align-content: start;
+  gap: 12px;
+}
+
+@media (max-width: 900px) {
+  .detail-top-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .detail-top-grid > .opinion-panel,
+  .detail-list-rail .list-panel {
+    height: auto;
+    min-height: 0;
+  }
+
+  .opinion-panel .review-form textarea {
+    min-height: 100px;
+    height: 100px;
+  }
+}
+
+@media (max-width: 600px) {
+  .opinion-panel .review-form textarea {
+    min-height: 96px;
+    height: 96px;
+  }
+
+  .opinion-panel .rating-inline {
+    gap: 8px;
+  }
+}

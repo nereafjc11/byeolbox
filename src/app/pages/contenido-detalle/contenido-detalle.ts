@@ -16,7 +16,6 @@ import { SupabaseService } from '../../services/supabase.service';
 import { ListsService, UserList } from '../../services/lists.service';
 import { ProfileService, UserProfile } from '../../services/profile.service';
 import { BreadcrumbsService } from '../../layout/breadcrumbs/breadcrumbs.service';
-import { ContentDetailLayout } from '../../layout/content-detail-layout/content-detail-layout';
 
 interface Review {
   id: string;
@@ -30,7 +29,7 @@ interface Review {
 @Component({
   selector: 'app-contenido-detalle',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, ContentDetailLayout],
+  imports: [CommonModule, FormsModule, RouterLink],
   templateUrl: './contenido-detalle.html',
   styleUrl: './contenido-detalle.css'
 })
@@ -51,6 +50,8 @@ export class ContenidoDetalle implements OnInit, OnDestroy {
 
   isFavorite = false;
   selectedListId = '';
+  listMenuOpen = false;
+  readonly createListOption = '__create_new_list__';
 
   loading = true;
   reviewsLoading = false;
@@ -124,6 +125,7 @@ export class ContenidoDetalle implements OnInit, OnDestroy {
 
       this.isFavorite = false;
       this.selectedListId = '';
+      this.listMenuOpen = false;
 
       this.error = '';
       this.notice = '';
@@ -645,6 +647,39 @@ export class ContenidoDetalle implements OnInit, OnDestroy {
         this.refreshView();
       }
     }
+  }
+
+  get selectedListLabel(): string {
+    if (this.selectedListId === this.createListOption) {
+      return 'Crear una lista nueva';
+    }
+
+    return this.myLists.find(list => list.id === this.selectedListId)?.name
+      ?? 'Selecciona una lista';
+  }
+
+  toggleListMenu(): void {
+    this.listMenuOpen = !this.listMenuOpen;
+  }
+
+  onListSelectionChange(value: string): void {
+    this.selectedListId = value;
+    this.listMenuOpen = false;
+    if (value !== this.createListOption) {
+      this.newListName = '';
+    }
+    this.error = '';
+    this.notice = '';
+    this.refreshView();
+  }
+
+  async submitListAction(): Promise<void> {
+    if (this.selectedListId === this.createListOption) {
+      await this.createList();
+      return;
+    }
+
+    await this.addToList();
   }
 
   async addToList(): Promise<void> {

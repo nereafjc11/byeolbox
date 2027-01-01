@@ -24,9 +24,7 @@
     </div>
   } @else if (content) {
 
-    <app-content-detail-layout>
-        <section
-      detail-hero
+    <section
       class="detail-hero"
       [class.no-backdrop]="!backdropUrl"
       [style.backgroundImage]="backdropUrl ? 'linear-gradient(90deg, rgba(22, 13, 35, .96), rgba(22, 13, 35, .68)), url(' + backdropUrl + ')' : null">
@@ -48,6 +46,33 @@
             </div>
           }
           <p class="overview">{{ overviewSummary }}</p>
+
+          <dl class="hero-facts" aria-label="Datos principales">
+            @if (content.status) {
+              <div class="hero-fact">
+                <dt>Estado</dt>
+                <dd>{{ localizeStatus(content.status) }}</dd>
+              </div>
+            }
+            @if (content.production_countries?.length) {
+              <div class="hero-fact">
+                <dt>País</dt>
+                <dd>{{ localizeCountry(content.production_countries[0]) }}</dd>
+              </div>
+            }
+            @if (content.original_language) {
+              <div class="hero-fact">
+                <dt>Idioma</dt>
+                <dd>{{ localizeLanguage(content.original_language) }}</dd>
+              </div>
+            }
+            @if (content.production_companies?.length) {
+              <div class="hero-fact">
+                <dt>Productora</dt>
+                <dd>{{ content.production_companies[0].name }}</dd>
+              </div>
+            }
+          </dl>
           <div class="hero-action-row">
             <button type="button" class="favorite-button" [class.active]="isFavorite" [disabled]="favoriteLoading" (click)="toggleFavorite()">
               <i class="bo-heart" aria-hidden="true"></i>
@@ -64,13 +89,13 @@
       </div>
     </section>
 
-
-        <section detail-opinion class="detail-panel opinion-panel">
+<div class="detail-top-grid">
+        <section class="detail-panel opinion-panel">
 
           <h2>Tu opinión</h2>
 
           <p class="section-description">
-            Comparte con la comunidad qué te ha parecido.
+            Valora y comparte tu opinión.
           </p>
 
           <div class="review-form">
@@ -79,10 +104,11 @@
               Tu puntuación
             </label>
 
-            <div
-              class="star-rating"
-              role="group"
-              aria-label="Selecciona tu puntuación">
+            <div class="rating-inline">
+              <div
+                class="star-rating"
+                role="group"
+                aria-label="Selecciona tu puntuación">
 
               @for (star of [1, 2, 3, 4, 5]; track star) {
 
@@ -112,11 +138,12 @@
 
                 </span>
               }
-            </div>
+              </div>
 
-            <p class="rating-value">
-              {{ rating ? rating + '/5 estrellas' : 'Selecciona tu puntuación' }}
-            </p>
+              <p class="rating-value">
+                {{ rating ? rating + '/5' : 'Sin valorar' }}
+              </p>
+            </div>
 
             <label for="review">
               Tu reseña
@@ -126,9 +153,9 @@
               id="review"
               name="review"
               [(ngModel)]="reviewText"
-              rows="5"
+              rows="3"
               maxlength="3000"
-              placeholder="¿Qué te ha parecido? Puedes contar qué te ha gustado, qué destacarías o si la recomendarías...">
+              placeholder="Cuéntanos brevemente qué te ha parecido...">
             </textarea>
 
             <div class="review-actions">
@@ -162,7 +189,128 @@
           </div>
         </section>
 
-        <section detail-reviews class="detail-panel community-reviews">
+        <aside class="detail-list-rail" aria-label="Guardar en una lista">
+          <section class="detail-panel list-panel">
+
+          <h2>Mis listas</h2>
+
+          <p class="section-description">
+            Guarda esta película o serie en una de tus colecciones.
+          </p>
+
+          @if (listsLoading) {
+
+            <div class="lists-loading" role="status">
+              <span class="bb-sr-only">Cargando tus listas...</span>
+              <span class="bb-sk bb-sk-text skeleton-list-line" aria-hidden="true"></span>
+              <span class="bb-sk bb-sk-button skeleton-list-line" aria-hidden="true"></span>
+            </div>
+
+          } @else if (listsError) {
+
+            <p class="feedback error" role="alert">
+              {{ listsError }}
+            </p>
+
+            <button
+              type="button"
+              class="secondary-button full-button"
+              (click)="loadMyLists()">
+              Volver a cargar listas
+            </button>
+
+          } @else {
+
+            <div class="list-picker">
+
+              <label for="listSelect">Elige una lista</label>
+
+              <div class="list-select-wrap">
+                <button
+                  type="button"
+                  class="list-select-trigger"
+                  [class.is-open]="listMenuOpen"
+                  [attr.aria-expanded]="listMenuOpen"
+                  aria-haspopup="listbox"
+                  aria-controls="listSelectOptions"
+                  (click)="toggleListMenu()">
+                  <span>{{ selectedListLabel }}</span>
+                  <span class="list-select-chevron" aria-hidden="true"></span>
+                </button>
+
+                @if (listMenuOpen) {
+                  <div id="listSelectOptions" class="list-select-menu" role="listbox" aria-label="Tus listas">
+                    @for (list of myLists; track list.id) {
+                      <button
+                        type="button"
+                        class="list-select-option"
+                        [class.is-selected]="selectedListId === list.id"
+                        role="option"
+                        [attr.aria-selected]="selectedListId === list.id"
+                        (click)="onListSelectionChange(list.id)">
+                        <span>{{ list.name }}</span>
+                        @if (selectedListId === list.id) {
+                          <span class="list-option-check" aria-hidden="true">✓</span>
+                        }
+                      </button>
+                    }
+
+                    <div class="list-select-divider" aria-hidden="true"></div>
+
+                    <button
+                      type="button"
+                      class="list-select-option create-list-option"
+                      [class.is-selected]="selectedListId === createListOption"
+                      role="option"
+                      [attr.aria-selected]="selectedListId === createListOption"
+                      (click)="onListSelectionChange(createListOption)">
+                      <span>＋ Crear una lista nueva</span>
+                    </button>
+                  </div>
+                }
+              </div>
+
+              @if (selectedListId === createListOption) {
+                <div class="new-list-field">
+                  <label for="newList">Nombre de la nueva lista</label>
+                  <input
+                    id="newList"
+                    name="newList"
+                    type="text"
+                    [(ngModel)]="newListName"
+                    maxlength="80"
+                    autocomplete="off"
+                    placeholder="Ej. Películas para ver">
+                </div>
+              }
+
+              <button
+                type="button"
+                class="primary-button list-action-button"
+                [disabled]="addingToList || creatingList || !selectedListId || (selectedListId === createListOption && !newListName.trim())"
+                (click)="submitListAction()">
+
+                @if (addingToList) {
+                  Añadiendo...
+                } @else if (creatingList) {
+                  Creando lista...
+                } @else if (selectedListId === createListOption) {
+                  Crear lista y añadir
+                } @else {
+                  Añadir a la lista
+                }
+
+              </button>
+
+            </div>
+
+          }
+
+        </section>
+        </aside>
+      </div>
+
+      <section class="detail-panel community-reviews">
 
           <div class="section-heading">
 
@@ -214,8 +362,7 @@
 
                 <article class="review-card">
 
-                  <div class="review-author">
-
+                  <div class="review-avatar-column">
                     @if (review.profile?.avatar_url) {
                       <img
                         class="review-avatar"
@@ -226,7 +373,9 @@
                         {{ getReviewInitials(review) }}
                       </span>
                     }
+                  </div>
 
+                  <div class="review-content-column">
                     <div class="review-author-info">
                       @if (review.profile?.id) {
                         <a [routerLink]="['/profile', review.profile?.id]" [state]="{ breadcrumbParent: { label: title, url: '/contenido/' + type + '/' + contentId } }"><strong>{{ getReviewAuthor(review) }}</strong></a>
@@ -236,13 +385,31 @@
                       <small>{{ getReviewDate(review.created_at) }}</small>
                     </div>
 
-                    <span class="review-card-rating"><i class="bo-star" aria-hidden="true"></i> {{ review.rating }}/5</span>
-
+                    @if (review.review_text) {
+                      <p class="review-text">{{ review.review_text }}</p>
+                    }
                   </div>
 
-                  @if (review.review_text) {
-                    <p>{{ review.review_text }}</p>
-                  }
+                  <div class="review-rating-column">
+                    <span class="review-card-rating" [attr.aria-label]="review.rating + ' de 5 estrellas'">
+                      <span class="review-stars" aria-hidden="true">
+                        @for (star of [1, 2, 3, 4, 5]; track star) {
+                          <span
+                            class="review-star"
+                            [class.filled]="review.rating >= star"
+                            [class.half-filled]="review.rating >= star - 0.5 && review.rating < star">
+                            <svg class="review-star-outline" viewBox="0 0 24 24" focusable="false">
+                              <path d="M12 2L9.35 8.36L2.49 8.91L7.72 13.39L6.12 20.09L12 16.5L17.88 20.09L16.28 13.39L21.51 8.91L14.65 8.36Z"></path>
+                            </svg>
+                            <svg class="review-star-fill" viewBox="0 0 24 24" focusable="false">
+                              <path d="M12 2L9.35 8.36L2.49 8.91L7.72 13.39L6.12 20.09L12 16.5L17.88 20.09L16.28 13.39L21.51 8.91L14.65 8.36Z"></path>
+                            </svg>
+                          </span>
+                        }
+                      </span>
+                      <span class="review-rating-number">{{ review.rating }}/5</span>
+                    </span>
+                  </div>
 
                 </article>
               }
@@ -251,132 +418,6 @@
           }
 
         </section>
-
-        <section detail-lists class="detail-panel list-panel">
-
-          <h2>Mis listas</h2>
-
-          <p class="section-description">
-            Guarda esta película o serie en una de tus colecciones.
-          </p>
-
-          @if (listsLoading) {
-
-            <div role="status">
-              <span class="bb-sr-only">Cargando tus listas...</span>
-              <div aria-hidden="true">
-                <span class="bb-sk bb-sk-text skeleton-list-line"></span>
-                <span class="bb-sk bb-sk-button skeleton-list-line"></span>
-              </div>
-            </div>
-
-          } @else if (listsError) {
-
-            <p class="feedback error" role="alert">
-              {{ listsError }}
-            </p>
-
-            <button
-              type="button"
-              class="secondary-button full-button"
-              (click)="loadMyLists()">
-
-              Volver a cargar listas
-
-            </button>
-
-          } @else if (myLists.length > 0) {
-
-            <div class="list-action-row">
-              <label for="listSelect">Elige una lista</label>
-
-              <select
-                id="listSelect"
-                name="listSelect"
-                [(ngModel)]="selectedListId">
-
-              <option value="">
-                Selecciona una lista
-              </option>
-
-              @for (list of myLists; track list.id) {
-                <option [value]="list.id">
-                  {{ list.name }}
-                </option>
-              }
-
-              </select>
-
-              <button
-                type="button"
-                class="primary-button list-action-button"
-                [disabled]="addingToList || !selectedListId"
-                (click)="addToList()">
-
-              {{ addingToList ? 'Añadiendo...' : 'Añadir a la lista' }}
-
-              </button>
-            </div>
-
-          } @else {
-
-            <p class="empty-state">
-              Todavía no tienes listas creadas.
-            </p>
-
-          }
-
-          <div class="new-list">
-
-            <label for="newList">
-              Crear una lista nueva
-            </label>
-
-            <div class="new-list-row">
-              <input
-                id="newList"
-                name="newList"
-                type="text"
-                [(ngModel)]="newListName"
-                maxlength="80"
-                placeholder="Ej. Películas para ver">
-
-              <button
-                type="button"
-                class="secondary-button list-action-button"
-                [disabled]="creatingList || !newListName.trim()"
-                (click)="createList()">
-
-              {{ creatingList ? 'Creando...' : 'Crear lista y añadir' }}
-
-              </button>
-            </div>
-
-          </div>
-
-        </section>
-
-        <section detail-info class="detail-panel facts-panel info-panel">
-
-          <h2>Información</h2>
-          @if (content.overview) {
-            <div class="detail-synopsis">
-              <h3>Sinopsis</h3>
-              <p>{{ content.overview }}</p>
-            </div>
-          }
-          <dl class="facts-grid">
-            @if (content.status) { <div><dt>Estado</dt><dd>{{ localizeStatus(content.status) }}</dd></div> }
-            @if (content.production_countries?.length) { <div><dt>País</dt><dd>{{ localizeCountry(content.production_countries[0]) }}</dd></div> }
-            @if (content.number_of_seasons) { <div><dt>Temporadas</dt><dd>{{ content.number_of_seasons }}</dd></div> }
-            @if (content.number_of_episodes) { <div><dt>Episodios</dt><dd>{{ content.number_of_episodes }}</dd></div> }
-            @if (content.original_language) { <div><dt>Idioma original</dt><dd>{{ localizeLanguage(content.original_language) }}</dd></div> }
-            @if (content.networks?.length) { <div><dt>Cadena</dt><dd>{{ content.networks[0].name }}</dd></div> }
-            @if (content.production_companies?.length) { <div><dt>Productora</dt><dd>{{ content.production_companies[0].name }}</dd></div> }
-          </dl>
-
-        </section>
-    </app-content-detail-layout>
 
     @if (notice) {
       <p class="feedback success" role="status">
