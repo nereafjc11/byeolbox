@@ -1,9 +1,5 @@
 <section class="identity-card">
-  <div class="identity-cover" [style.background-image]="coverUrl ? 'url(\'' + coverUrl + '\')' : null">
-    <span class="identity-cover-decoration identity-decoration-one"></span>
-    <span class="identity-cover-decoration identity-decoration-two"></span>
-    <span class="identity-cover-heart bo-heart" aria-hidden="true"></span>
-  </div>
+  <div class="identity-cover" [style.background-image]="coverUrl ? 'url(\'' + coverUrl + '\')' : null"></div>
   <div class="identity-main">
     <div class="identity-avatar">
       <img *ngIf="avatarUrl" [src]="avatarUrl" [alt]="'Imagen de ' + title" (error)="avatarUrl = null">

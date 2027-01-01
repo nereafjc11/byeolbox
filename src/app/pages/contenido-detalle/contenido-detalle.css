@@ -41,14 +41,6 @@
   letter-spacing: -.03em;
 }
 
-/* --- Panel de información con facts-grid --- */
-
-.info-panel .facts-grid {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  margin: 0;
-}
-
 /* --- Lista --- */
 
 .list-panel {
@@ -96,23 +88,27 @@
   }
 }
 
-/* Móvil */
+/* Móvil: composición apilada (póster arriba, información abajo) para
+   que título, sinopsis y metadatos usen el ancho disponible. */
 @media (max-width: 600px) {
   .detail-page {
-    width: calc(100% - 22px);
+    width: 100%;
     padding: 13px 0 25px;
   }
 
   .hero-content {
-    grid-template-columns: 100px minmax(0, 1fr);
-    gap: 13px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
     padding: 14px;
   }
 
   .poster {
-    width: 100px;
-    height: 150px;
-    border-radius: 9px;
+    width: 120px;
+    height: auto;
+    max-height: 190px;
+    aspect-ratio: 2 / 3;
+    border-radius: 14px;
+    box-shadow: 0 18px 38px rgba(0, 0, 0, .3);
   }
 
   .hero-copy h1 {
@@ -172,19 +168,9 @@
   }
 }
 
-/* Móvil muy estrecho */
+/* Móvil muy estrecho: la composición apilada del 600px se mantiene;
+   solo se ajustan tipografías y espaciados menores. */
 @media (max-width: 390px) {
-  .hero-content {
-    grid-template-columns: 83px minmax(0, 1fr);
-    gap: 11px;
-    padding: 12px;
-  }
-
-  .poster {
-    width: 83px;
-    height: 125px;
-  }
-
   .hero-copy h1 {
     font-size: 1.2rem;
   }
@@ -248,22 +234,26 @@
   box-shadow: 0 20px 54px rgba(29, 17, 38, .2);
 }
 
-/* >=1100px hero: poster column capped at 200px, copy takes the rest. */
-.hero-content {
-  grid-template-columns: minmax(170px, 200px) minmax(0, 1fr);
-  align-items: center;
-  gap: clamp(20px, 2.8vw, 36px);
-  min-height: 0;
-  padding: clamp(20px, 2.4vw, 30px);
-}
+/* >=1100px hero: poster column capped at 200px, copy takes the rest.
+   Sección (min-width) para que no sobrescriba las reglas de media
+   query del layout responsive en móvil. */
+@media (min-width: 1100px) {
+  .hero-content {
+    grid-template-columns: minmax(170px, 200px) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(20px, 2.8vw, 36px);
+    min-height: 0;
+    padding: clamp(20px, 2.4vw, 30px);
+  }
 
-.poster {
-  width: 100%;
-  height: auto;
-  aspect-ratio: 2 / 3;
-  max-height: 300px;
-  border-radius: 14px;
-  box-shadow: 0 18px 38px rgba(0, 0, 0, .3);
+  .poster {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 2 / 3;
+    max-height: 300px;
+    border-radius: 14px;
+    box-shadow: 0 18px 38px rgba(0, 0, 0, .3);
+  }
 }
 
 /* No max-width on the title: it uses the full copy width. */
@@ -369,23 +359,6 @@
 .review-form textarea {
   min-height: 140px;
   border-radius: 14px;
-}
-
-/* Facts grid dt/dd already in shared, pero podemos ajustar aquí si necesario */
-.info-panel .facts-grid dt {
-  color: #716577;
-  font-size: .68rem;
-  font-weight: 800;
-  letter-spacing: .07em;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-.info-panel .facts-grid dd {
-  overflow-wrap: anywhere;
-  color: #392d42;
-  font-size: .92rem;
-  line-height: 1.4;
 }
 
 /* Dark theme — reglas residuales fuera del bloque superior.

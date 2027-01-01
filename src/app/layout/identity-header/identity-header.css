@@ -31,34 +31,7 @@
   background-size: cover;
 }
 
-.identity-cover-decoration {
-  position: absolute;
-  border: 1px solid #fff8;
-  border-radius: 50%;
-  pointer-events: none;
-}
-
-.identity-decoration-one {
-  width: 230px;
-  height: 230px;
-  right: 9%;
-  top: -125px;
-}
-
-.identity-decoration-two {
-  width: 150px;
-  height: 150px;
-  right: 23%;
-  bottom: -110px;
-}
-
-.identity-cover-heart {
-  position: absolute;
-  right: 28px;
-  bottom: 15px;
-  color: #fff9;
-  font-size: 42px;
-}
+/* The decorative circle/heart overlay was removed from the cover. */
 
 /* Avatar + copy + actions row */
 

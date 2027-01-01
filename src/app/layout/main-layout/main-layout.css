@@ -567,7 +567,7 @@
   align-items: center;
   column-gap: clamp(12px, 1.6vw, 22px);
   min-height: 64px;
-  padding: 10px clamp(18px, 2.2vw, 32px);
+  padding: 10px clamp(12px, 2.2vw, 32px);
   background: rgba(255, 252, 255, .88);
   border-bottom: 1px solid var(--bb-line);
   backdrop-filter: blur(18px);
@@ -919,7 +919,7 @@
      altura real de la bottom-nav (--bb-bottom-nav-height = barra +
      safe-area inset, definido en :host) para que el final del contenido
      nunca quede oculto tras la barra fija ni tras la zona de gestos. */
-  padding: 22px clamp(20px, 2.4vw, 34px) calc(28px + var(--bb-bottom-nav-height, 64px));
+  padding: 22px clamp(12px, 2.4vw, 34px) calc(28px + var(--bb-bottom-nav-height, 64px));
 }
 
 /* En escritorio la bottom-nav está oculta: se conserva un respiro inferior normal. */

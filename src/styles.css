@@ -16,6 +16,38 @@ body {
   padding: 0;
 }
 
+/* iOS Safari amplía la página automáticamente al enfocar un campo
+   cuyo tamaño de fuente es inferior a 16px. En móvil, ningún campo
+   editable (input, select, textarea) puede estar por debajo de 16px.
+   El !important es necesario porque varios componentes definen sus
+   propias reglas de font-size sobre los mismos controles. */
+@media (max-width: 767px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* Enlaces: Byeolbox identity instead of the browser default
+   (blue + underline). Links keep their semantics; hover/focus
+   states are preserved. Components with their own link styles
+   (nav, breadcrumbs, cards, etc.) keep overriding this baseline. */
+a {
+  color: #7A4F8A;
+  text-decoration: none;
+}
+
+a:hover {
+  color: #3B1E4A;
+  text-decoration: underline;
+}
+
+a:focus-visible {
+  outline: 2px solid #A87BB5;
+  outline-offset: 2px;
+}
+
 body {
   overflow-x: hidden;
 }
@@ -181,19 +213,13 @@ body {
   }
 }
 
+/* Mobile: stacked composition (poster first, then the copy) so the
+   title, synopsis and metadata get the full available width. */
 @media (max-width: 600px) {
   .hero-content {
-    grid-template-columns: 100px minmax(0, 1fr);
-    gap: 13px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
     padding: 14px;
-  }
-}
-
-@media (max-width: 390px) {
-  .hero-content {
-    grid-template-columns: 83px minmax(0, 1fr);
-    gap: 11px;
-    padding: 12px;
   }
 }
 
@@ -217,16 +243,10 @@ body {
 
 @media (max-width: 600px) {
   .poster {
-    width: 100px;
-    height: 150px;
-    border-radius: 9px;
-  }
-}
-
-@media (max-width: 390px) {
-  .poster {
-    width: 83px;
-    height: 125px;
+    width: 120px;
+    height: auto;
+    max-height: 190px;
+    aspect-ratio: 2 / 3;
   }
 }
 
@@ -587,6 +607,30 @@ button:disabled {
   -webkit-text-fill-color: transparent;
 }
 
+/* Estrella sólida (overlay SVG). La fuente IcoMoon no incluye una
+   variante de estrella rellena, así que se superpone un SVG sólido
+   cuando la puntuación lo requiere (relleno completo o media). */
+.star-solid {
+  display: none;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 1em;
+  height: 1em;
+  transform: translate(-50%, -50%);
+}
+
+.star-button.filled .star-solid,
+.star-button.half-filled .star-solid,
+.star-button:not(:disabled):hover .star-solid {
+  display: block;
+}
+
+/* Medias estrellas: solo la mitad izquierda queda rellena. */
+.star-button.half-filled .star-solid {
+  clip-path: inset(0 50% 0 0);
+}
+
 .star-button:focus-visible {
   outline: 2px solid #a47abb;
   outline-offset: 3px;
@@ -713,6 +757,12 @@ button:disabled {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
   margin: 0;
+  min-width: 0;
+  /* Alturas naturales: no se estiran las celdas a la altura de la fila. */
+  align-items: start;
+}
+
+.facts-grid > div {
   min-width: 0;
 }
 
@@ -885,20 +935,21 @@ button:disabled {
 
 @media (max-width: 600px) {
   .detail-page {
-    width: calc(100% - 22px);
+    width: 100%;
     padding: 13px 0 25px;
   }
 
   .hero-content {
-    grid-template-columns: 100px minmax(0, 1fr);
-    gap: 13px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
     padding: 14px;
   }
 
   .poster {
-    width: 100px;
-    height: 150px;
-    border-radius: 9px;
+    width: 120px;
+    height: auto;
+    max-height: 190px;
+    aspect-ratio: 2 / 3;
   }
 
   .hero-copy h1 {
@@ -958,20 +1009,10 @@ button:disabled {
   }
 }
 
-/* Móvil muy estrecho */
+/* Móvil muy estrecho: la composición apilada del 600px se mantiene;
+   solo se ajustan tipografías y espaciados menores. */
 
 @media (max-width: 390px) {
-  .hero-content {
-    grid-template-columns: 83px minmax(0, 1fr);
-    gap: 11px;
-    padding: 12px;
-  }
-
-  .poster {
-    width: 83px;
-    height: 125px;
-  }
-
   .hero-copy h1 {
     font-size: 1.2rem;
   }
