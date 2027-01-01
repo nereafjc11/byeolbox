@@ -1816,28 +1816,28 @@ to {
 .activity-partial-error p { margin: 0; }
 .activity-partial-error .explore-button { flex: 0 0 auto; padding: 8px 13px; font-size: 11px; }
 
-.app-shell.dark-theme .profile-post-card,
-.app-shell.dark-theme .profile-list-card {
+:host-context(.app-shell.dark-theme) .profile-post-card,
+:host-context(.app-shell.dark-theme) .profile-list-card {
   border-color: #604d67;
   background: #523b5a;
 }
 
-.app-shell.dark-theme .profile-post-copy,
-.app-shell.dark-theme .profile-list-card > p,
-.app-shell.dark-theme .profile-activity-counts {
+:host-context(.app-shell.dark-theme) .profile-post-copy,
+:host-context(.app-shell.dark-theme) .profile-list-card > p,
+:host-context(.app-shell.dark-theme) .profile-activity-counts {
   color: #d3c7d8;
 }
 
-.app-shell.dark-theme .profile-list-card h3,
-.app-shell.dark-theme .profile-favorite {
+:host-context(.app-shell.dark-theme) .profile-list-card h3,
+:host-context(.app-shell.dark-theme) .profile-favorite {
   color: #f0e7f2;
 }
 
-.app-shell.dark-theme .profile-activity-counts {
+:host-context(.app-shell.dark-theme) .profile-activity-counts {
   border-color: #68566f;
 }
 
-.app-shell.dark-theme .activity-partial-error {
+:host-context(.app-shell.dark-theme) .activity-partial-error {
   border-color: #805267;
   background: #613b50;
   color: #ffd5e1;

@@ -503,3 +503,52 @@ h1 .bo-heart {
 .favorite-card.skeleton .poster-placeholder {
   background: #e5d9f0;
 }
+
+/* =========================================================
+   MODO OSCURO — FAVORITOS
+   El tema se activa en .app-shell.dark-theme (MainLayout);
+   con encapsulación emulada hace falta :host-context porque
+   .app-shell pertenece a MainLayout y no acepta el atributo
+   de scope de este componente. Solo color/contraste: ninguna
+   propiedad de layout cambia entre temas.
+   ========================================================= */
+
+/* Raíz y cabecera */
+:host-context(.app-shell.dark-theme) .favorites-page { color-scheme: dark; color: var(--bb-ink); }
+:host-context(.app-shell.dark-theme) .eyebrow { color: var(--bb-mauve); }
+:host-context(.app-shell.dark-theme) h1 { color: var(--bb-ink); }
+:host-context(.app-shell.dark-theme) h1 .bo-heart { color: var(--bb-mauve); }
+:host-context(.app-shell.dark-theme) .page-heading p { color: #D0C0D8; }
+:host-context(.app-shell.dark-theme) .total-count { background: rgba(165, 124, 184, .20); color: #E4D8E9; }
+
+/* Tarjetas de favoritos */
+:host-context(.app-shell.dark-theme) .favorite-card {
+  border-color: rgba(255, 255, 255, .10);
+  background: #3D2244;
+  box-shadow: 0 5px 18px rgba(15, 7, 19, .30);
+}
+:host-context(.app-shell.dark-theme) .poster-button { background: var(--bb-bg); }
+:host-context(.app-shell.dark-theme) .poster-placeholder { color: var(--bb-mauve); }
+:host-context(.app-shell.dark-theme) .title-button { color: #F4ECF7; }
+:host-context(.app-shell.dark-theme) .title-button:hover { color: var(--bb-mauve); }
+:host-context(.app-shell.dark-theme) .meta { color: var(--bb-mauve-muted); }
+:host-context(.app-shell.dark-theme) .card-copy p { color: #C3B2CC; }
+:host-context(.app-shell.dark-theme) .remove-button {
+  border-color: rgba(255, 255, 255, .12);
+  background: rgba(255, 255, 255, .05);
+  color: #E4D8E9;
+}
+:host-context(.app-shell.dark-theme) .remove-button:hover:not(:disabled) { background: rgba(165, 124, 184, .22); }
+
+/* Estados vacíos, carga y error */
+:host-context(.app-shell.dark-theme) .empty-state,
+:host-context(.app-shell.dark-theme) .state-card {
+  border-color: rgba(208, 181, 218, .35);
+  background: rgba(61, 34, 68, .55);
+}
+:host-context(.app-shell.dark-theme) .empty-state h2 { color: var(--bb-ink); }
+:host-context(.app-shell.dark-theme) .empty-state p,
+:host-context(.app-shell.dark-theme) .state-card p { color: var(--bb-mauve-muted); }
+:host-context(.app-shell.dark-theme) .empty-icon { color: var(--bb-mauve); }
+:host-context(.app-shell.dark-theme) .error-state p { color: #FFB3C0; }
+:host-context(.app-shell.dark-theme) .loader { border-color: rgba(255, 255, 255, .16); border-top-color: var(--bb-purple); }

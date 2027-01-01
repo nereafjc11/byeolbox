@@ -190,6 +190,14 @@
   font-size: 15px;
 }
 
+/* La etiqueta nunca desborda su celda: si no cabe, se recorta con puntos. */
+.bb-feed-tabs .bb-tab-label {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .bb-feed-tabs button.active {
   color: #fff;
   background: #704080;
@@ -215,7 +223,6 @@
     border-radius: 2px;
   }
   .bb-feed-tabs button {
-    flex: 0 0 auto;
     white-space: nowrap;
     padding: 8px 12px;
     font-size: 12px;
@@ -225,13 +232,8 @@
 /* Small mobile: single row with visible icons/labels */
 @media (max-width: 680px) {
   .bb-feed-tabs {
-    grid-template-columns: auto;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 2px;
-  }
-  .bb-feed-tabs button {
-    flex: 1 1 calc(25% - 2px);
-    font-size: 11px;
-    padding: 6px 4px;
   }
   .bb-feed-tabs button span {
     display: inline;
@@ -254,15 +256,19 @@
 }
 
 /* --- Dark theme overrides for tabs --- */
-.app-shell.dark-theme .bb-feed-tabs button {
+:host-context(.app-shell.dark-theme) .bb-feed-tabs button {
   color: #E4D8E9 !important;
 }
-.app-shell.dark-theme .bb-feed-tabs button.active {
+:host-context(.app-shell.dark-theme) .bb-feed-tabs button.active {
   color: #F7F2F9 !important;
   background: #A57CB8 !important;
 }
-.app-shell.dark-theme .bb-feed-tabs button:hover:not(.active) {
+:host-context(.app-shell.dark-theme) .bb-feed-tabs button:hover:not(.active) {
   color: #D0B5DA !important;
+  background: rgba(165, 124, 184, .2);
+}
+:host-context(.app-shell.dark-theme) .bb-post-actions button:hover {
+  background: rgba(165, 124, 184, .15);
 }
 
 .bb-post-list {
@@ -285,7 +291,7 @@
   outline-offset: 3px;
 }
 
-.app-shell.dark-theme .bb-post-card.post-review[role="link"]:focus-visible {
+:host-context(.app-shell.dark-theme) .bb-post-card.post-review[role="link"]:focus-visible {
   outline-color: #e2c6ec;
 }
 
@@ -623,6 +629,16 @@
   font-size: 13px;
 }
 
+.bb-feed-status {
+  margin-bottom: 12px;
+  padding: 12px;
+  border: 1px solid #cfe3d5;
+  border-radius: 12px;
+  color: #2f6b45;
+  background: #f2faf5;
+  font-size: 13px;
+}
+
 .bb-home-rail {
   display: grid;
   gap: 14px;
@@ -894,12 +910,12 @@ input:focus-visible {
     background: #f0e8f3;
   }
 
-  .app-shell.dark-theme .bb-review-target:hover,
-  .app-shell.dark-theme .bb-shared-content:hover {
+  :host-context(.app-shell.dark-theme) .bb-review-target:hover,
+  :host-context(.app-shell.dark-theme) .bb-shared-content:hover {
     background-color: #543e5b;
   }
 
-  .app-shell.dark-theme .bb-post-card:hover {
+  :host-context(.app-shell.dark-theme) .bb-post-card:hover {
     border-color: #b898bc;
     background-color: var(--surface);
     box-shadow: 0 7px 22px rgb(0 0 0 / 16%);
@@ -912,7 +928,7 @@ input:focus-visible {
   transform: translateY(0);
 }
 
-.app-shell.dark-theme .bb-post-card:active {
+:host-context(.app-shell.dark-theme) .bb-post-card:active {
   background-color: #4e3a55;
 }
 
@@ -991,9 +1007,13 @@ button:active:not(:disabled) {
   }
 
   .bb-feed-tabs button {
-    flex-direction: column;
-    gap: 4px;
+    gap: 2px;
+    padding: 7px 2px;
     font-size: 10px;
+  }
+
+  .bb-feed-tabs button span {
+    font-size: clamp(9px, 2.6vw, 11px);
   }
 
   .bb-post-actions {
@@ -1015,7 +1035,7 @@ button:active:not(:disabled) {
   }
 }
 
-.app-shell.dark-theme .bb-home {
+:host-context(.app-shell.dark-theme) .bb-home {
   --ink: #f2eaf5;
   --muted: #c6b8cd;
   --line: #604d67;
@@ -1023,138 +1043,144 @@ button:active:not(:disabled) {
   color: #f2eaf5;
 }
 
-.app-shell.dark-theme .bb-page-heading h1,
-.app-shell.dark-theme .bb-post-author strong,
-.app-shell.dark-theme .bb-rail-heading h2,
-.app-shell.dark-theme .bb-empty-feed h3 {
+:host-context(.app-shell.dark-theme) .bb-page-heading h1,
+:host-context(.app-shell.dark-theme) .bb-post-author strong,
+:host-context(.app-shell.dark-theme) .bb-rail-heading h2,
+:host-context(.app-shell.dark-theme) .bb-empty-feed h3 {
   color: #f2eaf5;
 }
 
-.app-shell.dark-theme .bb-page-heading p,
-.app-shell.dark-theme .bb-post-author span,
-.app-shell.dark-theme .bb-post-copy,
-.app-shell.dark-theme .bb-review-content p,
-.app-shell.dark-theme .bb-rail-subtitle,
-.app-shell.dark-theme .bb-rail-empty,
-.app-shell.dark-theme .bb-rail-promo p {
+:host-context(.app-shell.dark-theme) .bb-page-heading p,
+:host-context(.app-shell.dark-theme) .bb-post-author span,
+:host-context(.app-shell.dark-theme) .bb-post-copy,
+:host-context(.app-shell.dark-theme) .bb-review-content p,
+:host-context(.app-shell.dark-theme) .bb-rail-subtitle,
+:host-context(.app-shell.dark-theme) .bb-rail-empty,
+:host-context(.app-shell.dark-theme) .bb-rail-promo p {
   color: #d3c7d8;
 }
 
-.app-shell.dark-theme .bb-online,
-.app-shell.dark-theme .bb-feed-tabs button,
-.app-shell.dark-theme .bb-post-actions button {
+:host-context(.app-shell.dark-theme) .bb-online,
+:host-context(.app-shell.dark-theme) .bb-feed-tabs button,
+:host-context(.app-shell.dark-theme) .bb-post-actions button {
   color: #e8ddeb;
 }
 
-.app-shell.dark-theme .bb-post-type,
-.app-shell.dark-theme .bb-rail-icon {
+:host-context(.app-shell.dark-theme) .bb-post-type,
+:host-context(.app-shell.dark-theme) .bb-rail-icon {
   color: #e1c9e8;
   background: #63496c;
 }
 
-.app-shell.dark-theme .bb-post-copy,
-.app-shell.dark-theme .bb-review-content strong,
-.app-shell.dark-theme .bb-home-discovery strong,
-.app-shell.dark-theme .bb-person>a {
+:host-context(.app-shell.dark-theme) .bb-post-copy,
+:host-context(.app-shell.dark-theme) .bb-review-content strong,
+:host-context(.app-shell.dark-theme) .bb-home-discovery strong,
+:host-context(.app-shell.dark-theme) .bb-person>a {
   color: #f0e7f2;
 }
 
-.app-shell.dark-theme .bb-shared-content,
-.app-shell.dark-theme .bb-comments,
-.app-shell.dark-theme .bb-interest-list a,
-.app-shell.dark-theme .bb-home-discovery,
-.app-shell.dark-theme .bb-person button {
+:host-context(.app-shell.dark-theme) .bb-shared-content,
+:host-context(.app-shell.dark-theme) .bb-comments,
+:host-context(.app-shell.dark-theme) .bb-interest-list a,
+:host-context(.app-shell.dark-theme) .bb-home-discovery,
+:host-context(.app-shell.dark-theme) .bb-person button {
   color: #e9deec;
   background: #493451;
   border-color: #695673;
 }
 
-.app-shell.dark-theme .bb-shared-content small,
-.app-shell.dark-theme .bb-home-discovery small,
-.app-shell.dark-theme .bb-comment p,
-.app-shell.dark-theme .bb-no-comments {
+:host-context(.app-shell.dark-theme) .bb-shared-content small,
+:host-context(.app-shell.dark-theme) .bb-home-discovery small,
+:host-context(.app-shell.dark-theme) .bb-comment p,
+:host-context(.app-shell.dark-theme) .bb-no-comments {
   color: #cbbdd1;
 }
 
-.app-shell.dark-theme .bb-comment strong {
+:host-context(.app-shell.dark-theme) .bb-comment strong {
   color: #f0e7f2;
 }
 
-.app-shell.dark-theme .bb-interest-list a span:last-child,
-.app-shell.dark-theme .bb-home-discovery>i:last-child {
+:host-context(.app-shell.dark-theme) .bb-interest-list a span:last-child,
+:host-context(.app-shell.dark-theme) .bb-home-discovery>i:last-child {
   color: #cbbdd1;
 }
 
-.app-shell.dark-theme .bb-comment-form input {
+:host-context(.app-shell.dark-theme) .bb-comment-form input {
   color: #f2eaf5;
   background: #493451;
   border-color: #76647e;
 }
 
-.app-shell.dark-theme .bb-rail-promo {
+:host-context(.app-shell.dark-theme) .bb-rail-promo {
   color: #f2eaf5;
   background: #594260;
   border-color: #6b5472;
 }
 
-.app-shell.dark-theme .bb-empty-feed {
+:host-context(.app-shell.dark-theme) .bb-empty-feed {
   color: #d3c7d8;
 }
 
-.app-shell.dark-theme .bb-feed-error {
+:host-context(.app-shell.dark-theme) .bb-feed-error {
   color: #ffd5e1;
   background: #613b50;
   border-color: #805267;
 }
 
-.app-shell.dark-theme .bb-post-actions {
+:host-context(.app-shell.dark-theme) .bb-feed-status {
+  color: #c9ecda;
+  background: #2c4a3a;
+  border-color: #466b57;
+}
+
+:host-context(.app-shell.dark-theme) .bb-post-actions {
   border-top-color: #68566f;
 }
 
-.app-shell.dark-theme .bb-composer textarea {
+:host-context(.app-shell.dark-theme) .bb-composer textarea {
   color: #f2eaf5;
 }
 
-.app-shell.dark-theme .bb-composer-main label,
-.app-shell.dark-theme .bb-character-count {
+:host-context(.app-shell.dark-theme) .bb-composer-main label,
+:host-context(.app-shell.dark-theme) .bb-character-count {
   color: #d3c7d8;
 }
 
-.app-shell.dark-theme .bb-feed-tabs button.active {
+:host-context(.app-shell.dark-theme) .bb-feed-tabs button.active {
   color: #fff;
   background: #80558d;
 }
 
-.app-shell.dark-theme .bb-home-discovery:hover {
+:host-context(.app-shell.dark-theme) .bb-home-discovery:hover {
   background: #60466a;
 }
 
-.app-shell.dark-theme .bb-rating {
+:host-context(.app-shell.dark-theme) .bb-rating {
   color: #e2d5e8;
 }
 
-.app-shell.dark-theme .bb-rating .bo-star {
+:host-context(.app-shell.dark-theme) .bb-rating .bo-star {
   color: #e2b9d8;
 }
 
-.app-shell.dark-theme .bb-empty-feed a,
-.app-shell.dark-theme .bb-rail-heading>a {
+:host-context(.app-shell.dark-theme) .bb-empty-feed a,
+:host-context(.app-shell.dark-theme) .bb-rail-heading>a {
   color: #e2c6ec;
 }
 
-.app-shell.dark-theme .bb-composer textarea::placeholder,
-.app-shell.dark-theme .bb-comment-form input::placeholder {
+:host-context(.app-shell.dark-theme) .bb-composer textarea::placeholder,
+:host-context(.app-shell.dark-theme) .bb-comment-form input::placeholder {
   color: #cbbdd1;
   opacity: 1;
 }
 
-.app-shell.dark-theme .bb-review-placeholder {
+:host-context(.app-shell.dark-theme) .bb-review-placeholder {
   background: #60466a;
   color: #e2c6ec;
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .app-shell.dark-theme .bb-person button:hover:not(:disabled) {
+  :host-context(.app-shell.dark-theme) .bb-person button:hover:not(:disabled) {
     color: #f2eaf5;
     background: #60466a;
     border-color: #806b89;
@@ -1439,34 +1465,34 @@ input:focus-visible {
   outline-color: #7a4f8a;
 }
 
-.app-shell.dark-theme .bb-home {
+:host-context(.app-shell.dark-theme) .bb-home {
   --ink: #f2eaf5;
   --line: #604d67;
   --surface: #523b5a;
 }
 
-.app-shell.dark-theme .bb-post-card {
+:host-context(.app-shell.dark-theme) .bb-post-card {
   box-shadow: 0 8px 24px rgb(0 0 0 / 12%);
 }
 
-.app-shell.dark-theme .post-review .bb-rating {
+:host-context(.app-shell.dark-theme) .post-review .bb-rating {
   color: #e2d5e8;
   background: #493451;
 }
 
-.app-shell.dark-theme .bb-list-story {
+:host-context(.app-shell.dark-theme) .bb-list-story {
   background: linear-gradient(110deg, #493451, #523b5a);
 }
 
-.app-shell.dark-theme .bb-person {
+:host-context(.app-shell.dark-theme) .bb-person {
   background: #493451;
 }
 
-.app-shell.dark-theme .bb-person img {
+:host-context(.app-shell.dark-theme) .bb-person img {
   box-shadow: 0 0 0 4px #60466a;
 }
 
-.app-shell.dark-theme .bb-home-discovery {
+:host-context(.app-shell.dark-theme) .bb-home-discovery {
   background: #493451;
 }
 
@@ -1575,10 +1601,6 @@ input:focus-visible {
 @media (max-width: 360px) {
   .bb-feed-tabs button {
     font-size: 9px;
-  }
-
-  .bb-feed-tabs button span {
-    font-size: 13px;
   }
 
   .bb-post-header {
@@ -1773,12 +1795,12 @@ input:focus-visible {
   outline-offset: 3px;
 }
 
-.app-shell.dark-theme .bb-friend-activity-heading p,
-.app-shell.dark-theme .bb-friend-empty {
+:host-context(.app-shell.dark-theme) .bb-friend-activity-heading p,
+:host-context(.app-shell.dark-theme) .bb-friend-empty {
   color: #d3c7d8;
 }
 
-.app-shell.dark-theme .post-list .bb-list-story {
+:host-context(.app-shell.dark-theme) .post-list .bb-list-story {
   background: transparent;
 }
 
@@ -2040,12 +2062,12 @@ input:focus-visible {
   font-size: 15px;
 }
 
-.app-shell.dark-theme .post-list .bb-list-story {
+:host-context(.app-shell.dark-theme) .post-list .bb-list-story {
   border-color: #695673;
   background: #493451;
 }
 
-.app-shell.dark-theme .bb-friend-activity {
+:host-context(.app-shell.dark-theme) .bb-friend-activity {
   border-color: var(--line);
   background: var(--surface);
 }
@@ -2072,11 +2094,11 @@ input:focus-visible {
   }
 }
 
-.app-shell.dark-theme .bb-review-details strong {
+:host-context(.app-shell.dark-theme) .bb-review-details strong {
   color: #f0e7f2;
 }
 
-.app-shell.dark-theme .bb-review-copy {
+:host-context(.app-shell.dark-theme) .bb-review-copy {
   color: #d3c7d8;
 }
 
@@ -2097,8 +2119,8 @@ input:focus-visible {
   outline-offset: 3px;
 }
 
-.app-shell.dark-theme .bb-review-target:focus-visible,
-.app-shell.dark-theme .bb-shared-content:focus-visible {
+:host-context(.app-shell.dark-theme) .bb-review-target:focus-visible,
+:host-context(.app-shell.dark-theme) .bb-shared-content:focus-visible {
   outline-color: #e2c6ec;
 }
 
@@ -2166,7 +2188,7 @@ input:focus-visible {
   outline-offset: 3px;
 }
 
-.app-shell.dark-theme .bb-post-author-link:focus-visible {
+:host-context(.app-shell.dark-theme) .bb-post-author-link:focus-visible {
   outline-color: #e2c6ec;
 }
 
@@ -2336,23 +2358,5 @@ input:focus-visible {
 
   .bb-rail-promo {
     grid-column: auto;
-  }
-
-  /* Icon-only tabs: label stays available to assistive technology. */
-  .bb-feed-tabs button {
-    flex-direction: column;
-    gap: 4px;
-  }
-
-  .bb-tab-label {
-    position: absolute !important;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
   }
 }

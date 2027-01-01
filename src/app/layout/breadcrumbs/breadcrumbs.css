@@ -10,24 +10,24 @@
   line-height: 1.35;
 }
 
-.app-shell.dark-theme & {
+:host-context(.app-shell.dark-theme) & {
   color: #c9b5d0;
 }
 
-.app-shell.dark-theme & a {
+:host-context(.app-shell.dark-theme) & a {
   color: #c9b5d0;
 }
 
-.app-shell.dark-theme & a:hover {
+:host-context(.app-shell.dark-theme) & a:hover {
   color: #e7d5ea;
 }
 
-.app-shell.dark-theme & [aria-current='page'] {
+:host-context(.app-shell.dark-theme) & [aria-current='page'] {
   color: #e7d5ea;
   font-weight: 700;
 }
 
-.app-shell.dark-theme & .separator {
+:host-context(.app-shell.dark-theme) & .separator {
   color: #9a81a8;
 }
 

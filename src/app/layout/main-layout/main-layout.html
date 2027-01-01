@@ -73,9 +73,33 @@
 }
 
       } @else {
-        <p class="nav-message">
-          Todavía no has seleccionado intereses.
-        </p>
+        @if (interestsError) {
+          <p class="nav-message nav-message-error" role="status">
+            No hemos podido cargar tus intereses.
+          </p>
+          <button type="button" class="nav-retry" (click)="retryInterests()">Volver a intentar</button>
+        } @else {
+          <p class="nav-message">
+            Todavía no has seleccionado intereses — explora todos los universos.
+          </p>
+        }
+
+        @for (universe of universes; track universe.slug) {
+          <a
+            [routerLink]="getCategoryRoute(universe)"
+            [class.active]="isCategoryActive(universe)"
+            [attr.aria-current]="isCategoryActive(universe) ? 'page' : null"
+            (click)="cerrarMenu()">
+
+            <span
+              class="nav-icon"
+              [attr.class]="'nav-icon bo-' + getCategoryIcon(universe)"
+              aria-hidden="true">
+            </span>
+
+            <span>{{ universe.name }}</span>
+          </a>
+        }
       }
 
       <div class="nav-divider"></div>

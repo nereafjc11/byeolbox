@@ -637,7 +637,7 @@ a:focus-visible {
   }
 }
 
-/* Dark theme vars (usar con .app-shell.dark-theme) */
+/* Dark theme vars (usar con :host-context(.app-shell.dark-theme)) */
 
 :host-context(.app-shell.dark-theme) .panel {
   border-color: #765d80;

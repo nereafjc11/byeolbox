@@ -35,7 +35,7 @@
     #f5edff 100%
   );
   box-shadow: 0 24px 75px rgba(45, 24, 75, 0.25);
-  color: #17123f;
+  color: var(--bb-ink);
   text-align: center;
   animation: modalAppear 0.22s ease-out;
 }
@@ -140,7 +140,7 @@
 .dialog.duplicate-dialog h2,
 .dialog.similar-dialog h2 {
   margin: 0 35px 12px;
-  color: #17123f;
+  color: var(--bb-ink);
   font-size: clamp(25px, 3vw, 33px);
   font-weight: 850;
   letter-spacing: -0.7px;
@@ -150,13 +150,13 @@
 .modal-intro {
   max-width: 610px;
   margin: 0 auto 23px;
-  color: #302449;
+  color: var(--bb-ink);
   font-size: 16px;
   line-height: 1.55;
 }
 
 .modal-intro strong {
-  color: #211749;
+  color: var(--bb-ink);
   font-weight: 800;
 }
 
@@ -218,7 +218,7 @@
   overflow: hidden;
   border-radius: 12px;
   background: linear-gradient(145deg, #eee0fb, #f8f1ff);
-  color: #a78bc4;
+  color: #8a6bb5;
   font-size: 40px;
 }
 
@@ -238,7 +238,7 @@
 
 .modal-card-copy h3 {
   margin: 0 0 9px;
-  color: #211749;
+  color: var(--bb-ink);
   font-size: 24px;
   font-weight: 850;
   line-height: 1.2;
@@ -320,7 +320,7 @@
 .dialog-actions.modal-actions .secondary-button {
   border: 1.5px solid #a66bea;
   background: rgba(255, 255, 255, 0.8);
-  color: #211749;
+  color: var(--bb-ink);
 }
 
 .dialog-actions.modal-actions .secondary-button:hover {
@@ -415,7 +415,7 @@
   overflow: hidden;
   border-radius: 10px;
   background: linear-gradient(145deg, #f1e5f8, #e9dcf5);
-  color: #a78bc4;
+  color: #8a6bb5;
   font-size: 30px;
 }
 
@@ -485,7 +485,7 @@
   align-items: center;
   gap: 10px;
   margin-bottom: 9px;
-  color: #211749;
+  color: var(--bb-ink);
   font-size: 17px;
 }
 
@@ -502,7 +502,7 @@
   gap: 5px;
   margin: 0;
   padding: 0 0 0 25px;
-  color: #302449;
+  color: var(--bb-ink);
   font-size: 13px;
   line-height: 1.55;
 }
@@ -521,7 +521,7 @@
   align-items: center;
   gap: 12px;
   margin: 19px 0 0;
-  color: #211749;
+  color: var(--bb-ink);
   font-size: 14px;
   font-weight: 700;
   line-height: 1.45;
@@ -729,4 +729,90 @@
     width: 20px;
     height: 20px;
   }
+}
+
+/* =========================================================
+   MODO OSCURO — MODALES DE FICHAS
+   El tema se activa en .app-shell.dark-theme (MainLayout).
+   Con encapsulación emulada hace falta :host-context para que
+   el ancestro del componente no exija el atributo de scope.
+   ========================================================= */
+
+:host-context(.app-shell.dark-theme) .modal-backdrop {
+  background: rgba(20, 10, 26, .62);
+}
+
+:host-context(.app-shell.dark-theme) .dialog.duplicate-dialog,
+:host-context(.app-shell.dark-theme) .dialog.similar-dialog {
+  border-color: rgba(255, 255, 255, .14);
+  background: linear-gradient(145deg, #3D2244 0%, #351C3B 55%, #2F1739 100%);
+  box-shadow: 0 24px 75px rgba(0, 0, 0, .5);
+}
+
+:host-context(.app-shell.dark-theme) .dialog .modal-close {
+  color: #C9A9D6;
+}
+
+:host-context(.app-shell.dark-theme) .dialog .modal-close:hover {
+  background: #472A50;
+}
+
+:host-context(.app-shell.dark-theme) .modal-illustration {
+  background: radial-gradient(circle, #472A50 0%, #3A1E40 65%, transparent 66%);
+  color: #C4AED2;
+}
+
+:host-context(.app-shell.dark-theme) .modal-hero-svg {
+  color: #C4AED2;
+}
+
+:host-context(.app-shell.dark-theme) .modal-card-copy p {
+  color: #D0C0D8;
+}
+
+:host-context(.app-shell.dark-theme) .duplicate-preview-card {
+  border-color: rgba(255, 255, 255, .12);
+  background: linear-gradient(115deg, #3D2244 0%, #351C3B 100%);
+  box-shadow: 0 5px 18px rgba(0, 0, 0, .35);
+}
+
+:host-context(.app-shell.dark-theme) .modal-poster {
+  background: linear-gradient(145deg, #3A2043, #2F1739);
+  color: #C9A9D6;
+}
+
+:host-context(.app-shell.dark-theme) .modal-tags span,
+:host-context(.app-shell.dark-theme) .comparison-label {
+  border-color: rgba(255, 255, 255, .14);
+  background: #2A1033;
+  color: #C9A9D6;
+}
+
+:host-context(.app-shell.dark-theme) .dialog-actions.modal-actions .secondary-button {
+  border-color: #A57CB8;
+  background: rgba(255, 255, 255, .08);
+  color: #F7F2F9;
+}
+
+:host-context(.app-shell.dark-theme) .dialog-actions.modal-actions .secondary-button:hover {
+  background: rgba(255, 255, 255, .14);
+}
+
+:host-context(.app-shell.dark-theme) .comparison-card {
+  border-color: rgba(255, 255, 255, .12);
+  background: linear-gradient(145deg, #3A1E40, #331A39);
+}
+
+:host-context(.app-shell.dark-theme) .new-comparison {
+  border-color: rgba(165, 124, 184, .55);
+  background: linear-gradient(145deg, #44264D, #3A1E40);
+}
+
+:host-context(.app-shell.dark-theme) .modal-reminder {
+  border-color: rgba(255, 255, 255, .12);
+  background: linear-gradient(110deg, #3D2244 0%, #351C3B 100%);
+}
+
+:host-context(.app-shell.dark-theme) .reminder-heading span {
+  color: #C9A9D6;
 }

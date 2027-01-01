@@ -59,6 +59,11 @@
 :host-context(.app-shell.dark-theme) .results-empty { border-color: #765d80; background: #52395c; }
 :host-context(.app-shell.dark-theme) .result-skeleton { border-color: #765d80; background: #563e60; }
 :host-context(.app-shell.dark-theme) .result-skeleton span { background: linear-gradient(100deg, #493052 35%, #7a4f8a 50%, #493052 65%); background-size: 200% 100%; }
+:host-context(.app-shell.dark-theme) .result-skeleton i,
+:host-context(.app-shell.dark-theme) .result-skeleton b { background: #6a4e74; }
+:host-context(.app-shell.dark-theme) .results-empty > i { background: #472a50; color: #c9a9d6; }
+:host-context(.app-shell.dark-theme) .partial-warning { color: #d1c2d7; }
+:host-context(.app-shell.dark-theme) .result-filters button span { color: #b6a6c0; }
 
 @media (max-width: 1250px) { .results-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @media (max-width: 980px) { .results-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; } }

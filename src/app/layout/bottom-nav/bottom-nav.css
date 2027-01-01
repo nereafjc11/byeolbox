@@ -27,33 +27,21 @@
   height: var(--bb-bottom-nav-height, 64px);
   background: var(--bb-bg, #F7F2F9);
   border-top: 1px solid var(--bb-line, rgba(122, 79, 138, .13));
+  border-radius: 18px 18px 0 0;
   box-shadow: var(--bb-shadow, 0 12px 34px rgba(59, 30, 74, .08));
   overflow: hidden;
   flex-shrink: 0;
 }
 
-/* Safe area inset for iPhone/Android gesture area */
-@media (bottom: env(safe-area-inset-bottom)) {
+/* Safe area (iOS/Android gesture bar): la barra se mantiene en `bottom: 0`
+   y --bb-bottom-nav-height (definido en main-layout.css) ya suma el inset
+   a la altura total. Este relleno inferior mantiene los ítems dentro de la
+   franja de 64/56px y cubre la zona de gestos con el fondo de la barra.
+   `bottom` NO es una media feature: antes este bloque nunca se aplicaba. */
+@supports (padding-bottom: env(safe-area-inset-bottom)) {
   .bottom-nav {
-    bottom: env(safe-area-inset-bottom);
+    padding-bottom: env(safe-area-inset-bottom);
   }
-}
-
-@supports (bottom: constant(safe-area-inset-bottom)) {
-  .bottom-nav {
-    bottom: constant(safe-area-inset-bottom);
-  }
-}
-
-@supports (bottom: env(safe-area-inset-bottom)) and (bottom: constant(safe-area-inset-bottom)) {
-  .bottom-nav {
-    bottom: env(safe-area-inset-bottom);
-  }
-}
-
-/* Ensure bottom-nav is always above content and never clipped */
-.bottom-nav-z {
-  z-index: 1000 !important;
 }
 
 /* --- Navigation List --- */
@@ -206,11 +194,11 @@
 
 /* --- Tablet Horizontal Layout --- */
 
-@media (min-width: 768px) and (max-width: 1024px) {
-  .bottom-nav {
-    height: 56px;
-  }
+/* La altura compacta (56px + safe-area) la define --bb-bottom-nav-height
+   en main-layout.css, para que barra y reserva de .page-content midan
+   lo mismo. */
 
+@media (min-width: 768px) and (max-width: 1024px) {
   .bottom-nav-item {
     padding: 2px 1px;
     font-size: var(--bb-font-sm, 0.6rem);
@@ -225,9 +213,11 @@
 /* --- Very small mobile --- */
 
 @media (max-width: 359px) {
+  /* Longhands (no el shorthand `padding`) para no pisar el
+     padding-bottom del safe area aplicado más arriba. */
   .bottom-nav {
-    height: 56px;
-    padding: 0 var(--bb-space-xxs, 8px);
+    padding-left: var(--bb-space-xxs, 8px);
+    padding-right: var(--bb-space-xxs, 8px);
   }
 
   .bottom-nav-item {

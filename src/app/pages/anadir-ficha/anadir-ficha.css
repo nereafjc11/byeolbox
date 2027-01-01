@@ -5,7 +5,7 @@
 
 :host {
   display: block;
-  color: #30263a;
+  color: var(--bb-ink);
 }
 
 .add-page {
@@ -21,7 +21,7 @@
 .back-link {
   display: inline-block;
   margin-bottom: 0;
-  color: #79529a;
+  color: var(--bb-purple);
   font-size: 13px;
   font-weight: 750;
   text-decoration: none;
@@ -56,7 +56,7 @@
 
 .page-heading h1 {
   margin: 0;
-  color: #17123f;
+  color: var(--bb-ink);
   font-size: 26px;
   font-weight: 850;
 }
@@ -167,7 +167,7 @@
 
 .main-section-heading {
   margin: 0 0 13px;
-  color: #17123f;
+  color: var(--bb-ink);
   font-size: 19px;
   font-weight: 850;
 }
@@ -177,7 +177,7 @@
   align-items: center;
   gap: 10px;
   margin: 0 0 17px;
-  color: #17123f;
+  color: var(--bb-ink);
   font-size: 19px;
   font-weight: 800;
 }
@@ -213,7 +213,7 @@
   border: 1px solid #e9e0ef;
   border-radius: 11px;
   background: #fdfbfe;
-  color: #211749;
+  color: var(--bb-ink);
   text-align: center;
   cursor: pointer;
   transition: border-color .2s, background .2s, transform .2s;
@@ -254,7 +254,7 @@
 
 .category-help {
   margin: 8px 0 0;
-  color: #887d90;
+  color: #6f6375;
   font-size: 10px;
 }
 
@@ -303,7 +303,7 @@
 }
 
 .poster-upload-box strong {
-  color: #211749;
+  color: var(--bb-ink);
   font-size: 13px;
 }
 
@@ -331,7 +331,7 @@
   margin-top: 8px;
   border: 0;
   background: transparent;
-  color: #79529a;
+  color: var(--bb-purple);
   font: inherit;
   font-size: 12px;
   text-decoration: underline;
@@ -358,7 +358,7 @@
 
 .add-page .field label {
   display: block;
-  color: #211749;
+  color: var(--bb-ink);
   font-size: 13px;
   font-weight: 750;
 }
@@ -379,7 +379,7 @@
   border: 1px solid #ddc9f2;
   border-radius: 10px;
   background: #fff;
-  color: #30263a;
+  color: var(--bb-ink);
   font-family: inherit;
   font-size: 13px;
   transition: border-color .2s, box-shadow .2s;
@@ -387,7 +387,7 @@
 
 .add-page .field input::placeholder,
 .add-page .field textarea::placeholder {
-  color: #988ba5;
+  color: #77697d;
 }
 
 .add-page .field input:focus,
@@ -403,7 +403,7 @@
 }
 
 .add-page .field small {
-  color: #887d90;
+  color: #6f6375;
   font-size: 11px;
   line-height: 1.4;
 }
@@ -439,7 +439,7 @@
 
 .character-count {
   display: block;
-  color: #88769d;
+  color: #75688c;
   font-size: 11px;
   text-align: right;
 }
@@ -482,7 +482,7 @@
 }
 
 .category-icon-placeholder {
-  color: #b19acb;
+  color: #8a6bb5;
   font-size: 42px;
 }
 
@@ -493,7 +493,7 @@
 
 .preview-copy h3 {
   margin: 5px 0;
-  color: #211749;
+  color: var(--bb-ink);
   font-size: 15px;
   line-height: 1.35;
   overflow-wrap: anywhere;
@@ -530,7 +530,7 @@
 /* CONSEJOS */
 
 .tip-card {
-  color: #211749;
+  color: var(--bb-ink);
 }
 
 .tip-card h2 {
@@ -558,7 +558,7 @@
   align-items: flex-start;
   gap: 10px;
   margin: 0 0 13px;
-  color: #302449;
+  color: var(--bb-ink);
   font-size: 12px;
   line-height: 1.5;
 }
@@ -625,7 +625,7 @@
 
 .fine-print {
   margin: 11px 0 0;
-  color: #887d90;
+  color: #6f6375;
   font-size: 11px;
   line-height: 1.5;
 }
@@ -654,7 +654,7 @@
   border: 1px solid #eee4f7;
   border-radius: 16px;
   background: #fff;
-  color: #79529a;
+  color: var(--bb-purple);
 }
 
 /* BÚSQUEDA TMDB */
@@ -668,12 +668,12 @@
 
 .matches h3 {
   margin: 0;
-  color: #302044;
+  color: var(--bb-ink);
   font-size: 15px;
 }
 
 .muted {
-  color: #887d90;
+  color: #6f6375;
   font-size: 12px;
 }
 
@@ -692,6 +692,7 @@
   border: 1px solid #e9e0ef;
   border-radius: 10px;
   background: #fff;
+  color: var(--bb-ink);
   text-align: left;
   cursor: pointer;
 }
@@ -721,7 +722,7 @@
 }
 
 .tmdb-result small {
-  color: #887d90;
+  color: #6f6375;
 }
 
 /* PORTADA SELECCIONADA */
@@ -840,4 +841,171 @@
   .dialog-actions > * {
     width: 100%;
   }
+}
+
+/* =========================================================
+   MODO OSCURO — CREAR NUEVA FICHA
+   El tema se activa en .app-shell.dark-theme (MainLayout).
+   Con encapsulación emulada hace falta :host-context para que
+   el ancestro del componente no exija el atributo de scope.
+   ========================================================= */
+
+:host-context(.app-shell.dark-theme) .back-link:hover {
+  color: #E7D5EA;
+}
+
+:host-context(.app-shell.dark-theme) .heading-icon {
+  background: #3D2244;
+  color: #C9A9D6;
+}
+
+:host-context(.app-shell.dark-theme) .page-heading p {
+  color: #B6A6C0;
+}
+
+/* Tarjetas / paneles */
+:host-context(.app-shell.dark-theme) .category-picker,
+:host-context(.app-shell.dark-theme) .form-panel,
+:host-context(.app-shell.dark-theme) .preview-panel,
+:host-context(.app-shell.dark-theme) .tip-card,
+:host-context(.app-shell.dark-theme) .loading-panel {
+  border-color: rgba(255, 255, 255, .10);
+  background: #3D2244;
+  box-shadow: 0 8px 26px rgba(20, 10, 24, .32);
+}
+
+/* Categorías */
+:host-context(.app-shell.dark-theme) .category-card {
+  border-color: rgba(255, 255, 255, .10);
+  background: #351C3B;
+}
+
+:host-context(.app-shell.dark-theme) .category-card:hover {
+  border-color: rgba(165, 124, 184, .55);
+  background: #3F2449;
+}
+
+:host-context(.app-shell.dark-theme) .category-card.active {
+  border-color: #A57CB8;
+  background: #43264D;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, .3);
+}
+
+:host-context(.app-shell.dark-theme) .category-icon,
+:host-context(.app-shell.dark-theme) .side-section-heading span,
+:host-context(.app-shell.dark-theme) .tip-card h2 span,
+:host-context(.app-shell.dark-theme) .tip-card li .bo-check {
+  color: #C9A9D6;
+}
+
+:host-context(.app-shell.dark-theme) .category-help,
+:host-context(.app-shell.dark-theme) .add-page .field small,
+:host-context(.app-shell.dark-theme) .character-count,
+:host-context(.app-shell.dark-theme) .fine-print,
+:host-context(.app-shell.dark-theme) .muted,
+:host-context(.app-shell.dark-theme) .tmdb-result small {
+  color: #B6A6C0;
+}
+
+/* Portada */
+:host-context(.app-shell.dark-theme) .poster-upload-box {
+  border-color: rgba(255, 255, 255, .25);
+  background: linear-gradient(145deg, #331A39, #2A1033);
+  color: #C9A9D6;
+}
+
+:host-context(.app-shell.dark-theme) .poster-upload-box:hover {
+  border-color: #A57CB8;
+  background: #3D2244;
+}
+
+:host-context(.app-shell.dark-theme) .poster-upload-box small {
+  color: #B6A6C0;
+}
+
+/* Formulario */
+:host-context(.app-shell.dark-theme) .add-page .field label span {
+  color: #FFA3B4;
+}
+
+:host-context(.app-shell.dark-theme) .add-page .field input,
+:host-context(.app-shell.dark-theme) .add-page .field textarea {
+  border-color: rgba(255, 255, 255, .14);
+  background: #2A1033;
+}
+
+:host-context(.app-shell.dark-theme) .add-page .field input::placeholder,
+:host-context(.app-shell.dark-theme) .add-page .field textarea::placeholder {
+  color: #9C8AA8;
+}
+
+:host-context(.app-shell.dark-theme) .add-page .field input:focus,
+:host-context(.app-shell.dark-theme) .add-page .field textarea:focus {
+  border-color: #A57CB8;
+  box-shadow: 0 0 0 3px rgba(165, 124, 184, .25);
+}
+
+:host-context(.app-shell.dark-theme) .add-page .synopsis-field {
+  border-top-color: rgba(255, 255, 255, .10);
+}
+
+/* Vista previa */
+:host-context(.app-shell.dark-theme) .preview-image {
+  background: linear-gradient(145deg, #3A2043, #2F1739);
+}
+
+:host-context(.app-shell.dark-theme) .category-icon-placeholder {
+  color: #C9A9D6;
+}
+
+:host-context(.app-shell.dark-theme) .preview-copy p {
+  color: #B6A6C0;
+}
+
+:host-context(.app-shell.dark-theme) .preview-tags span {
+  background: #2A1033;
+  color: #C9A9D6;
+}
+
+/* Acciones y botones */
+:host-context(.app-shell.dark-theme) .add-page .form-actions {
+  border-top-color: rgba(255, 255, 255, .10);
+}
+
+:host-context(.app-shell.dark-theme) .add-page .secondary-button {
+  border-color: rgba(165, 124, 184, .55);
+  background: #2A1033;
+  color: #F7F2F9;
+}
+
+:host-context(.app-shell.dark-theme) .add-page .secondary-button:hover {
+  background: #3D2244;
+}
+
+/* Mensajes */
+:host-context(.app-shell.dark-theme) .status,
+:host-context(.app-shell.dark-theme) .notice {
+  background: #2A1033;
+  color: #D0C0D8;
+}
+
+:host-context(.app-shell.dark-theme) .error {
+  background: #3A1B29;
+  color: #FFB9C7;
+}
+
+/* Búsqueda TMDB */
+:host-context(.app-shell.dark-theme) .matches {
+  background: #2A1033;
+}
+
+:host-context(.app-shell.dark-theme) .tmdb-result {
+  border-color: rgba(255, 255, 255, .10);
+  background: #351C3B;
+}
+
+:host-context(.app-shell.dark-theme) .tmdb-result:hover,
+:host-context(.app-shell.dark-theme) .tmdb-result.selected {
+  border-color: #A57CB8;
+  background: #452A50;
 }

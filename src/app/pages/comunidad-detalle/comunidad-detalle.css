@@ -1,6 +1,6 @@
 :host {
   display: block;
-  color: #321b3c
+  color: var(--bb-ink)
 }
 
 .club-page-shell {
@@ -23,7 +23,7 @@
   align-items: center;
   gap: 8px;
   margin: 2px 0 17px;
-  color: #754486;
+  color: var(--bb-purple);
   text-decoration: none;
   font-size: 12px;
   font-weight: 800;
@@ -56,7 +56,7 @@
 
 .club-stats .profile-stat strong {
   display: block;
-  color: #241331;
+  color: var(--bb-ink);
   font-size: 22px;
   font-weight: 850;
   line-height: 1.15
@@ -65,7 +65,7 @@
 .club-stats .profile-stat span {
   display: block;
   margin-top: 5px;
-  color: #827589;
+  color: #77697d;
   font-size: 11px
 }
 
@@ -90,7 +90,7 @@
 }
 
 .guest-status {
-  color: #8b6a98;
+  color: #6f5578;
   background: #fbf8fc
 }
 
@@ -134,7 +134,7 @@
 .panel-eyebrow {
   display: block;
   margin-bottom: 5px;
-  color: #a17bb0;
+  color: var(--bb-purple);
   font-size: 9px;
   font-weight: 850;
   letter-spacing: 1px
@@ -142,14 +142,14 @@
 
 .panel-heading h2 {
   margin: 0;
-  color: #30203a;
+  color: var(--bb-ink);
   font-size: 17px;
   font-weight: 800
 }
 
 .club-panel-heading p {
   margin: 7px 0 0;
-  color: #887b8e;
+  color: #6f6375;
   font-size: 12px;
   line-height: 1.5
 }
@@ -174,7 +174,7 @@
   border: 1px solid #e9e0ed;
   border-radius: 11px;
   background: #fff;
-  color: #45364c;
+  color: var(--bb-ink);
   font: inherit;
   font-size: 12px;
   line-height: 1.6;
@@ -205,7 +205,7 @@
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  color: #82529a;
+  color: var(--bb-purple);
   font-size: 11px;
   font-weight: 750;
   cursor: pointer
@@ -224,7 +224,7 @@
   padding: 0 19px;
   border: 0;
   border-radius: 999px;
-  background: #a982ba;
+  background: var(--bb-purple);
   color: #fff;
   font-size: 11px;
   font-weight: 800;
@@ -270,8 +270,8 @@
   height: 30px;
   border: 0;
   border-radius: 50%;
-  background: #fff;
-  color: #65416f;
+  background: var(--bb-white);
+  color: #3b1e4a;
   box-shadow: 0 2px 10px #321b3c22;
   cursor: pointer
 }
@@ -281,7 +281,7 @@
 }
 
 .posts-count {
-  color: #94869a;
+  color: #77697d;
   font-size: 10px;
   white-space: nowrap
 }
@@ -343,13 +343,13 @@
 }
 
 .activity-review-author strong {
-  color: #3b2b43;
+  color: var(--bb-ink);
   font-size: 11px;
   font-weight: 800
 }
 
 .activity-review-author span {
-  color: #998c9e;
+  color: #77697d;
   font-size: 10px
 }
 
@@ -358,7 +358,7 @@
   padding: 5px 9px;
   border-radius: 999px;
   background: #f4e9fa;
-  color: #9566aa;
+  color: #7f5591;
   font-size: 9px;
   font-weight: 750;
   white-space: nowrap
@@ -405,7 +405,7 @@
 
 .activity-empty-state h3 {
   margin: 0 0 7px;
-  color: #4a3552;
+  color: var(--bb-ink);
   font-size: 14px;
   font-weight: 800
 }
@@ -413,7 +413,7 @@
 .activity-empty-state p {
   max-width: 440px;
   margin: 0 auto;
-  color: #928598;
+  color: #6f6375;
   font-size: 11px;
   line-height: 1.65
 }
@@ -428,7 +428,7 @@
 .sidebar-heading h2,
 .friends-title h2 {
   margin: 0;
-  color: #35243e;
+  color: var(--bb-ink);
   font-size: 14px;
   font-weight: 800
 }
@@ -491,13 +491,13 @@
 }
 
 .about-detail strong {
-  color: #44334c;
+  color: var(--bb-ink);
   font-size: 10px;
   font-weight: 800
 }
 
 .about-detail span:not(.about-detail-icon) {
-  color: #94879a;
+  color: #77697d;
   font-size: 10px;
   overflow-wrap: anywhere
 }
@@ -510,7 +510,7 @@
   padding: 12px;
   border-radius: 11px;
   background: #faf5fd;
-  color: #89758f;
+  color: #6f6375;
   font-size: 10px;
   line-height: 1.6
 }
@@ -539,7 +539,7 @@
 
 .club-guidelines p {
   margin: 12px 0 0;
-  color: #8a7d90;
+  color: #6f6375;
   font-size: 10px;
   line-height: 1.7
 }
@@ -548,7 +548,7 @@
 .detail-error {
   padding: 25px;
   text-align: center;
-  color: #8a798f;
+  color: #6f6375;
   font-size: 12px
 }
 
@@ -690,7 +690,7 @@
   border: 1px solid #e8d9f0;
   border-radius: 999px;
   background: #fff;
-  color: #754486;
+  color: var(--bb-purple);
   font-size: 11px;
   font-weight: 800;
   cursor: pointer;
@@ -723,7 +723,7 @@
   border-radius: 20px;
   background: #fff;
   box-shadow: 0 24px 80px rgba(48, 25, 58, .2);
-  color: #321b3c
+  color: var(--bb-ink)
 }
 
 .club-edit-heading {
@@ -736,14 +736,14 @@
 
 .club-edit-heading h2 {
   margin: 0;
-  color: #30203a;
+  color: var(--bb-ink);
   font-size: 20px;
   font-weight: 850
 }
 
 .club-edit-heading p {
   margin: 7px 0 0;
-  color: #887b8e;
+  color: #6f6375;
   font-size: 12px;
   line-height: 1.5
 }
@@ -780,7 +780,7 @@
   border: 1px solid #e9e0ed;
   border-radius: 10px;
   background: #fff;
-  color: #45364c;
+  color: var(--bb-ink);
   font: inherit;
   font-size: 12px;
   font-weight: 500;
@@ -837,14 +837,14 @@
 
 .club-edit-image-field input {
   max-width: 100%;
-  color: #887b8e;
+  color: #6f6375;
   font-size: 10px;
   font-weight: 500
 }
 
 .club-edit-help {
   margin: 14px 0;
-  color: #96899b;
+  color: #6f6375;
   font-size: 10px;
   line-height: 1.6
 }
@@ -876,7 +876,7 @@
 
 .club-edit-save {
   border: 0;
-  background: #a982ba;
+  background: var(--bb-purple);
   color: #fff
 }
 
@@ -977,4 +977,235 @@
   .club-edit-actions button {
     width: 100%
   }
+}
+
+/* =========================================================
+   MODO OSCURO — COMUNIDAD / DETALLE
+   El tema se activa en .app-shell.dark-theme (MainLayout).
+   Con encapsulación emulada hace falta :host-context para que
+   el ancestro del componente no exija el atributo de scope.
+   ========================================================= */
+
+:host-context(.app-shell.dark-theme) .club-page-shell {
+  background: linear-gradient(135deg, #2A1033 0%, #351C3B 55%, #2E1636 100%)
+}
+
+:host-context(.app-shell.dark-theme) .back-link:hover {
+  color: #E7D5EA
+}
+
+/* Estadísticas de la cabecera */
+:host-context(.app-shell.dark-theme) .club-stats .profile-stat span {
+  color: #B6A6C0
+}
+
+:host-context(.app-shell.dark-theme) .club-stats .stats-divider {
+  background: rgba(255, 255, 255, .12)
+}
+
+/* Estados de pertenencia */
+:host-context(.app-shell.dark-theme) .club-member-status {
+  border-color: rgba(255, 255, 255, .12);
+  background: #3D2244;
+  color: #D0C0D8
+}
+
+:host-context(.app-shell.dark-theme) .guest-status {
+  background: #351C3B;
+  color: #B6A6C0
+}
+
+/* Paneles principales */
+:host-context(.app-shell.dark-theme) .profile-panel {
+  border-color: rgba(255, 255, 255, .10);
+  background: linear-gradient(180deg, #3D2244 0%, #351C3B 100%);
+  box-shadow: 0 8px 26px rgba(20, 10, 24, .32)
+}
+
+:host-context(.app-shell.dark-theme) .club-panel-heading p,
+:host-context(.app-shell.dark-theme) .posts-count,
+:host-context(.app-shell.dark-theme) .activity-review-author span,
+:host-context(.app-shell.dark-theme) .activity-empty-state p,
+:host-context(.app-shell.dark-theme) .club-about-description,
+:host-context(.app-shell.dark-theme) .about-detail span:not(.about-detail-icon),
+:host-context(.app-shell.dark-theme) .club-sidebar-note,
+:host-context(.app-shell.dark-theme) .club-guidelines p,
+:host-context(.app-shell.dark-theme) .detail-loading,
+:host-context(.app-shell.dark-theme) .detail-error,
+:host-context(.app-shell.dark-theme) .club-edit-heading p,
+:host-context(.app-shell.dark-theme) .club-edit-help,
+:host-context(.app-shell.dark-theme) .club-edit-image-field input {
+  color: #B6A6C0
+}
+
+:host-context(.app-shell.dark-theme) .panel-eyebrow {
+  color: #D0C0D8
+}
+
+/* Iconos de panel */
+:host-context(.app-shell.dark-theme) .panel-heading-icon,
+:host-context(.app-shell.dark-theme) .sidebar-icon,
+:host-context(.app-shell.dark-theme) .friends-icon,
+:host-context(.app-shell.dark-theme) .about-detail-icon,
+:host-context(.app-shell.dark-theme) .activity-placeholder-icon {
+  background: #2A1033;
+  color: #C9A9D6
+}
+
+/* Compositor */
+:host-context(.app-shell.dark-theme) .club-composer textarea {
+  border-color: rgba(255, 255, 255, .14);
+  background: #2A1033
+}
+
+:host-context(.app-shell.dark-theme) .club-composer textarea:focus {
+  border-color: #A57CB8;
+  box-shadow: 0 0 0 3px rgba(165, 124, 184, .22)
+}
+
+:host-context(.app-shell.dark-theme) .club-composer textarea::placeholder {
+  color: #9C8AA8
+}
+
+:host-context(.app-shell.dark-theme) .attach-image:hover {
+  color: #E7D5EA
+}
+
+:host-context(.app-shell.dark-theme) .publish-button,
+:host-context(.app-shell.dark-theme) .club-edit-save {
+  background: linear-gradient(110deg, #9A63B0, #7A4F8A)
+}
+
+:host-context(.app-shell.dark-theme) .publish-button:hover:not(:disabled),
+:host-context(.app-shell.dark-theme) .club-edit-save:hover:not(:disabled) {
+  background: #8E61A5
+}
+
+:host-context(.app-shell.dark-theme) .composer-preview {
+  border-color: rgba(255, 255, 255, .10);
+  background: #2A1033
+}
+
+:host-context(.app-shell.dark-theme) .remove-image-button {
+  background: var(--bb-white);
+  color: #3B1E4A;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .35)
+}
+
+/* Publicaciones */
+:host-context(.app-shell.dark-theme) .club-post {
+  border-color: rgba(255, 255, 255, .10);
+  background: linear-gradient(120deg, #3D2244 0%, #351C3B 100%);
+  box-shadow: 0 4px 14px rgba(20, 10, 24, .28)
+}
+
+:host-context(.app-shell.dark-theme) .activity-mini-avatar {
+  background: #2A1033;
+  color: #C9A9D6
+}
+
+:host-context(.app-shell.dark-theme) .activity-review-type {
+  background: #2A1033;
+  color: #C9A9D6
+}
+
+:host-context(.app-shell.dark-theme) .post-content {
+  color: #D0C0D8
+}
+
+:host-context(.app-shell.dark-theme) .post-image {
+  background: #2A1033
+}
+
+/* Estados vacíos y errores */
+:host-context(.app-shell.dark-theme) .page-error,
+:host-context(.app-shell.dark-theme) .inline-error,
+:host-context(.app-shell.dark-theme) .club-edit-error {
+  border-color: rgba(255, 138, 163, .35);
+  background: #3A1B29;
+  color: #FFB9C7
+}
+
+:host-context(.app-shell.dark-theme) .loading-orbit {
+  border-color: rgba(255, 255, 255, .18);
+  border-top-color: var(--bb-purple)
+}
+
+/* Barra lateral */
+:host-context(.app-shell.dark-theme) .about-divider {
+  background: rgba(255, 255, 255, .10)
+}
+
+:host-context(.app-shell.dark-theme) .club-edit-actions {
+  border-top-color: rgba(255, 255, 255, .10)
+}
+
+:host-context(.app-shell.dark-theme) .club-sidebar-note .bo-heart,
+:host-context(.app-shell.dark-theme) .about-detail-icon {
+  color: #C9A9D6
+}
+
+/* Botón editar comunidad */
+:host-context(.app-shell.dark-theme) .edit-club-button {
+  border-color: rgba(255, 255, 255, .12);
+  background: var(--bb-white);
+  color: #3B1E4A
+}
+
+:host-context(.app-shell.dark-theme) .edit-club-button:hover {
+  background: #E7D5EA;
+  border-color: #B898BC
+}
+
+/* Modal de edición */
+:host-context(.app-shell.dark-theme) .club-edit-backdrop {
+  background: rgba(20, 10, 26, .62)
+}
+
+:host-context(.app-shell.dark-theme) .club-edit-modal {
+  border-color: rgba(255, 255, 255, .12);
+  background: #3D2244;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, .45)
+}
+
+:host-context(.app-shell.dark-theme) .club-edit-close {
+  border-color: rgba(255, 255, 255, .12);
+  background: var(--bb-white);
+  color: #3B1E4A
+}
+
+:host-context(.app-shell.dark-theme) .club-edit-field,
+:host-context(.app-shell.dark-theme) .club-edit-image-field {
+  color: #D0C0D8
+}
+
+:host-context(.app-shell.dark-theme) .club-edit-field input,
+:host-context(.app-shell.dark-theme) .club-edit-field textarea,
+:host-context(.app-shell.dark-theme) .club-edit-field select {
+  border-color: rgba(255, 255, 255, .14);
+  background: #2A1033
+}
+
+:host-context(.app-shell.dark-theme) .club-edit-field input:focus,
+:host-context(.app-shell.dark-theme) .club-edit-field textarea:focus,
+:host-context(.app-shell.dark-theme) .club-edit-field select:focus {
+  border-color: #A57CB8;
+  box-shadow: 0 0 0 3px rgba(165, 124, 184, .22)
+}
+
+:host-context(.app-shell.dark-theme) .club-edit-field input::placeholder,
+:host-context(.app-shell.dark-theme) .club-edit-field textarea::placeholder {
+  color: #9C8AA8
+}
+
+:host-context(.app-shell.dark-theme) .club-edit-image-preview {
+  border-color: rgba(255, 255, 255, .25);
+  background-color: #2A1033;
+  color: #C9A9D6
+}
+
+:host-context(.app-shell.dark-theme) .club-edit-cancel {
+  border-color: rgba(255, 255, 255, .12);
+  background: var(--bb-white);
+  color: #3B1E4A
 }

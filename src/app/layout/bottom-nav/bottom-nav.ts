@@ -25,8 +25,10 @@ export class BottomNav implements OnInit {
     });
   }
 
-  onNavItemClick(route: string): void {
-    this.router.navigate([route]);
+  onNavItemClick(): void {
+    // La navegación la gestiona routerLink (el anchor ya lleva su ruta);
+    // aquí solo forzamos la detección de cambios para refrescar al
+    // instante el estado activo de la barra.
     this.cdr.markForCheck();
   }
 }

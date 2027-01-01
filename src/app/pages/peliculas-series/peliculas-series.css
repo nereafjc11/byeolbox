@@ -186,3 +186,89 @@
   .category-pills { flex-wrap:wrap; justify-content:flex-start; }
   .category-pills button { flex:1 1 auto; min-width:120px; white-space:normal; }
 }
+
+/* ===== LIGHT: el aviso de error no debe quedar en gris ===== */
+.error-message p { color:#a04465; }
+
+/* =========================================================
+   MODO OSCURO — PELÍCULAS Y SERIES
+   El tema se activa en .app-shell.dark-theme (MainLayout);
+   con encapsulación emulada hace falta :host-context porque
+   .app-shell pertenece a MainLayout y no acepta el atributo
+   de scope de este componente. Solo color/contraste: ninguna
+   propiedad de layout cambia entre temas.
+   ========================================================= */
+
+/* Raíz y cabecera */
+:host-context(.app-shell.dark-theme) .explore-page { color-scheme:dark; color:var(--bb-ink); }
+:host-context(.app-shell.dark-theme) .catalog-heading-copy h1 { color:var(--bb-ink); }
+:host-context(.app-shell.dark-theme) .catalog-heading-copy p { color:#D0C0D8; }
+:host-context(.app-shell.dark-theme) .catalog-category-icon,
+:host-context(.app-shell.dark-theme) .movie-header .catalog-category-icon { background:#3D2244; color:var(--bb-mauve); }
+:host-context(.app-shell.dark-theme) .bb-add-catalog-link { border-color:rgba(255,255,255,.16); background:#3D2244; color:#E4D8E9; }
+:host-context(.app-shell.dark-theme) .bb-add-catalog-link:hover { border-color:rgba(255,255,255,.3); background:#472A4C; color:#F7F2F9; }
+
+/* Barra de búsqueda, filtros y vista */
+:host-context(.app-shell.dark-theme) .catalog-toolbar { border-color:rgba(255,255,255,.10); background:#3D2244; box-shadow:var(--bb-shadow); }
+:host-context(.app-shell.dark-theme) .search-box { border-color:rgba(255,255,255,.10); background:var(--bb-bg); }
+:host-context(.app-shell.dark-theme) .search-box:focus-within { border-color:var(--bb-purple); box-shadow:0 0 0 3px rgba(165,124,184,.22); }
+:host-context(.app-shell.dark-theme) .search-box>i { color:var(--bb-mauve); }
+:host-context(.app-shell.dark-theme) .search-box input { color:#F4ECF7; }
+:host-context(.app-shell.dark-theme) .search-box input::placeholder { color:#9C8AA8; }
+:host-context(.app-shell.dark-theme) .clear-search { color:var(--bb-mauve); }
+:host-context(.app-shell.dark-theme) .filters-summary { border-color:rgba(255,255,255,.10); background:var(--bb-bg); color:#D8C6E0; }
+:host-context(.app-shell.dark-theme) .filters-summary strong { color:#F4ECF7; }
+:host-context(.app-shell.dark-theme) .filters-summary-text small { color:var(--bb-mauve-muted); }
+:host-context(.app-shell.dark-theme) .filters-icon { background:rgba(165,124,184,.20); color:var(--bb-mauve); }
+:host-context(.app-shell.dark-theme) .filter-active-count { background:rgba(165,124,184,.24); color:#E4D8E9; }
+:host-context(.app-shell.dark-theme) .filters-chevron { color:var(--bb-mauve); }
+:host-context(.app-shell.dark-theme) .advanced-filters { border-color:rgba(255,255,255,.10); background:var(--bb-bg); }
+:host-context(.app-shell.dark-theme) .filter-title { color:#E4D8E9; }
+:host-context(.app-shell.dark-theme) .year-filter select { border-color:rgba(255,255,255,.10); background:var(--bb-bg); color:#F4ECF7; }
+:host-context(.app-shell.dark-theme) .year-filter select option { background:var(--bb-bg); color:#F4ECF7; }
+
+/* Pestañas y chips de filtro (se queda el activo en morado con texto blanco) */
+:host-context(.app-shell.dark-theme) .content-tabs button,
+:host-context(.app-shell.dark-theme) .filter-list button { border-color:rgba(255,255,255,.12); background:#351C3B; color:#E4D8E9; }
+:host-context(.app-shell.dark-theme) .content-tabs button:hover,
+:host-context(.app-shell.dark-theme) .filter-list button:hover { border-color:var(--bb-purple); color:#F0E4F7; }
+:host-context(.app-shell.dark-theme) .view-switch { border-color:rgba(255,255,255,.10); background:var(--bb-bg); }
+:host-context(.app-shell.dark-theme) .view-switch button { color:var(--bb-mauve-muted); }
+:host-context(.app-shell.dark-theme) .view-switch button.active { background:rgba(165,124,184,.30); color:#F4ECF7; box-shadow:0 2px 6px rgba(0,0,0,.3); }
+:host-context(.app-shell.dark-theme) .view-switch button:focus-visible { outline-color:#C9A9D6; }
+
+/* Resumen de resultados */
+:host-context(.app-shell.dark-theme) .active-filters { color:var(--bb-mauve-muted); }
+:host-context(.app-shell.dark-theme) .active-filters strong { color:#E4D8E9; }
+:host-context(.app-shell.dark-theme) .results-count { color:var(--bb-mauve-muted); }
+:host-context(.app-shell.dark-theme) .eyebrow { color:var(--bb-mauve); }
+:host-context(.app-shell.dark-theme) .results-heading h3 { color:var(--bb-ink); }
+
+/* Tarjetas de títulos y personas */
+:host-context(.app-shell.dark-theme) .catalog-card,
+:host-context(.app-shell.dark-theme) .person-card { border-color:rgba(255,255,255,.10); background:#3D2244; box-shadow:0 4px 14px rgba(15,7,19,.30); }
+:host-context(.app-shell.dark-theme) .catalog-card:hover { border-color:rgba(255,255,255,.18); box-shadow:0 10px 24px rgba(15,7,19,.45); }
+:host-context(.app-shell.dark-theme) .skeleton-card { border-color:rgba(255,255,255,.10); background:#3D2244; }
+:host-context(.app-shell.dark-theme) .poster-wrapper,
+:host-context(.app-shell.dark-theme) .poster-placeholder { background:linear-gradient(145deg,#4A2C52,#331A39); }
+:host-context(.app-shell.dark-theme) .poster-placeholder-icon { color:var(--bb-mauve); }
+:host-context(.app-shell.dark-theme) .placeholder-title { color:#E9DFF0; }
+:host-context(.app-shell.dark-theme) .rating { border-color:rgba(255,255,255,.14); background:rgba(20,10,24,.85); color:#F4ECF7; box-shadow:0 3px 10px rgba(0,0,0,.35); }
+:host-context(.app-shell.dark-theme) .card-info h3 { color:#F4ECF7; }
+:host-context(.app-shell.dark-theme) .card-info p { color:var(--bb-mauve-muted); }
+:host-context(.app-shell.dark-theme) .person-image { background:var(--bb-bg); }
+:host-context(.app-shell.dark-theme) .person-initials { color:var(--bb-mauve); }
+:host-context(.app-shell.dark-theme) .person-info h3 { color:#F4ECF7; }
+:host-context(.app-shell.dark-theme) .person-info p { color:var(--bb-mauve-muted); }
+:host-context(.app-shell.dark-theme) .person-info button { background:rgba(165,124,184,.18); color:#E4D8E9; }
+
+/* Estados vacíos, mensajes y carga */
+:host-context(.app-shell.dark-theme) .empty-state,
+:host-context(.app-shell.dark-theme) .message { border-color:rgba(255,255,255,.10); background:#351C3B; color:#C3B2CC; }
+:host-context(.app-shell.dark-theme) .empty-state h3 { color:var(--bb-ink); }
+:host-context(.app-shell.dark-theme) .empty-state p { color:var(--bb-mauve-muted); }
+:host-context(.app-shell.dark-theme) .empty-state-icon { color:var(--bb-mauve); }
+:host-context(.app-shell.dark-theme) .message.error-message { border-color:rgba(255,140,170,.30); background:rgba(161,61,96,.18); }
+:host-context(.app-shell.dark-theme) .message.error-message p { color:#FFB3C0; }
+:host-context(.app-shell.dark-theme) .loading-indicator { border-color:rgba(255,255,255,.16); border-top-color:var(--bb-purple); }
+:host-context(.app-shell.dark-theme) .catalog-end { color:var(--bb-mauve-muted); }

@@ -373,7 +373,7 @@
 
 /* Facts grid dt/dd already in shared, pero podemos ajustar aquí si necesario */
 .info-panel .facts-grid dt {
-  color: #887994;
+  color: #716577;
   font-size: .68rem;
   font-weight: 800;
   letter-spacing: .07em;
@@ -386,4 +386,29 @@
   color: #392d42;
   font-size: .92rem;
   line-height: 1.4;
+}
+
+/* Dark theme — reglas residuales fuera del bloque superior.
+   Con encapsulación emulada hace falta :host-context para que
+   el ancestro del componente no exija el atributo de scope. */
+
+:host-context(.app-shell.dark-theme) .detail-page {
+  color: #F7F2F9;
+}
+
+:host-context(.app-shell.dark-theme) .detail-synopsis {
+  border-bottom-color: rgba(255, 255, 255, .10);
+}
+
+:host-context(.app-shell.dark-theme) .detail-synopsis h3,
+:host-context(.app-shell.dark-theme) .detail-synopsis p {
+  color: #D0C0D8;
+}
+
+:host-context(.app-shell.dark-theme) .facts-grid dd {
+  color: #F6EEF8;
+}
+
+:host-context(.app-shell.dark-theme) .review-author-info a:hover {
+  color: #C9A9D6;
 }

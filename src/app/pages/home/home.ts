@@ -13,7 +13,7 @@ import { CategoriesService } from '../../services/categories.service';
 import { UserPreferencesService } from '../../services/user-preferences.service';
 import { normalizeCategoryName, formatRelativeTimeSpanish } from '../../services/category.service';
 
-type FeedTab = 'forYou' | 'following' | 'friends' | 'discover' | 'mine';
+type FeedTab = 'forYou' | 'following' | 'friends' | 'communities';
 type ActivityType = 'post' | 'review' | 'list' | 'favorite';
 
 interface FeedProfile {
@@ -35,6 +35,22 @@ interface FeedComment {
   content: string;
   created_at: string;
   profile?: FeedProfile;
+}
+
+interface FollowData {
+  following: string[];
+  followers: string[];
+  friends: string[];
+}
+
+// Filas reales de la tabla club_posts (publicaciones de comunidades/clubs).
+interface ClubPostRow {
+  id: string;
+  club_id: string;
+  user_id: string;
+  content: string | null;
+  image_url: string | null;
+  created_at: string;
 }
 
 interface HomeDiscoveryItem {
@@ -62,6 +78,8 @@ interface FeedItem {
   content_type?: string | null;
   content_id?: string | null;
   is_public?: boolean;
+  /** Publicación creada dentro de una comunidad (club_posts): sin me gusta ni comentarios. */
+  isClubPost?: boolean;
   liked?: boolean;
   likeCount?: number;
   commentCount?: number;
@@ -123,6 +141,7 @@ export class Home implements OnInit {
   posting = false;
   showComposer = false;
   errorMessage = '';
+  statusMessage = '';
   readonly fallbackAvatar =
     'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 80 80%22%3E%3Crect width=%2280%22 height=%2280%22 rx=%2240%22 fill=%22%23efe3f3%22/%3E%3Ccircle cx=%2240%22 cy=%2230%22 r=%2215%22 fill=%22%23b994c4%22/%3E%3Cpath d=%22M12 78c3-18 14-27 28-27s25 9 28 27%22 fill=%22%23845a91%22/%3E%3C/svg%3E';
 
@@ -132,6 +151,8 @@ export class Home implements OnInit {
   loading = true;
   loadingCategories = true;
   private feedRequestId = 0;
+  private followDataPromise: Promise<FollowData> | null = null;
+  private suggestionsLoaded = false;
 
   // Rail derecho
   myCategories: any[] = [];
@@ -288,7 +309,21 @@ export class Home implements OnInit {
 
   // ---------------- Datos de seguimiento / amistad ----------------
 
-  private async getFollowData(): Promise<{ following: string[]; followers: string[]; friends: string[] }> {
+  /**
+   * Los datos de seguimiento se cachean durante la sesión: así cada carga del
+   * feed comparte una única consulta en lugar de repetirla por pestaña.
+   */
+  private getFollowData(): Promise<FollowData> {
+    if (!this.followDataPromise) {
+      this.followDataPromise = this.fetchFollowData().catch(error => {
+        this.followDataPromise = null;
+        throw error;
+      });
+    }
+    return this.followDataPromise;
+  }
+
+  private async fetchFollowData(): Promise<FollowData> {
     const { data, error } = await this.supabase.client
       .from('follows')
       .select('follower_id,following_id')
@@ -312,15 +347,14 @@ export class Home implements OnInit {
   private async getTargetUserIds(): Promise<string[]> {
     const followData = await this.getFollowData();
 
-    if (this.activeTab === 'mine') return [this.userId];
+    // Amigos: personas con seguimiento mutuo.
     if (this.activeTab === 'friends') return followData.friends;
 
-    if (this.activeTab === 'following') {
-      // Siguiendo = sigo a esa persona, pero no me sigue de vuelta.
-      return followData.following.filter(id => !followData.followers.includes(id));
-    }
+    // Siguiendo: todas las personas a las que sigo (incluidas las mutuas).
+    if (this.activeTab === 'following') return followData.following;
 
-    // Para ti y Descubrir parten de perfiles públicos que no son yo.
+    // Para ti: tu propia actividad + perfiles públicos que todavía no sigues,
+    // ordenados por afinidad de gustos cuando hay datos.
     const { data, error } = await this.supabase.client
       .from('profiles')
       .select('id')
@@ -330,18 +364,13 @@ export class Home implements OnInit {
 
     if (error) throw error;
 
-    const publicIds = (data ?? []).map(profile => profile.id);
+    const excluded = new Set(followData.following);
+    const candidates = (data ?? [])
+      .map(profile => profile.id)
+      .filter(id => !excluded.has(id));
 
-    if (this.activeTab === 'discover') {
-      // Descubrir: abanico amplio de perfiles públicos (incluye seguidos),
-      // ordenado por afinidad de gustos cuando hay datos.
-      return await this.rankUsersByTaste(publicIds);
-    }
-
-    // Para ti: perfiles públicos que todavía no sigo.
-    const excluded = new Set([this.userId, ...followData.following]);
-    const candidates = publicIds.filter(id => !excluded.has(id));
-    return await this.rankUsersByTaste(candidates);
+    const ranked = await this.rankUsersByTaste(candidates);
+    return [this.userId, ...ranked];
   }
 
   private async rankUsersByTaste(candidateIds: string[]): Promise<string[]> {
@@ -402,6 +431,7 @@ export class Home implements OnInit {
 
       if (!rankedIds.length) {
         this.suggestedProfiles = [];
+        this.suggestionsLoaded = true;
         return;
       }
 
@@ -421,6 +451,7 @@ export class Home implements OnInit {
         .map(id => profileMap.get(id))
         .filter((profile): profile is FeedProfile => !!profile)
         .map(profile => ({ ...profile, sharedTasteCount: 0 }));
+      this.suggestionsLoaded = true;
     } catch (error) {
       console.error('Error cargando personas recomendadas:', error);
       this.suggestedProfiles = [];
@@ -440,6 +471,8 @@ export class Home implements OnInit {
 
       if (error) throw error;
 
+      // Se invalida la caché de seguimiento para que "Para ti" excluya ya a la nueva persona.
+      this.followDataPromise = null;
       this.suggestedProfiles = this.suggestedProfiles.filter(item => item.id !== profile.id);
       this.cdr.markForCheck();
     } catch (error) {
@@ -503,6 +536,78 @@ export class Home implements OnInit {
 
   // ---------------- Feed principal ----------------
 
+  /**
+   * Comunidades: publicaciones reales (tabla club_posts) de los clubs a los
+   * que perteneces como miembro o creador. Es una consulta propia: no comparte
+   * pool de perfiles públicos con el resto de pestañas.
+   */
+  private async loadCommunityFeed(isCurrentRequest: () => boolean): Promise<void> {
+    const [membershipsResult, ownedResult] = await Promise.all([
+      this.supabase.client.from('club_members').select('club_id').eq('user_id', this.userId),
+      this.supabase.client.from('clubs').select('id').eq('created_by', this.userId)
+    ]);
+
+    if (membershipsResult.error) throw membershipsResult.error;
+    if (ownedResult.error) throw ownedResult.error;
+
+    const memberClubIds = (membershipsResult.data ?? []).map(row => row.club_id);
+    const ownedClubIds = (ownedResult.data ?? []).map(club => club.id);
+    const clubIds = [...new Set([...memberClubIds, ...ownedClubIds])];
+
+    if (!clubIds.length || !isCurrentRequest()) return;
+
+    const { data: clubPosts, error: clubPostsError } = await this.supabase.client
+      .from('club_posts')
+      .select('id,club_id,user_id,content,image_url,created_at')
+      .in('club_id', clubIds)
+      .order('created_at', { ascending: false })
+      .limit(60);
+
+    if (clubPostsError) throw clubPostsError;
+    if (!isCurrentRequest()) return;
+
+    const rows = ((clubPosts ?? []) as ClubPostRow[]).filter(row =>
+      (row.content ?? '').trim().length > 0 || !!row.image_url
+    );
+    if (!rows.length) return;
+
+    const authorIds = [...new Set(rows.map(row => row.user_id))];
+    const { data: profiles, error: profilesError } = await this.supabase.client
+      .from('profiles')
+      .select('id,username,display_name,avatar_url,is_private')
+      .in('id', authorIds);
+
+    if (profilesError) throw profilesError;
+    if (!isCurrentRequest()) return;
+
+    const profileMap = new Map<string, FeedProfile>(
+      (profiles ?? []).map(profile => [profile.id, profile as FeedProfile])
+    );
+
+    const items: FeedItem[] = rows.map(row => ({
+      id: row.id,
+      type: 'post',
+      user_id: row.user_id,
+      created_at: row.created_at,
+      created_at_es: row.created_at ? formatRelativeTimeSpanish(row.created_at) : '',
+      content: row.content,
+      image_url: row.image_url,
+      is_public: true,
+      isClubPost: true,
+      profile: profileMap.get(row.user_id),
+      liked: false,
+      likeCount: 0,
+      commentCount: 0,
+      comments: [],
+      commentsOpen: false,
+      commentDraft: '',
+      sendingComment: false
+    }));
+
+    if (!isCurrentRequest()) return;
+    this.posts = items.slice(0, 100);
+  }
+
   async loadFeed(): Promise<void> {
     if (!this.userId) {
       this.posts = [];
@@ -517,12 +622,24 @@ export class Home implements OnInit {
 
     this.loading = true;
     this.errorMessage = '';
+    this.statusMessage = '';
+    // Al cambiar de pestaña se vacía el feed: nunca se mantienen en pantalla
+    // los posts de la pestaña anterior mientras llega el nuevo contenido.
+    this.posts = [];
     this.cdr.markForCheck();
 
     try {
       // El rail de personas es común a todas las pestañas.
-      await this.loadSuggestedProfiles();
-      if (!isCurrentRequest()) return;
+      if (!this.suggestionsLoaded) {
+        await this.loadSuggestedProfiles();
+        if (!isCurrentRequest()) return;
+      }
+
+      // Comunidades: feed propio de publicaciones de tus clubs.
+      if (requestTab === 'communities') {
+        await this.loadCommunityFeed(isCurrentRequest);
+        return;
+      }
 
       const userIds = await this.getTargetUserIds();
       if (!isCurrentRequest()) return;
@@ -532,21 +649,19 @@ export class Home implements OnInit {
         return;
       }
 
-      const isMine = requestTab === 'mine';
-
-      let postsQuery = this.supabase.client
+      const postsQuery = this.supabase.client
         .from('posts')
         .select('id,user_id,content,image_url,content_source,content_type,content_id,is_public,created_at')
-        .in('user_id', userIds);
-      if (!isMine) postsQuery = postsQuery.eq('is_public', true);
+        .in('user_id', userIds)
+        .eq('is_public', true);
 
-      let listsQuery = this.supabase.client
+      const listsQuery = this.supabase.client
         .from('user_lists')
         .select('id,user_id,name,description,is_public,created_at,updated_at')
-        .in('user_id', userIds);
-      if (!isMine) listsQuery = listsQuery.eq('is_public', true);
+        .in('user_id', userIds)
+        .eq('is_public', true);
 
-      const [profilesResult, postsResult, reviewsResult, listsResult, favoritesResult] =
+      const [profilesResult, postsResult, reviewsResult, listsResult] =
         await Promise.all([
           this.supabase.client.from('profiles')
             .select('id,username,display_name,avatar_url,is_private')
@@ -557,33 +672,21 @@ export class Home implements OnInit {
             .in('user_id', userIds)
             .order('created_at', { ascending: false })
             .limit(60),
-          listsQuery.order('created_at', { ascending: false }).limit(40),
-          isMine
-            ? this.supabase.client.from('content_favorites')
-                .select('id,user_id,content_source,content_type,content_id,created_at')
-                .eq('user_id', this.userId)
-                .order('created_at', { ascending: false })
-                .limit(40)
-            : Promise.resolve({ data: [] as any[], error: null })
+          listsQuery.order('created_at', { ascending: false }).limit(40)
         ]);
 
       if (profilesResult.error) throw profilesResult.error;
       if (postsResult.error) throw postsResult.error;
       if (reviewsResult.error) throw reviewsResult.error;
       if (listsResult.error) throw listsResult.error;
-      if (favoritesResult.error) throw favoritesResult.error;
 
       const profileMap = new Map<string, FeedProfile>(
         (profilesResult.data ?? []).map(profile => [profile.id, profile as FeedProfile])
       );
 
-      const visiblePosts = (postsResult.data ?? []).filter(post =>
-        isMine ? true : post.is_public === true
-      );
+      const visiblePosts = (postsResult.data ?? []).filter(post => post.is_public === true);
       const visibleReviews = reviewsResult.data ?? [];
-      const visibleLists = (listsResult.data ?? []).filter(list =>
-        isMine || list.is_public === true
-      );
+      const visibleLists = (listsResult.data ?? []).filter(list => list.is_public === true);
 
       const postIds = visiblePosts.map(post => post.id);
       let likes: any[] = [];
@@ -672,22 +775,6 @@ export class Home implements OnInit {
           description: list.description,
           is_public: list.is_public
         });
-      }
-
-      if (isMine) {
-        for (const favorite of favoritesResult.data ?? []) {
-          items.push({
-            id: `favorite-${favorite.id}`,
-            type: 'favorite',
-            user_id: favorite.user_id,
-            created_at: favorite.created_at,
-            profile: profileMap.get(favorite.user_id),
-            content_source: favorite.content_source,
-            content_type: favorite.content_type,
-            content_id: favorite.content_id,
-            title: this.contentLabel(favorite.content_type, favorite.content_id)
-          });
-        }
       }
 
       items.sort((a, b) =>
@@ -1001,7 +1088,7 @@ export class Home implements OnInit {
 
   private getModuleOrder(tab: FeedTab): string[] {
     switch (tab) {
-      case 'discover': return ['people', 'discoveries', 'communities', 'trends', 'lists'];
+      case 'communities': return ['communities', 'discoveries'];
       case 'forYou': return ['people', 'discoveries'];
       case 'following':
       case 'friends': return ['people'];
@@ -1028,8 +1115,11 @@ export class Home implements OnInit {
 
       this.newPostContent = '';
       this.showComposer = false;
-      // El feed "Mi actividad" muestra la publicación recién creada.
-      this.activeTab = 'mine';
+      // Tus publicaciones viven en tu portada "Para ti": si estabas en un
+      // filtro curado, volvemos a ella para que la nueva publicación sea visible.
+      if (this.activeTab !== 'forYou') {
+        this.activeTab = 'forYou';
+      }
       await this.loadFeed();
     } catch (error) {
       console.error('Error creando publicación:', error);
@@ -1122,8 +1212,10 @@ export class Home implements OnInit {
         void navigator.share(shareData);
       } else if (navigator.clipboard?.writeText) {
         void navigator.clipboard.writeText(shareUrl);
-        this.errorMessage = '¡Enlace de la publicación copiado!';
+        this.statusMessage = '¡Enlace de la publicación copiado!';
+        this.errorMessage = '';
       } else {
+        this.statusMessage = '';
         this.errorMessage = 'Tu navegador no permite compartir este enlace.';
       }
     } catch (error) {
@@ -1144,15 +1236,13 @@ export class Home implements OnInit {
   get emptyTitle(): string {
     if (this.activeTab === 'following') return 'Todavía no hay actividad de las personas que sigues';
     if (this.activeTab === 'friends') return 'Aún no hay actividad de tus amigos';
-    if (this.activeTab === 'mine') return 'Todavía no has compartido nada';
-    if (this.activeTab === 'discover') return 'Aún no hay personas ni contenido por descubrir';
+    if (this.activeTab === 'communities') return 'Todavía no hay publicaciones en tus comunidades';
     return 'Aún no hay recomendaciones para mostrar';
   }
 
   get emptyDescription(): string {
-    if (this.activeTab === 'mine') return 'Cuando publiques, reseñes, crees listas o guardes favoritos, aparecerán aquí.';
     if (this.activeTab === 'following' || this.activeTab === 'friends') return 'Cuando las personas de tu comunidad compartan algo, aparecerá aquí.';
-    if (this.activeTab === 'discover') return 'Explora perfiles públicos, comunidades y catálogos para encontrar nuevos intereses.';
+    if (this.activeTab === 'communities') return 'Únete a comunidades en Explorar y sus publicaciones aparecerán aquí.';
     return 'Valora películas, series, libros o música para encontrar personas con gustos parecidos.';
   }
 }

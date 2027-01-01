@@ -677,3 +677,112 @@ h1 .bo-bookmark {
 .view-button:hover {
   color: #7a4f8a;
 }
+
+/* =========================================================
+   MODO OSCURO — LISTAS
+   El tema se activa en .app-shell.dark-theme (MainLayout);
+   con encapsulación emulada hace falta :host-context porque
+   .app-shell pertenece a MainLayout y no acepta el atributo
+   de scope de este componente. Solo color/contraste: ninguna
+   propiedad de layout cambia entre temas.
+   ========================================================= */
+
+/* Raíz y cabecera */
+:host-context(.app-shell.dark-theme) .lists-page { color-scheme: dark; color: var(--bb-ink); }
+:host-context(.app-shell.dark-theme) .eyebrow { color: var(--bb-mauve); }
+:host-context(.app-shell.dark-theme) h1 { color: var(--bb-ink); }
+:host-context(.app-shell.dark-theme) h1 .bo-bookmark { color: var(--bb-mauve); }
+:host-context(.app-shell.dark-theme) .page-heading p { color: #D0C0D8; }
+
+/* Formulario de creación */
+:host-context(.app-shell.dark-theme) .create-panel {
+  border-color: rgba(255, 255, 255, .10);
+  background: #3D2244;
+}
+:host-context(.app-shell.dark-theme) .create-panel h2 { color: var(--bb-ink); }
+:host-context(.app-shell.dark-theme) .create-panel label { color: #D0C0D8; }
+:host-context(.app-shell.dark-theme) .create-panel input:not([type=checkbox]),
+:host-context(.app-shell.dark-theme) .create-panel textarea {
+  border-color: rgba(255, 255, 255, .12);
+  background: var(--bb-bg);
+  color: #F4ECF7;
+}
+:host-context(.app-shell.dark-theme) .create-panel input::placeholder,
+:host-context(.app-shell.dark-theme) .create-panel textarea::placeholder { color: #9C8AA8; }
+:host-context(.app-shell.dark-theme) .create-panel input:focus,
+:host-context(.app-shell.dark-theme) .create-panel textarea:focus { border-color: var(--bb-purple); }
+:host-context(.app-shell.dark-theme) .secondary-button {
+  border-color: rgba(255, 255, 255, .18);
+  background: rgba(255, 255, 255, .06);
+  color: #E4D8E9;
+}
+
+/* Aviso de error */
+:host-context(.app-shell.dark-theme) .error-message { background: rgba(161, 61, 96, .18); color: #FFB3C0; }
+
+/* Estados vacíos y carga */
+:host-context(.app-shell.dark-theme) .empty-state,
+:host-context(.app-shell.dark-theme) .state-card {
+  border-color: rgba(208, 181, 218, .35);
+  background: rgba(61, 34, 68, .55);
+  color: #C3B2CC;
+}
+:host-context(.app-shell.dark-theme) .empty-state h2 { color: var(--bb-ink); }
+:host-context(.app-shell.dark-theme) .empty-icon { color: var(--bb-mauve); }
+
+/* Tarjetas de listas */
+:host-context(.app-shell.dark-theme) .list-card,
+:host-context(.app-shell.dark-theme) .content-card {
+  border-color: rgba(255, 255, 255, .10);
+  background: #3D2244;
+  box-shadow: 0 5px 18px rgba(15, 7, 19, .28);
+}
+:host-context(.app-shell.dark-theme) .list-open:hover { background: rgba(165, 124, 184, .14); }
+:host-context(.app-shell.dark-theme) .list-icon { background: rgba(165, 124, 184, .20); color: var(--bb-mauve); }
+:host-context(.app-shell.dark-theme) .list-copy strong { color: #F4ECF7; }
+:host-context(.app-shell.dark-theme) .list-copy small { color: var(--bb-mauve-muted); }
+:host-context(.app-shell.dark-theme) .list-copy em,
+:host-context(.app-shell.dark-theme) .visibility-label { color: var(--bb-mauve); }
+:host-context(.app-shell.dark-theme) .arrow { color: var(--bb-mauve-muted); }
+:host-context(.app-shell.dark-theme) .list-actions { border-top-color: var(--bb-line); }
+:host-context(.app-shell.dark-theme) .delete-button,
+:host-context(.app-shell.dark-theme) .remove-item {
+  border-color: rgba(255, 255, 255, .12);
+  background: rgba(255, 255, 255, .05);
+  color: #EFA9BE;
+}
+:host-context(.app-shell.dark-theme) .view-button { color: var(--bb-mauve); }
+:host-context(.app-shell.dark-theme) .view-button:hover { color: #F0E4F7; }
+
+/* Detalle de lista y contenidos */
+:host-context(.app-shell.dark-theme) .back-button { color: var(--bb-mauve); }
+:host-context(.app-shell.dark-theme) .detail-heading h2 { color: var(--bb-ink); }
+:host-context(.app-shell.dark-theme) .detail-heading p { color: var(--bb-mauve-muted); }
+:host-context(.app-shell.dark-theme) .content-open img,
+:host-context(.app-shell.dark-theme) .poster-fallback { background: var(--bb-bg); }
+:host-context(.app-shell.dark-theme) .poster-fallback { color: var(--bb-mauve); }
+:host-context(.app-shell.dark-theme) .content-title { color: #F4ECF7; }
+:host-context(.app-shell.dark-theme) .content-open small { color: var(--bb-mauve-muted); }
+
+/* Modal de confirmación de borrado */
+:host-context(.app-shell.dark-theme) .delete-dialog {
+  border-color: rgba(255, 255, 255, .12);
+  background: linear-gradient(145deg, #3D2244 0%, #351C3B 100%);
+  box-shadow: 0 24px 75px rgba(8, 4, 12, .6);
+}
+:host-context(.app-shell.dark-theme) .delete-dialog h2 { color: var(--bb-ink); }
+:host-context(.app-shell.dark-theme) .delete-intro { color: #C3B2CC; }
+:host-context(.app-shell.dark-theme) .delete-intro strong { color: #F4ECF7; }
+:host-context(.app-shell.dark-theme) .delete-dialog .modal-close { color: #E4D8E9; }
+:host-context(.app-shell.dark-theme) .delete-dialog .modal-close:hover:not(:disabled) { background: rgba(165, 124, 184, .25); }
+:host-context(.app-shell.dark-theme) .delete-illustration { background: rgba(165, 124, 184, .20); color: var(--bb-mauve); }
+:host-context(.app-shell.dark-theme) .delete-dialog .secondary-button {
+  border-color: rgba(255, 255, 255, .18);
+  background: rgba(255, 255, 255, .06);
+  color: #E4D8E9;
+}
+:host-context(.app-shell.dark-theme) .delete-dialog .secondary-button:hover:not(:disabled) {
+  background: rgba(165, 124, 184, .22);
+  border-color: rgba(165, 124, 184, .55);
+}
+:host-context(.app-shell.dark-theme) .danger-button:focus-visible { outline-color: rgba(165, 124, 184, .55); }

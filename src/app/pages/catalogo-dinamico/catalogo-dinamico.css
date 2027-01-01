@@ -763,4 +763,76 @@
   }
 }
 
-.skeleton-card{cursor:default}.skeleton-poster{display:block;aspect-ratio:1.55/1;border-radius:16px}.skeleton-line{display:block;width:100%;margin-bottom:8px}.skeleton-line.short{width:60%}.skeleton-pill{display:block;width:84px}.app-shell.dark-theme .skeleton-card{background:#493052;border-color:#7A4F8A}
+.skeleton-card{cursor:default}.skeleton-poster{display:block;aspect-ratio:1.55/1;border-radius:16px}.skeleton-line{display:block;width:100%;margin-bottom:8px}.skeleton-line.short{width:60%}.skeleton-pill{display:block;width:84px}
+
+/* ===== LIGHT: el aviso de error no debe quedar en gris ===== */
+.catalog-error p { color:#a04465; }
+
+/* =========================================================
+   MODO OSCURO — CATÁLOGO DINÁMICO
+   El tema se activa en .app-shell.dark-theme (MainLayout);
+   con encapsulación emulada hace falta :host-context porque
+   .app-shell pertenece a MainLayout y no acepta el atributo
+   de scope de este componente. Solo color/contraste: ninguna
+   propiedad de layout cambia entre temas. Incluye la regla del
+   skeleton que estaba al final del fichero.
+   ========================================================= */
+
+/* Raíz y cabecera */
+:host-context(.app-shell.dark-theme) .explore-page { color-scheme:dark; color:var(--bb-ink); }
+:host-context(.app-shell.dark-theme) .catalog-heading-copy h1 { color:var(--bb-ink); }
+:host-context(.app-shell.dark-theme) .catalog-heading-copy p { color:#D0C0D8; }
+:host-context(.app-shell.dark-theme) .catalog-category-icon { background:#3D2244; color:var(--bb-mauve); }
+:host-context(.app-shell.dark-theme) .bb-add-catalog-link { border-color:rgba(255,255,255,.16); background:#3D2244; color:#E4D8E9; }
+:host-context(.app-shell.dark-theme) .bb-add-catalog-link:hover { border-color:rgba(255,255,255,.3); background:#472A4C; color:#F7F2F9; }
+
+/* Barra de búsqueda, filtros y vista */
+:host-context(.app-shell.dark-theme) .catalog-toolbar { border-color:rgba(255,255,255,.10); background:#3D2244; box-shadow:var(--bb-shadow); }
+:host-context(.app-shell.dark-theme) .catalog-search input { border-color:rgba(255,255,255,.10); background:var(--bb-bg); color:#F4ECF7; }
+:host-context(.app-shell.dark-theme) .catalog-search input::placeholder { color:#9C8AA8; }
+:host-context(.app-shell.dark-theme) .catalog-search input:focus-visible { outline-color:#C9A9D6; }
+:host-context(.app-shell.dark-theme) .filters-summary { border-color:rgba(255,255,255,.10); background:var(--bb-bg); color:#D8C6E0; }
+:host-context(.app-shell.dark-theme) .filters-summary-text strong { color:#F4ECF7; }
+:host-context(.app-shell.dark-theme) .filters-summary-text small { color:var(--bb-mauve-muted); }
+:host-context(.app-shell.dark-theme) .filters-icon { background:rgba(165,124,184,.20); color:var(--bb-mauve); }
+:host-context(.app-shell.dark-theme) .filter-active-count { background:rgba(165,124,184,.24); color:#E4D8E9; }
+:host-context(.app-shell.dark-theme) .filters-chevron { color:var(--bb-mauve); }
+:host-context(.app-shell.dark-theme) .advanced-filters { border-color:rgba(255,255,255,.10); background:var(--bb-bg); }
+:host-context(.app-shell.dark-theme) .filter-title { color:#E4D8E9; }
+:host-context(.app-shell.dark-theme) .filter-list button { border-color:rgba(255,255,255,.12); background:#351C3B; color:#E4D8E9; }
+:host-context(.app-shell.dark-theme) .filter-list button:hover { border-color:var(--bb-purple); color:#F0E4F7; }
+:host-context(.app-shell.dark-theme) .results-count { color:var(--bb-mauve-muted); }
+:host-context(.app-shell.dark-theme) .view-switch { border-color:rgba(255,255,255,.10); background:var(--bb-bg); }
+:host-context(.app-shell.dark-theme) .view-switch button { color:var(--bb-mauve-muted); }
+:host-context(.app-shell.dark-theme) .view-switch button.active { background:rgba(165,124,184,.30); color:#F4ECF7; box-shadow:0 2px 6px rgba(0,0,0,.3); }
+:host-context(.app-shell.dark-theme) .view-switch button:focus-visible { outline-color:#C9A9D6; }
+
+/* Resumen de resultados */
+:host-context(.app-shell.dark-theme) .active-filters { color:var(--bb-mauve-muted); }
+:host-context(.app-shell.dark-theme) .active-filters strong { color:#E4D8E9; }
+:host-context(.app-shell.dark-theme) .eyebrow { color:var(--bb-mauve); }
+:host-context(.app-shell.dark-theme) .results-heading h3 { color:var(--bb-ink); }
+
+/* Tarjetas del catálogo */
+:host-context(.app-shell.dark-theme) .catalog-card { border-color:rgba(255,255,255,.10); background:#3D2244; box-shadow:0 4px 14px rgba(15,7,19,.30); }
+:host-context(.app-shell.dark-theme) .catalog-card:hover { border-color:rgba(255,255,255,.18); box-shadow:0 10px 24px rgba(15,7,19,.45); }
+:host-context(.app-shell.dark-theme) .skeleton-card { border-color:rgba(255,255,255,.10); background:#3D2244; }
+:host-context(.app-shell.dark-theme) .poster-wrapper,
+:host-context(.app-shell.dark-theme) .poster-placeholder { background:linear-gradient(145deg,#4A2C52,#331A39); }
+:host-context(.app-shell.dark-theme) .catalog-grid.list-view .poster-wrapper { background:#3D2244; }
+:host-context(.app-shell.dark-theme) .poster-placeholder-icon { color:var(--bb-mauve); }
+:host-context(.app-shell.dark-theme) .placeholder-title { color:#E9DFF0; }
+:host-context(.app-shell.dark-theme) .card-info h3 { color:#F4ECF7; }
+:host-context(.app-shell.dark-theme) .card-brand { color:var(--bb-mauve-muted); }
+:host-context(.app-shell.dark-theme) .card-category { border-color:rgba(165,124,184,.40); background:rgba(165,124,184,.16); color:#D8C6E0; }
+
+/* Estados vacíos, error y carga */
+:host-context(.app-shell.dark-theme) .empty-state,
+:host-context(.app-shell.dark-theme) .catalog-message { border-color:rgba(255,255,255,.10); background:#351C3B; color:#C3B2CC; }
+:host-context(.app-shell.dark-theme) .empty-state h3,
+:host-context(.app-shell.dark-theme) .catalog-message h3 { color:var(--bb-ink); }
+:host-context(.app-shell.dark-theme) .empty-state p,
+:host-context(.app-shell.dark-theme) .catalog-message p { color:var(--bb-mauve-muted); }
+:host-context(.app-shell.dark-theme) .empty-state-icon { color:var(--bb-mauve); }
+:host-context(.app-shell.dark-theme) .catalog-error { border-color:rgba(255,140,170,.30); background:rgba(161,61,96,.18); }
+:host-context(.app-shell.dark-theme) .catalog-error p { color:#FFB3C0; }

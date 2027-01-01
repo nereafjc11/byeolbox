@@ -243,3 +243,195 @@
  .bb-explore-promo{grid-column:auto}
  .bb-creator-list{grid-template-columns:minmax(0,1fr)}
 }
+
+/* =========================================================
+   MODO OSCURO — EXPLORAR / COMUNIDAD
+   El tema se activa en .app-shell.dark-theme (MainLayout).
+   Con encapsulación emulada hace falta :host-context para que
+   el ancestro del componente no exija el atributo de scope.
+   ========================================================= */
+
+:host-context(.app-shell.dark-theme) .bb-explore{
+  --ink:#F4ECF7;
+  --purple:#D0B5DA;
+  --muted:#B6A6C0;
+  --line:rgba(255,255,255,.10);
+  --soft:#3A1E3E;
+  color:#E9DFF0;
+}
+
+:host-context(.app-shell.dark-theme) .bb-explore-heading h1,
+:host-context(.app-shell.dark-theme) .bb-section-heading h2,
+:host-context(.app-shell.dark-theme) .bb-rail-title h2,
+:host-context(.app-shell.dark-theme) .bb-explore-promo h2,
+:host-context(.app-shell.dark-theme) .bb-club-modal h2{ color:#F7F2F9; }
+
+:host-context(.app-shell.dark-theme) .bb-explore-heading p,
+:host-context(.app-shell.dark-theme) .bb-section-heading p,
+:host-context(.app-shell.dark-theme) .bb-rail-empty,
+:host-context(.app-shell.dark-theme) .bb-explore-promo p,
+:host-context(.app-shell.dark-theme) .bb-club-modal>p,
+:host-context(.app-shell.dark-theme) .bb-club-modal small,
+:host-context(.app-shell.dark-theme) .bb-community-copy small,
+:host-context(.app-shell.dark-theme) .bb-content-card small,
+:host-context(.app-shell.dark-theme) .bb-universe-tile small,
+:host-context(.app-shell.dark-theme) .bb-discovery-item small,
+:host-context(.app-shell.dark-theme) .bb-creator small,
+:host-context(.app-shell.dark-theme) .bb-community-invite small,
+:host-context(.app-shell.dark-theme) .bb-content-invite small{ color:#B6A6C0; }
+
+:host-context(.app-shell.dark-theme) .bb-section-heading>a,
+:host-context(.app-shell.dark-theme) .bb-section-heading>button,
+:host-context(.app-shell.dark-theme) .bb-rail-title>span,
+:host-context(.app-shell.dark-theme) .bb-explore-promo>span,
+:host-context(.app-shell.dark-theme) .bb-content-invite b,
+:host-context(.app-shell.dark-theme) .bb-community-invite .bb-invite-link{ color:#D0B5DA; }
+
+/* Buscador interno */
+:host-context(.app-shell.dark-theme) .bb-explore-search{
+  border-color:rgba(255,255,255,.10);
+  background:#2A1033;
+  color:#C9A9D6;
+}
+:host-context(.app-shell.dark-theme) .bb-explore-search input{ color:#F4ECF7; }
+:host-context(.app-shell.dark-theme) .bb-explore-search input::placeholder{ color:#9C8AA8; }
+
+/* Pestañas */
+:host-context(.app-shell.dark-theme) .bb-explore-tabs a{
+  border-color:rgba(255,255,255,.10);
+  background:#3A1E3E;
+  color:#E4D8E9;
+}
+:host-context(.app-shell.dark-theme) .bb-explore-tabs a:hover{ background:#472A4C; }
+:host-context(.app-shell.dark-theme) .bb-explore-tabs a.active{
+  border-color:transparent;
+  color:#fff;
+  background:linear-gradient(110deg,#9A63B0,#7A4F8A);
+}
+
+/* Superficies principales */
+:host-context(.app-shell.dark-theme) .bb-explore-section,
+:host-context(.app-shell.dark-theme) .bb-rail-panel,
+:host-context(.app-shell.dark-theme) .bb-explore-promo{
+  border-color:rgba(255,255,255,.09);
+  background:linear-gradient(180deg,#3D2244 0%,#351C3B 100%);
+  box-shadow:0 8px 26px rgba(20,10,24,.32);
+}
+:host-context(.app-shell.dark-theme) .bb-explore-promo{
+  background:linear-gradient(135deg,#472A50,#331A39);
+}
+
+/* Tarjetas de comunidad, contenido y universos */
+:host-context(.app-shell.dark-theme) .bb-community-card,
+:host-context(.app-shell.dark-theme) .bb-content-card,
+:host-context(.app-shell.dark-theme) .bb-universe-tile,
+:host-context(.app-shell.dark-theme) .bb-creator{
+  border-color:rgba(255,255,255,.09);
+  background:#3A1E3E;
+  box-shadow:0 4px 14px rgba(20,10,24,.28);
+}
+:host-context(.app-shell.dark-theme) .bb-content-card:hover,
+:host-context(.app-shell.dark-theme) .bb-community-card:hover,
+:host-context(.app-shell.dark-theme) .bb-universe-tile:hover{
+  box-shadow:0 10px 24px rgba(20,10,24,.45);
+}
+:host-context(.app-shell.dark-theme) .bb-community-copy strong,
+:host-context(.app-shell.dark-theme) .bb-content-card strong,
+:host-context(.app-shell.dark-theme) .bb-universe-tile strong,
+:host-context(.app-shell.dark-theme) .bb-discovery-item strong,
+:host-context(.app-shell.dark-theme) .bb-creator strong,
+:host-context(.app-shell.dark-theme) .bb-community-invite strong,
+:host-context(.app-shell.dark-theme) .bb-content-invite strong{ color:#F4ECF7; }
+
+:host-context(.app-shell.dark-theme) .bb-community-copy button,
+:host-context(.app-shell.dark-theme) .bb-creator button,
+:host-context(.app-shell.dark-theme) .bb-modal-actions button{
+  color:#EADCF0;
+  background:rgba(165,124,184,.18);
+}
+:host-context(.app-shell.dark-theme) .bb-community-copy button:hover,
+:host-context(.app-shell.dark-theme) .bb-creator button:hover,
+:host-context(.app-shell.dark-theme) .bb-modal-actions button:hover{ background:rgba(165,124,184,.3); }
+
+/* Placeholders de imagen y artes de universo: superficie púrpura oscura */
+:host-context(.app-shell.dark-theme) .bb-content-image,
+:host-context(.app-shell.dark-theme) .bb-content-placeholder,
+:host-context(.app-shell.dark-theme) .bb-discovery-placeholder,
+:host-context(.app-shell.dark-theme) .bb-creator img,
+:host-context(.app-shell.dark-theme) .bb-universe-art,
+:host-context(.app-shell.dark-theme) .bb-universe-art.art-film,
+:host-context(.app-shell.dark-theme) .bb-universe-art.art-star,
+:host-context(.app-shell.dark-theme) .bb-universe-art.art-music,
+:host-context(.app-shell.dark-theme) .bb-universe-art.art-book-open,
+:host-context(.app-shell.dark-theme) .bb-universe-art.art-shopping-bag,
+:host-context(.app-shell.dark-theme) .bb-universe-art.art-map{
+  background:linear-gradient(145deg,#4A2C52,#331A39);
+  color:#D0B5DA;
+}
+:host-context(.app-shell.dark-theme) .bb-content-placeholder small{ color:#D8C6E0; }
+
+/* Chips de universos y tendencias */
+:host-context(.app-shell.dark-theme) .bb-universe-chips a,
+:host-context(.app-shell.dark-theme) .bb-trend-chips a{
+  border-color:rgba(255,255,255,.10);
+  background:#3A1E3E;
+  color:#E4D8E9;
+}
+:host-context(.app-shell.dark-theme) .bb-universe-chips a span{ color:#D0B5DA; }
+
+/* Lista de descubrimientos */
+:host-context(.app-shell.dark-theme) .bb-discovery-item{ border-bottom-color:rgba(255,255,255,.08); }
+:host-context(.app-shell.dark-theme) .bb-discovery-item>i{ color:#C39FD2; }
+
+/* Invitaciones con borde dashed */
+:host-context(.app-shell.dark-theme) .bb-community-invite,
+:host-context(.app-shell.dark-theme) .bb-content-invite{
+  border-color:rgba(208,181,218,.42);
+  background:linear-gradient(145deg,rgba(74,44,82,.55),rgba(51,26,57,.55));
+  color:#D8C6E0;
+}
+:host-context(.app-shell.dark-theme) .bb-invite-sparkle,
+:host-context(.app-shell.dark-theme) .bb-content-invite>span{
+  background:rgba(165,124,184,.2);
+  color:#D0B5DA;
+}
+
+/* Estados vacíos, carga y error */
+:host-context(.app-shell.dark-theme) .bb-explore-empty{
+  color:#C3B2CC;
+  background:#341B3A;
+}
+:host-context(.app-shell.dark-theme) .bb-explore-empty button{ background:#8A5CA0; color:#fff; }
+:host-context(.app-shell.dark-theme) .bb-explore-loading{ color:#B6A6C0; }
+:host-context(.app-shell.dark-theme) .bb-explore-error{
+  color:#FFB3C0;
+  background:rgba(161,61,96,.18);
+  border:1px solid rgba(255,140,170,.25);
+}
+
+/* Modal de comunidad */
+:host-context(.app-shell.dark-theme) .bb-club-modal{
+  border-color:rgba(255,255,255,.10);
+  background:#2F1835;
+  box-shadow:0 24px 70px rgba(15,7,19,.6);
+}
+:host-context(.app-shell.dark-theme) .bb-modal-close{
+  color:#E4D8E9;
+  background:#472A4C;
+}
+:host-context(.app-shell.dark-theme) .bb-modal-kicker{ color:#C39FD2; }
+:host-context(.app-shell.dark-theme) .bb-club-modal label{ color:#DCCFE3; }
+:host-context(.app-shell.dark-theme) .bb-club-modal input,
+:host-context(.app-shell.dark-theme) .bb-club-modal textarea,
+:host-context(.app-shell.dark-theme) .bb-club-modal select{
+  border-color:rgba(255,255,255,.12);
+  background:#241029;
+  color:#F4ECF7;
+}
+:host-context(.app-shell.dark-theme) .bb-club-modal input::placeholder,
+:host-context(.app-shell.dark-theme) .bb-club-modal textarea::placeholder{ color:#96849F; }
+:host-context(.app-shell.dark-theme) .bb-modal-error{ color:#FFA8B4; }
+:host-context(.app-shell.dark-theme) .bb-modal-actions button:last-child{ background:#8A5CA0; color:#fff; }
+
+/* Scrollbar de pestañas en oscuro */
+:host-context(.app-shell.dark-theme) .bb-explore-tabs::-webkit-scrollbar-thumb{ background:#6E4A7C; }

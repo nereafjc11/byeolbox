@@ -123,6 +123,25 @@ body {
   .bb-add-catalog-link { transition: none; }
 }
 
+/* Dark global: el botón "Añadir ficha" vive en el stylesheet global
+   (sin encapsulación), así que el selector plano con .app-shell.dark-theme
+   sí casa. Usa la superficie oscura acordada (#3D2244 / hover #472A50). */
+.app-shell.dark-theme .bb-add-catalog-link {
+  border-color: rgba(255, 255, 255, .12);
+  background: #3D2244;
+  color: #F7F2F9;
+}
+
+.app-shell.dark-theme .bb-add-catalog-link:hover {
+  border-color: rgba(165, 124, 184, .55);
+  background: #472A50;
+  color: #E4D8E9;
+}
+
+.app-shell.dark-theme .bb-add-catalog-link:focus-visible {
+  outline-color: #A57CB8;
+}
+
 /* =========================================================
    BYEOLBOX — FICHA COMPARTIDA
    Estilos reutilizables para fichas de series/películas
@@ -967,12 +986,24 @@ button:disabled {
   }
 }
 
-/* Dark theme vars (usar con .app-shell.dark-theme) */
+/* Dark theme vars (usar con .app-shell.dark-theme)
+
+   Los literales históricos de este bloque no tienen equivalente
+   exacto entre los tokens --bb-* (en dark resuelven a #2A1033 /
+   rgba(255,255,255,.08), no a #563e60 / #765d80), así que se
+   declaran aquí como aliases locales para conservar el color
+   calculado idéntico y eliminar los hex sueltos de las reglas. */
+
+.app-shell.dark-theme {
+  --bb-dark-surface: #563e60;
+  --bb-dark-surface-line: #765d80;
+  --bb-dark-field: #493052;
+}
 
 .app-shell.dark-theme .detail-panel,
 .app-shell.dark-theme .state-panel {
-  border-color: #765d80;
-  background: #563e60;
+  border-color: var(--bb-dark-surface-line);
+  background: var(--bb-dark-surface);
   color: #f3eaf5;
 }
 
@@ -991,13 +1022,13 @@ button:disabled {
 .app-shell.dark-theme .detail-panel select,
 .app-shell.dark-theme .detail-panel textarea {
   border-color: #806b89;
-  background: #493052;
+  background: var(--bb-dark-field);
   color: #fff;
 }
 
 .app-shell.dark-theme .info-panel .facts-grid div,
 .app-shell.dark-theme .community-reviews .review-card {
-  border-color: #765d80;
+  border-color: var(--bb-dark-surface-line);
   background: #60496a;
 }
 

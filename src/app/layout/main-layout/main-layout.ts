@@ -45,6 +45,12 @@ interface PublicUserResult {
   isFollowing: boolean;
 }
 
+/** Enlace canónico de un universo en la sidebar (slug + nombre visible). */
+interface SidebarUniverse {
+  slug: string;
+  name: string;
+}
+
 @Component({
   selector: 'app-main-layout',
   standalone: true,
@@ -56,6 +62,8 @@ export class MainLayout implements OnInit, OnDestroy {
   menuOpen = false;
   themeMode: 'light' | 'dark' = 'light';
   loadingUser = true;
+  /** true si la carga de intereses falló (estado distinto de "vacío"). */
+  interestsError = false;
   myCategories: any[] = [];
   profileName = 'Mi cuenta';
   avatarUrl: string | null = null;
@@ -90,6 +98,23 @@ export class MainLayout implements OnInit, OnDestroy {
   private activeDetailCategoryPath: string | null = null;
   private activeDetailCategoryRequest = 0;
   private searchInput = new Subject<string>();
+
+  /**
+   * Los siete universos de Byeolbox. Se muestran en la sidebar cuando el
+   * usuario no tiene intereses seleccionados o su carga falla, para que
+   * los universos siempre sean accesibles. El slug es el canónico de
+   * `getCategoryRoute()`/`categoryPathFromValue()` (p.ej. `skincare`
+   * resuelve a /catalogo-dinamico/skincare).
+   */
+  readonly universes: SidebarUniverse[] = [
+    { slug: 'peliculas-series', name: 'Series y películas' },
+    { slug: 'libros', name: 'Libros' },
+    { slug: 'musica', name: 'Música' },
+    { slug: 'skincare', name: 'Skincare y belleza' },
+    { slug: 'moda-estilo', name: 'Moda y estilo' },
+    { slug: 'viajes', name: 'Viajes' },
+    { slug: 'otros', name: 'Otros' }
+  ];
 
   constructor(
     private supabaseService: SupabaseService,
@@ -527,15 +552,22 @@ onNotificationsMouseLeave(): void {
         this.profileService.getMyProfile(currentUserId)
       ]);
       this.myCategories = allCategories.filter(category => selectedIds.includes(Number(category.id)));
+      this.interestsError = false;
       this.profileName = profile.display_name || 'Mi cuenta';
       this.avatarUrl = profile.avatar_url || null;
     } catch (error) {
       console.error('Error al cargar los datos del usuario:', error);
       this.myCategories = [];
+      this.interestsError = true;
     } finally {
       this.loadingUser = false;
       this.cdr.markForCheck();
     }
+  }
+
+  /** Reintenta la carga de intereses desde el estado de error de la sidebar. */
+  retryInterests(): void {
+    void this.loadUserData(this.currentUserId);
   }
 
   private resetUserData(): void {
@@ -544,6 +576,7 @@ onNotificationsMouseLeave(): void {
     this.unreadNotificationCount = 0;
     this.notificationsOpen = false;
     this.myCategories = [];
+    this.interestsError = false;
     this.profileName = 'Mi cuenta';
     this.avatarUrl = null;
     this.loadingUser = false;

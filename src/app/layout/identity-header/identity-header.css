@@ -17,7 +17,7 @@
   border-radius: 20px;
   background: #fff;
   box-shadow: 0 6px 20px #3920420d;
-  color: #321b3c;
+  color: var(--bb-ink);
 }
 
 /* Cover */
@@ -78,7 +78,7 @@
   height: var(--identity-avatar-size);
   margin-top: calc(var(--identity-avatar-size) / -2.58);
   overflow: hidden;
-  border: 5px solid white;
+  border: 5px solid var(--bb-white);
   border-radius: 50%;
   background: linear-gradient(135deg, #d9bdf8, #f7dff1);
   box-shadow: 0 5px 17px #371c5b2b;
@@ -110,7 +110,7 @@
 
 .identity-copy h1 {
   margin: 2px 0;
-  color: #321b3c;
+  color: var(--bb-ink);
   font-size: 27px;
   font-weight: 800;
   overflow-wrap: anywhere;
@@ -212,4 +212,38 @@
   .identity-actions button {
     width: 100%;
   }
+}
+
+/* =========================================================
+   MODO OSCURO — CABECERA DE IDENTIDAD (compartida)
+   El tema se activa en .app-shell.dark-theme (MainLayout).
+   Con encapsulación emulada hace falta :host-context para que
+   el ancestro del componente no exija el atributo de scope.
+   ========================================================= */
+
+:host-context(.app-shell.dark-theme) .identity-card {
+  border-color: rgba(255, 255, 255, .10);
+  background: #3D2244;
+  color: #F7F2F9;
+  box-shadow: 0 6px 20px rgba(20, 10, 24, .35);
+}
+
+:host-context(.app-shell.dark-theme) .identity-avatar {
+  border-color: var(--bb-white);
+}
+
+:host-context(.app-shell.dark-theme) .identity-eyebrow {
+  color: #CBB9D2;
+}
+
+:host-context(.app-shell.dark-theme) .identity-handle {
+  color: #B6A6C0;
+}
+
+:host-context(.app-shell.dark-theme) .identity-description {
+  color: #D0C0D8;
+}
+
+:host-context(.app-shell.dark-theme) .identity-stats {
+  border-top-color: rgba(255, 255, 255, .10);
 }

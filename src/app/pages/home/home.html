@@ -36,8 +36,8 @@
         <button type="button" [class.active]="activeTab === 'friends'" [attr.aria-pressed]="activeTab === 'friends'" (click)="changeTab('friends')">
           <span class="bo-users" aria-hidden="true"></span><span class="bb-tab-label">Amigos</span>
         </button>
-        <button type="button" [class.active]="activeTab === 'discover'" [attr.aria-pressed]="activeTab === 'discover'" (click)="changeTab('discover')">
-          <span class="bo-compass" aria-hidden="true"></span><span class="bb-tab-label">Descubrir</span>
+        <button type="button" [class.active]="activeTab === 'communities'" [attr.aria-pressed]="activeTab === 'communities'" (click)="changeTab('communities')">
+          <span class="bo-users" aria-hidden="true"></span><span class="bb-tab-label">Comunidades</span>
         </button>
       </nav>
 
@@ -69,6 +69,7 @@
       </section>
 
       <div class="bb-feed-error" *ngIf="errorMessage" role="alert">{{ errorMessage }}</div>
+      <div class="bb-feed-status" *ngIf="statusMessage" role="status">{{ statusMessage }}</div>
 
       <div class="bb-feed-skeleton" *ngIf="loading && !posts.length" aria-hidden="true">
         <article class="bb-post-card bb-feed-skeleton-card">
@@ -157,6 +158,7 @@
             <span class="bb-post-type" *ngIf="post.type === 'review'">Reseña</span>
             <span class="bb-post-type" *ngIf="post.type === 'list'">Lista</span>
             <span class="bb-post-type" *ngIf="post.type === 'favorite'">Favorito</span>
+            <span class="bb-post-type" *ngIf="post.type === 'post' && post.isClubPost">Comunidad</span>
           </header>
 
           <ng-container *ngIf="post.type === 'post'">
@@ -216,12 +218,12 @@
           </div>
 
           <footer class="bb-post-actions">
-            <button *ngIf="post.type === 'post'" type="button" [class.liked]="post.liked" [attr.aria-pressed]="post.liked"
+            <button *ngIf="post.type === 'post' && !post.isClubPost" type="button" [class.liked]="post.liked" [attr.aria-pressed]="post.liked"
               [attr.aria-label]="(post.liked ? 'Quitar Me gusta' : 'Me gusta') + ', ' + (post.likeCount || 0)"
               (click)="toggleLike(post)">
               <span class="bo-heart" aria-hidden="true"></span> {{ post.likeCount || 0 }}
             </button>
-            <button *ngIf="post.type === 'post'" type="button"
+            <button *ngIf="post.type === 'post' && !post.isClubPost" type="button"
               [attr.aria-label]="(post.commentsOpen ? 'Ocultar comentarios' : 'Mostrar comentarios') + ', ' + (post.commentCount || 0)"
               [attr.aria-expanded]="!!post.commentsOpen" (click)="toggleComments(post)">
               <span class="bo-message-circle" aria-hidden="true"></span> {{ post.commentCount || 0 }}
@@ -231,7 +233,7 @@
             </button>
           </footer>
 
-          <section class="bb-comments" *ngIf="post.type === 'post' && post.commentsOpen">
+          <section class="bb-comments" *ngIf="post.type === 'post' && !post.isClubPost && post.commentsOpen">
             <div class="bb-comment" *ngFor="let comment of post.comments">
               <img [src]="comment.profile?.avatar_url || fallbackAvatar" alt="">
               <div><strong>{{ comment.profile?.display_name || comment.profile?.username || 'Usuario' }}</strong><p>{{ comment.content }}</p></div>

@@ -1,4 +1,4 @@
-﻿/* =========================================================
+/* =========================================================
    BYEOLBOX - DESIGN SYSTEM DARK MODE
    Paleta oficial: #3B1E4A · #7A4F8A · #B898BC · #E7D5EA · #F7F2F9
    Sistema coherente de light/dark con contraste garantizado.
@@ -59,6 +59,26 @@
   --bb-line: var(--bb-line-light);
   --bb-shadow: var(--bb-shadow-light);
   --bb-shadow-hover: var(--bb-shadow-hover-light);
+}
+
+/* --- Altura real de la bottom-nav (barra fija móvil/tablet) ---
+   La comparten la barra (bottom-nav.css) y la reserva inferior de
+   .page-content: incluye el safe-area inset del dispositivo, de modo que
+   el contenido nunca queda detrás de la barra ni de la zona de gestos.
+   En escritorio la barra está oculta y .page-content usa su propio
+   padding de 44px, así que esta medida no afecta a >=1025px. */
+:host {
+  --bb-bottom-nav-height: calc(64px + env(safe-area-inset-bottom, 0px));
+}
+
+/* Alturas compactas de la barra (tablet y pantallas muy pequeñas):
+   mismos breakpoints que bottom-nav.css para que barra y reserva de
+   contenido midan siempre lo mismo. */
+@media (min-width: 768px) and (max-width: 1024px),
+       (max-width: 359px) {
+  :host {
+    --bb-bottom-nav-height: calc(56px + env(safe-area-inset-bottom, 0px));
+  }
 }
 
 .app-shell.dark-theme {
@@ -306,6 +326,48 @@
 }
 
 .app-shell.dark-theme .nav-message { color: #A590B5; }
+
+/* Estado de error del bloque de intereses (sidebar) */
+
+.nav-message-error {
+  color: #a13f4a;
+}
+
+.app-shell.dark-theme .nav-message-error { color: #FFA8B4; }
+
+.nav-retry {
+  margin: 0 12px 4px;
+  padding: 6px 12px;
+  border: 1px solid var(--bb-line);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--bb-purple);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background .2s ease, border-color .2s ease, color .2s ease;
+}
+
+.nav-retry:hover {
+  background: rgba(122, 79, 138, .08);
+  border-color: var(--bb-purple);
+}
+
+.nav-retry:focus-visible {
+  outline: 3px solid var(--bb-purple);
+  outline-offset: 2px;
+}
+
+.app-shell.dark-theme .nav-retry {
+  color: #D0B5DA;
+  border-color: rgba(255, 255, 255, .16);
+}
+
+.app-shell.dark-theme .nav-retry:hover {
+  background: rgba(165, 124, 184, .15);
+  border-color: #A57CB8;
+}
 
 .sidebar-footer {
   display: flex;
@@ -853,8 +915,10 @@
 
 .page-content {
   min-width: 0;
-  /* El shorthand fija el respiro inferior; en móvil se suma la altura de
-     la bottom-nav fija para que el final del contenido no quede oculto. */
+  /* El shorthand fija el respiro inferior; en móvil/tablet se reserva la
+     altura real de la bottom-nav (--bb-bottom-nav-height = barra +
+     safe-area inset, definido en :host) para que el final del contenido
+     nunca quede oculto tras la barra fija ni tras la zona de gestos. */
   padding: 22px clamp(20px, 2.4vw, 34px) calc(28px + var(--bb-bottom-nav-height, 64px));
 }
 
@@ -1198,609 +1262,6 @@
 .app-shell.dark-theme .notification-unread-dot { background: #D0B5DA; }
 
 /* =========================================================
-   COMPONENTES ESPECÍFICOS POR PÁGINA
-   ========================================================= */
-
-/* ===================== HOME ===================== */
-
-/* Feed tabs */
-.bb-feed-tabs {
-  display: flex;
-  gap: 8px;
-  margin-top: 16px;
-  margin-bottom: 24px;
-}
-
-.bb-feed-tabs button {
-  padding: 8px 16px;
-  border: 1px solid var(--bb-line);
-  border-radius: 20px;
-  background: transparent;
-  color: var(--bb-ink);
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all .2s ease;
-}
-
-.bb-feed-tabs button.active {
-  background: var(--bb-purple);
-  color: #FFFFFF;
-  border-color: var(--bb-purple);
-}
-
-.app-shell.dark-theme .bb-feed-tabs button { color: #E4D8E9; }
-.app-shell.dark-theme .bb-feed-tabs button.active { background: #A57CB8; color: #F7F2F9; border-color: #A57CB8; }
-.app-shell.dark-theme .bb-feed-tabs button:hover { background: rgba(165, 124, 184, .2); }
-
-/* Post card */
-.bb-post-card {
-  background: #FFFFFF;
-  border-radius: 16px;
-  padding: 20px;
-  margin-bottom: 16px;
-  box-shadow: var(--bb-shadow);
-  transition: transform .1s ease, box-shadow .1s ease;
-}
-
-.app-shell.dark-theme .bb-post-card {
-  background: #2A1033;
-  box-shadow: var(--bb-shadow-dark);
-}
-
-.bb-post-card:hover:not(.post-standard) { transform: translateY(-2px); box-shadow: var(--bb-shadow-hover); }
-
-.app-shell.dark-theme .bb-post-card:hover:not(.post-standard) { box-shadow: var(--bb-shadow-hover-dark); }
-
-/* Post header */
-.bb-post-header {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  margin-bottom: 12px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--bb-line);
-}
-
-.app-shell.dark-theme .bb-post-header { border-color: var(--bb-line-dark); }
-
-.bb-post-author-link {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  text-decoration: none;
-}
-
-.bb-post-author-link img.bb-post-avatar {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 2px solid #E7D5EA;
-}
-
-.app-shell.dark-theme .bb-post-author-link img.bb-post-avatar { border-color: #3A1E3E; }
-
-.bb-post-author {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.bb-post-author strong {
-  color: var(--bb-ink);
-  font-size: 13px;
-}
-
-.app-shell.dark-theme .bb-post-author strong { color: #F7F2F9; }
-
-.bb-post-author span {
-  color: var(--bb-purple-muted);
-  font-size: 11px;
-}
-
-.app-shell.dark-theme .bb-post-author span { color: #A590B5; }
-
-/* Post type tags */
-.bb-post-type {
-  display: inline-block;
-  padding: 2px 6px;
-  border-radius: 4px;
-  font-size: 10px;
-  font-weight: 700;
-  text-transform: uppercase;
-  margin-left: 8px;
-}
-
-.bb-post-type.review { background: #EBDCED; color: #7A4F8A; }
-.bb-post-type.list { background: #E8F0F8; color: #4A90E2; }
-.bb-post-type.favorite { background: #F0E6F2; color: #7A4F8A; }
-
-.app-shell.dark-theme .bb-post-type { filter: brightness(0) invert(1); }
-
-/* Post content */
-.bb-post-copy {
-  color: var(--bb-ink);
-  font-size: 14px;
-  line-height: 1.5;
-  margin: 12px 0;
-}
-
-.app-shell.dark-theme .bb-post-copy { color: #E4D8E9; }
-
-/* Shared content */
-.bb-shared-content {
-  color: var(--bb-purple-muted);
-  font-size: 11px;
-  margin-top: 8px;
-}
-
-.app-shell.dark-theme .bb-shared-content { color: #A590B5; }
-
-/* Post actions */
-.bb-post-actions {
-  display: flex;
-  gap: 12px;
-  margin-top: 12px;
-  padding-top: 12px;
-  border-top: 1px solid var(--bb-line);
-}
-
-.app-shell.dark-theme .bb-post-actions { border-color: var(--bb-line-dark); }
-
-.bb-post-actions button {
-  padding: 6px 12px;
-  border: 1px solid var(--bb-line);
-  border-radius: 20px;
-  background: transparent;
-  color: var(--bb-ink);
-  font-size: 11px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all .2s ease;
-}
-
-.app-shell.dark-theme .bb-post-actions button { color: #E4D8E9; }
-
-.bb-post-actions button:hover {
-  background: rgba(255, 255, 255, .08);
-  border-color: var(--bb-purple);
-}
-
-.app-shell.dark-theme .bb-post-actions button:hover { background: rgba(165, 124, 184, .15); border-color: #A57CB8; }
-
-.bb-post-actions button.liked {
-  background: #FCE4EC;
-  color: #D81B60;
-}
-
-.app-shell.dark-theme .bb-post-actions button.liked { background: #3A1035; color: #FF80AB; }
-
-/* Comments section */
-.bb-comments {
-  margin-top: 12px;
-  padding-top: 12px;
-  border-top: 1px solid var(--bb-line);
-}
-
-.app-shell.dark-theme .bb-comments { border-color: var(--bb-line-dark); }
-
-.bb-comment {
-  display: flex;
-  gap: 8px;
-  margin-bottom: 8px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid var(--bb-line);
-}
-
-.app-shell.dark-theme .bb-comment { border-color: var(--bb-line-dark); }
-
-.bb-comment img {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 2px solid #E7D5EA;
-}
-
-.app-shell.dark-theme .bb-comment img { border-color: #3A1E3E; }
-
-.bb-comment strong {
-  color: var(--bb-ink);
-  font-size: 12px;
-}
-
-.app-shell.dark-theme .bb-comment strong { color: #F7F2F9; }
-
-.bb-comment p {
-  color: var(--bb-ink);
-  font-size: 13px;
-  margin: 0;
-}
-
-.app-shell.dark-theme .bb-comment p { color: #E4D8E9; }
-
-.bb-no-comments {
-  color: var(--bb-purple-muted);
-  font-size: 12px;
-  margin-top: 8px;
-}
-
-.app-shell.dark-theme .bb-no-comments { color: #A590B5; }
-
-/* Empty feed */
-.bb-empty-feed {
-  text-align: center;
-  padding: 40px 20px;
-  color: var(--bb-purple-muted);
-}
-
-.app-shell.dark-theme .bb-empty-feed { color: #A590B5; }
-
-/* ===================== FAVORITOS ===================== */
-
-.favoritos .bb-post-card {
-  background: var(--bb-bg-light);
-  box-shadow: var(--bb-shadow-light);
-}
-
-/* ===================== PELICULAS SERIES ===================== */
-
-.peliculas-series .filter-active-count {
-  color: var(--bb-ink);
-}
-
-.app-shell.dark-theme .peliculas-series .filter-active-count { color: #E4D8E9; }
-
-/* Filtros de país */
-.filter-group { margin-bottom: 24px; }
-
-.filter-title {
-  color: var(--bb-ink);
-  font-size: 12px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: .5px;
-  margin-bottom: 12px;
-}
-
-.app-shell.dark-theme .filter-title { color: #E4D8E9; }
-
-.filter-list {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.filter-button {
-  padding: 8px 14px;
-  border: 1px solid var(--bb-line);
-  border-radius: 20px;
-  background: transparent;
-  color: var(--bb-ink);
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all .2s ease;
-}
-
-.filter-button.active {
-  background: var(--bb-purple);
-  color: #FFFFFF;
-  border-color: var(--bb-purple);
-}
-
-.app-shell.dark-theme .filter-button { color: #E4D8E9; }
-.app-shell.dark-theme .filter-button.active { background: #A57CB8; color: #F7F2F9; }
-.app-shell.dark-theme .filter-button:hover { background: rgba(165, 124, 184, .15); }
-
-/* ===================== BOTTOM NAV ===================== */
-
-.bottom-nav {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  z-index: 50;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 0 var(--bb-space-sm, 12px);
-  height: var(--bb-bottom-nav-height, 64px);
-  background: var(--bb-bg);
-  border-top: 1px solid var(--bb-line);
-  box-shadow: var(--bb-shadow);
-  overflow: hidden;
-}
-
-@media (bottom: env(safe-area-inset-bottom)) {
-  .bottom-nav { bottom: env(safe-area-inset-bottom); }
-}
-
-@supports (bottom: constant(safe-area-inset-bottom)) {
-  .bottom-nav { bottom: constant(safe-area-inset-bottom); }
-}
-
-@supports (bottom: env(safe-area-inset-bottom)) and (bottom: constant(safe-area-inset-bottom)) {
-  .bottom-nav { bottom: env(safe-area-inset-bottom); }
-}
-
-/* Safe area inset for iPhone/Android gesture area already handled above */
-
-/* Navigation List */
-
-.bottom-nav-list {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  padding: 0;
-  margin: 0;
-  list-style: none;
-  width: 100%;
-}
-
-@media (min-width: 768px) {
-  .bottom-nav-list { flex-direction: row; gap: 4px; width: auto; }
-}
-
-/* Navigation Items */
-
-.bottom-nav-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  padding: 4px 2px;
-  color: var(--bb-ink);
-  text-decoration: none;
-  width: calc(100% / 5);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  font-size: var(--bb-font-sm, 0.65rem);
-  font-weight: 500;
-  transition: color 0.2s ease, background 0.2s ease;
-  transform: translateZ(0);
-  -webkit-font-smoothing: antialiased;
-}
-
-.bottom-nav-item .bottom-nav-icon {
-  display: block;
-  width: 20px;
-  height: 20px;
-  font-size: 20px;
-  margin-bottom: 2px;
-}
-
-.bottom-nav-item .bottom-nav-label {
-  font-size: 0.65rem;
-  font-weight: 500;
-  color: inherit;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 100%;
-}
-
-/* Hover/focus state (mouse devices) */
-
-@media (hover: hover) and (pointer: fine) {
-  .bottom-nav-item:hover {
-    color: var(--bb-purple);
-  }
-
-  .bottom-nav-item:hover .bottom-nav-icon {
-    color: var(--bb-purple);
-  }
-}
-
-.app-shell.dark-theme .bottom-nav-item:hover { color: #D0B5DA; }
-.app-shell.dark-theme .bottom-nav-item:hover .bottom-nav-icon { color: #D0B5DA; }
-
-/* Focus state (keyboard accessibility) */
-
-.bottom-nav-item:focus-visible {
-  outline: 2px solid var(--bb-purple);
-  outline-offset: 2px;
-  background: rgba(122, 79, 138, .08);
-}
-
-.app-shell.dark-theme .bottom-nav-item:focus-visible {
-  outline: 2px solid #A57CB8;
-  background: rgba(165, 124, 184, .08);
-}
-
-/* --- Active Item --- */
-
-.bottom-nav-item-active {
-  color: var(--bb-white) !important;
-}
-
-.bottom-nav-item-active .bottom-nav-icon {
-  color: var(--bb-white) !important;
-}
-
-.bottom-nav-item-active .bottom-nav-label {
-  color: var(--bb-white) !important;
-}
-
-.app-shell.dark-theme .bottom-nav-item-active {
-  background: linear-gradient(180deg, var(--bb-purple), var(--bb-mauve)) !important;
-  color: #F7F2F9 !important;
-}
-
-.app-shell.dark-theme .bottom-nav-item-active .bottom-nav-icon {
-  color: #F7F2F9 !important;
-}
-
-.app-shell.dark-theme .bottom-nav-item-active .bottom-nav-label {
-  color: #F7F2F9 !important;
-}
-
-/* Active background highlight - purple/lavender gradient */
-
-.bottom-nav-item-active {
-  background: linear-gradient(180deg, var(--bb-purple), var(--bb-mauve));
-  border-radius: var(--bb-radius-lg, 16px);
-  padding: 6px 2px 4px;
-  margin: -2px;
-  box-shadow: 0 4px 12px var(--bb-shadow);
-}
-
-.app-shell.dark-theme .bottom-nav-item-active {
-  background: linear-gradient(180deg, #A57CB8, #D0B8E6);
-  color: #F7F2F9 !important;
-  box-shadow: 0 4px 12px var(--bb-shadow-dark);
-}
-
-/* When active, shrink the label slightly for better visual balance */
-
-.bottom-nav-item-active .bottom-nav-label {
-  font-weight: 600;
-}
-
-/* --- Tablet Horizontal Layout --- */
-
-@media (min-width: 768px) and (max-width: 1024px) {
-  .bottom-nav { height: 56px; }
-
-  .bottom-nav-item { padding: 2px 1px; font-size: var(--bb-font-sm, 0.6rem); }
-
-  .bottom-nav-item .bottom-nav-icon { width: 16px; height: 16px; }
-}
-
-/* Very small mobile */
-
-@media (max-width: 359px) {
-  .bottom-nav { height: 56px; padding: 0 var(--bb-space-xxs, 8px); }
-
-  .bottom-nav-item { font-size: 0.55rem; }
-
-  .bottom-nav-item .bottom-nav-icon { width: 16px; height: 16px; }
-}
-
-/* ===================== CATÁLOGOS (peliculas-series) ===================== */
-
-/* Filter active count - already defined above */
-
-/* Advanced filters */
-
-.advanced-filters { padding: 20px; background: #F7F2F9; border-radius: 16px; margin-bottom: 24px; }
-
-.app-shell.dark-theme .advanced-filters { background: #2A1033; }
-
-.filter-group { margin-bottom: 24px; }
-
-.filter-title {
-  color: var(--bb-ink);
-  font-size: 12px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: .5px;
-  margin-bottom: 12px;
-}
-
-.app-shell.dark-theme .filter-title { color: #E4D8E9; }
-
-.filter-list {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.filter-button {
-  padding: 8px 14px;
-  border: 1px solid var(--bb-line);
-  border-radius: 20px;
-  background: transparent;
-  color: var(--bb-ink);
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all .2s ease;
-}
-
-.filter-button.active {
-  background: var(--bb-purple);
-  color: #FFFFFF;
-  border-color: var(--bb-purple);
-}
-
-.app-shell.dark-theme .filter-button { color: #E4D8E9; }
-.app-shell.dark-theme .filter-button.active { background: #A57CB8; color: #F7F2F9; }
-.app-shell.dark-theme .filter-button:hover { background: rgba(165, 124, 184, .15); }
-
-/* Filter summary right */
-
-.filters-summary-right {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 11px;
-}
-
-.filter-active-count {
-  color: var(--bb-ink);
-}
-
-.app-shell.dark-theme .filter-active-count { color: #E4D8E9; }
-
-/* ===================== PERFIL ===================== */
-
-.profile .bb-post-card {
-  background: var(--bb-bg-light);
-  box-shadow: var(--bb-shadow-light);
-}
-
-/* ===================== COMUNIDAD ===================== */
-
-.ficha-comunidad .bb-post-card {
-  background: var(--bb-bg-light);
-  box-shadow: var(--bb-shadow-light);
-}
-
-/* ===================== MODALES Y MENÚS ===================== */
-
-/* General modal background */
-
-.backdrop {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, .4);
-  z-index: 100;
-}
-
-.app-shell.dark-theme .backdrop { background: rgba(0, 0, 0, .7); }
-
-/* Modal content */
-
-.modal {
-  position: relative;
-  width: 90%;
-  max-width: 500px;
-  margin: 2rem auto;
-  background: #FFFFFF;
-  border-radius: 16px;
-  padding: 24px;
-  z-index: 101;
-  box-shadow: 0 25px 50px rgba(0, 0, 0, .1);
-}
-
-.app-shell.dark-theme .modal { background: #2A1033; box-shadow: 0 25px 50px rgba(0, 0, 0, .4); }
-
-/* Modal title */
-
-.modal h2 {
-  color: var(--bb-ink);
-  font-size: 18px;
-  margin-bottom: 16px;
-}
-
-.app-shell.dark-theme .modal h2 { color: #E4D8E9; }
-
-/* =========================================================
    TYPOGRAPHY & UTILITIES
    ========================================================= */
 
@@ -1857,7 +1318,6 @@ p {
 
 @media (min-width: 1025px) {
   .menu-toggle { display: none !important; }
-  .bottom-nav { display: none !important; }
 }
 
 /* Escritorio estrecho / intermedio: se prioriza el buscador y los iconos */
