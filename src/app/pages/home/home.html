@@ -1,21 +1,20 @@
 <div class="bb-home">
-  <header class="bb-page-heading">
-    <div>
+  <!-- <header class="bb-page-heading">
+   <div>
       <h1>¡Hola, {{ displayName || 'de nuevo' }}! </h1>
       <p>Esto es lo que está pasando en tu universo.</p>
     </div>
-    <span class="bb-online"><i></i> En línea</span>
-  </header>
+  </header> -->
 
   <div class="bb-home-grid">
     <main class="bb-feed-column">
       <form class="bb-composer" (ngSubmit)="createPost()">
         <img *ngIf="avatarUrl" class="bb-composer-avatar" [src]="avatarUrl" [alt]="'Avatar de ' + (displayName || 'tu perfil')" (error)="avatarUrl = null"><span *ngIf="!avatarUrl" class="bb-composer-avatar bb-composer-avatar-fallback" aria-hidden="true"><i class="bo-user" aria-hidden="true"></i></span>
         <div class="bb-composer-main">
-          <label for="bb-post-content">¿Qué quieres compartir hoy?</label>
+          <!-- <label for="bb-post-content">¿Qué quieres compartir hoy?</label> -->
           <textarea id="bb-post-content" name="content" [(ngModel)]="newPostContent"
             rows="1" maxlength="2000"
-            placeholder="Comparte un descubrimiento, una opinión o algo que te encante…"></textarea>
+            placeholder="¿Qué quieres compartir hoy?"></textarea>
           <div class="bb-composer-bottom">
             <span class="bb-character-count">{{ newPostContent.length }}/2000</span>
             <button class="bb-publish" type="submit"

@@ -19,7 +19,7 @@
   width: 100%;
   max-width: var(--bb-page-max, 1520px);
   margin: 0 auto;
-  padding: 26px clamp(18px, 2.1vw, 34px) 42px;
+  padding: 0px;
 }
 
 .bb-page-heading {
@@ -1526,7 +1526,7 @@ input:focus-visible {
 
 @media (max-width: 480px) {
   .bb-home {
-    padding: 18px 12px 28px;
+    padding: 0px;
   }
 
   .bb-page-heading {
@@ -1830,10 +1830,7 @@ input:focus-visible {
   }
 }
 
-/* Refined editorial rhythm: keep the feed primary without losing the compact rail. */
-.bb-home {
-  padding-top: 16px;
-}
+
 
 .bb-page-heading {
   margin-bottom: 15px;
@@ -2345,7 +2342,7 @@ input:focus-visible {
 
 @media (max-width: 480px) {
   .bb-home {
-    padding: 16px 13px 28px;
+    padding: 0px;
   }
 
   .bb-composer {

@@ -142,6 +142,7 @@ export class Home implements OnInit {
   showComposer = false;
   errorMessage = '';
   statusMessage = '';
+
   readonly fallbackAvatar =
     'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 80 80%22%3E%3Crect width=%2280%22 height=%2280%22 rx=%2240%22 fill=%22%23efe3f3%22/%3E%3Ccircle cx=%2240%22 cy=%2230%22 r=%2215%22 fill=%22%23b994c4%22/%3E%3Cpath d=%22M12 78c3-18 14-27 28-27s25 9 28 27%22 fill=%22%23845a91%22/%3E%3C/svg%3E';
 
@@ -173,31 +174,58 @@ export class Home implements OnInit {
 
   // ---------------- Ciclo de vida ----------------
 
-  async ngOnInit(): Promise<void> {
-    this.loadingCategories = true;
+ async ngOnInit(): Promise<void> {
+  this.loadingCategories = true;
 
-    try {
-      const { data, error } = await this.supabase.client.auth.getSession();
-      if (error || !data.session) {
-        await this.router.navigate(['/auth/login']);
-        return;
-      }
+  try {
+    const { data, error } = await this.supabase.client.auth.getSession();
 
-      this.userId = data.session.user.id;
-      this.email = data.session.user.email ?? '';
-      const meta = data.session.user.user_metadata as { display_name?: string; full_name?: string; avatar_url?: string } | null;
-      this.displayName = meta?.display_name || meta?.full_name || this.email.split('@')[0] || '';
-      this.avatarUrl = meta?.avatar_url ?? null;
-      this.cdr.markForCheck();
-
-      await this.loadInitialData();
-    } catch (error) {
-      console.error('Error inicializando Inicio:', error);
-      this.errorMessage = 'No se ha podido iniciar la página.';
-      this.loading = false;
-      this.cdr.markForCheck();
+    if (error || !data.session) {
+      await this.router.navigate(['/auth/login']);
+      return;
     }
+
+    this.userId = data.session.user.id;
+    this.email = data.session.user.email ?? '';
+
+    // Obtener los datos reales del perfil desde Supabase
+    const { data: profile, error: profileError } = await this.supabase.client
+      .from('profiles')
+      .select('display_name, avatar_url')
+      .eq('id', this.userId)
+      .maybeSingle();
+
+    if (profileError) {
+      console.error('Error al cargar el perfil de Home:', profileError);
+    }
+
+    // Usar los datos del perfil y, si faltan, recurrir a los metadatos
+    const meta = data.session.user.user_metadata as {
+      display_name?: string;
+      full_name?: string;
+    } | null;
+
+    this.displayName =
+      profile?.display_name ||
+      meta?.display_name ||
+      meta?.full_name ||
+      this.email.split('@')[0] ||
+      '';
+
+    this.avatarUrl = profile?.avatar_url || null;
+
+    this.cdr.markForCheck();
+
+    // Cargar el contenido inicial de Home
+    await this.loadInitialData();
+
+  } catch (error) {
+    console.error('Error inicializando Inicio:', error);
+    this.errorMessage = 'No se ha podido iniciar la página.';
+    this.loading = false;
+    this.cdr.markForCheck();
   }
+}
 
   private async loadInitialData(): Promise<void> {
     await Promise.all([
