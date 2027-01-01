@@ -1019,6 +1019,18 @@
   padding: 22px;
 }
 
+@media (max-width: 767px) {
+.page-content {
+
+  padding: 10px;
+}}
+
+@media (min-width: 1025px) {
+  .page-content {
+    padding-bottom: 44px;
+  }
+}
+
 /* En escritorio la bottom-nav está oculta: se conserva un respiro inferior normal. */
 @media (min-width: 1025px) {
   .page-content {
