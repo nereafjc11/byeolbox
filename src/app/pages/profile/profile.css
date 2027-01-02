@@ -1953,8 +1953,6 @@ to {
 .profile-page {
   min-height: 100vh;
   border-radius:28px;
-  background:
-    linear-gradient(145deg, #fbf9ff 0%, #f6f0ff 52%, #fffafd 100%);
   width: 100%;
   max-width: var(--bb-page-max, 1520px);
   margin-inline: auto;
@@ -1971,7 +1969,7 @@ to {
   display: flex;
   flex-direction: column;
   gap: 20px;
-  padding: 18px 22px 32px;
+  padding: 0px;
 }
 
 /* Legacy .profile-cover-card removed: verified unused in any template
@@ -2769,4 +2767,545 @@ to {
     margin-inline: auto;
     min-width: 0;
   }
+}
+
+
+/* ==========================================================
+   BYEOLBOX — PERFIL REORGANIZADO
+   Sobre mí arriba; estadísticas compactas junto a Editar;
+   actividad a ancho completo y conexiones al final.
+   ========================================================== */
+
+/* Stats share the identity row with the edit/follow action. */
+.profile-header-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 18px;
+  min-width: 0;
+  width: 100%;
+}
+
+.profile-header-actions .profile-stats {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 1 auto;
+  flex-wrap: nowrap;
+  gap: 2px;
+  width: auto;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+.profile-header-actions .profile-stat {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  justify-content: center;
+  min-width: 48px;
+  padding: 3px 7px;
+  line-height: 1.15;
+  text-align: center;
+}
+
+.profile-header-actions .profile-stat strong {
+  font-size: 17px;
+  line-height: 1.1;
+}
+
+.profile-header-actions .profile-stat span:not(.bb-sr-only) {
+  font-size: 9px;
+  line-height: 1.2;
+}
+
+.profile-header-actions .stats-divider {
+  height: 24px;
+  margin: 0 2px;
+  opacity: .35;
+}
+
+/* About is now a wide information strip under the identity row. */
+.profile-about-slot {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: 0 24px 20px;
+  box-sizing: border-box;
+}
+
+.profile-about-top {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: start;
+  gap: 4px 18px;
+  width: 100%;
+  padding: 17px 20px;
+  box-sizing: border-box;
+  background: rgba(255,255,255,.94);
+  border: 1px solid #eadcff;
+  border-radius: 16px;
+}
+
+.profile-about-top .sidebar-heading,
+.profile-about-top .about-description,
+.profile-about-top .about-divider,
+.profile-about-top .profile-interest-tags {
+  grid-column: 1 / -1;
+}
+
+.profile-about-top .sidebar-heading {
+  margin: 0 0 2px;
+}
+
+.profile-about-top .about-description {
+  margin: 0;
+  line-height: 1.45;
+}
+
+.profile-about-top .about-divider {
+  margin: 7px 0 3px;
+}
+
+.profile-about-top .about-detail {
+  min-width: 0;
+  padding: 5px 0;
+  gap: 8px;
+}
+
+.profile-about-top .about-detail-icon {
+  width: 30px;
+  height: 30px;
+  flex-basis: 30px;
+  border-radius: 9px;
+  font-size: 13px;
+}
+
+.profile-about-top .about-detail strong {
+  font-size: 11px;
+}
+
+.profile-about-top .about-detail span:not(.about-detail-icon) {
+  font-size: 10px;
+}
+
+.profile-about-top .profile-interest-tags {
+  margin-top: 5px;
+  padding-top: 10px;
+}
+
+/* Activity/reviews use the complete available width. */
+.profile-content-grid {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+
+.profile-main-column {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+
+.profile-main-column > .activity-panel {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.activity-feed {
+  width: 100%;
+}
+
+/* Connections follow the full-width activity instead of occupying a
+   narrow column that leaves a large empty area beside the feed. */
+.profile-sidebar {
+  display: block;
+  width: 100%;
+  margin-top: 18px;
+}
+
+.profile-sidebar .friends-panel {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.profile-sidebar .friends-avatars {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.profile-sidebar .friend-person {
+  width: 64px;
+}
+
+/* Dark theme: retain the new top About panel's contrast. */
+:host-context(.app-shell.dark-theme) .profile-about-top {
+  background: #2d1c35;
+  border-color: #503958;
+  color: #f3eaf5;
+}
+
+:host-context(.app-shell.dark-theme) .profile-about-top .sidebar-heading h2,
+:host-context(.app-shell.dark-theme) .profile-about-top .about-detail strong {
+  color: #f7eff8;
+}
+
+:host-context(.app-shell.dark-theme) .profile-about-top .about-description,
+:host-context(.app-shell.dark-theme) .profile-about-top .about-detail span:not(.about-detail-icon) {
+  color: #cbbbd0;
+}
+
+:host-context(.app-shell.dark-theme) .profile-about-top .about-divider,
+:host-context(.app-shell.dark-theme) .profile-about-top .profile-interest-tags {
+  border-color: #59435f;
+}
+
+:host-context(.app-shell.dark-theme) .profile-about-top .profile-interest-tags span {
+  border-color: #60496a;
+  background: #493052;
+  color: #ead9ef;
+}
+
+/* Responsive: stats wrap cleanly; About details become two columns. */
+@media (max-width: 1100px) {
+  .profile-header-actions {
+    gap: 10px;
+  }
+
+  .profile-header-actions .profile-stats {
+    flex-wrap: wrap;
+  }
+
+  .profile-about-slot {
+    padding-inline: 16px;
+  }
+
+  .profile-about-top {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .profile-header-actions {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .profile-header-actions .profile-stats {
+    order: 0;
+    width: 100%;
+    justify-content: center;
+  }
+
+  .profile-header-actions .edit-profile-button,
+  .profile-header-actions .follow-button {
+    order: 1;
+    width: auto;
+  }
+
+  .profile-about-slot {
+    padding: 0 12px 16px;
+  }
+
+  .profile-about-top {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+    padding: 15px;
+  }
+
+  .profile-about-top .sidebar-heading,
+  .profile-about-top .about-description,
+  .profile-about-top .about-divider,
+  .profile-about-top .profile-interest-tags {
+    grid-column: 1;
+  }
+
+  .profile-header-actions .profile-stat {
+    min-width: 52px;
+    padding-inline: 5px;
+  }
+
+  .profile-header-actions .profile-stat strong {
+    font-size: 15px;
+  }
+
+  .profile-header-actions .profile-stat span:not(.bb-sr-only) {
+    font-size: 8px;
+  }
+}
+/* ==========================================================
+   BYEOLBOX — PERFIL: MODO OSCURO + COLUMNA LATERAL
+   Añadir al FINAL de profile.css.
+   No modifica HTML ni TypeScript.
+   ========================================================== */
+
+/* 1. Distribución: columna lateral visible durante el scroll. */
+@media (min-width: 1100px) {
+  .profile-content-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(290px, 330px);
+    align-items: start;
+    gap: 20px;
+  }
+
+  .profile-sidebar {
+    position: sticky;
+    top: 88px;
+    align-self: start;
+    max-height: calc(100vh - 108px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #cbb8d6 transparent;
+    padding: 2px 3px 8px 0;
+  }
+
+  .profile-sidebar::-webkit-scrollbar {
+    width: 5px;
+  }
+
+  .profile-sidebar::-webkit-scrollbar-thumb {
+    border-radius: 10px;
+    background: #cbb8d6;
+  }
+}
+
+/* Evita que sticky se herede a tablet y móvil. */
+@media (max-width: 1099px) {
+  .profile-content-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .profile-sidebar {
+    position: static;
+    max-height: none;
+    overflow: visible;
+  }
+}
+
+/* 2. Modo oscuro: paneles y textos principales. */
+:host-context(.app-shell.dark-theme) .profile-layout {
+  color: #f3eaf5;
+}
+
+:host-context(.app-shell.dark-theme) .profile-panel {
+  background: #2d1c35;
+  border-color: #503958;
+  box-shadow: 0 8px 28px rgba(10, 4, 14, .2);
+}
+
+:host-context(.app-shell.dark-theme) .panel-heading h2,
+:host-context(.app-shell.dark-theme) .sidebar-heading h2,
+:host-context(.app-shell.dark-theme) .friends-heading h2,
+:host-context(.app-shell.dark-theme) .friends-title h2 {
+  color: #f7eff8;
+}
+
+:host-context(.app-shell.dark-theme) .panel-eyebrow,
+:host-context(.app-shell.dark-theme) .profile-eyebrow {
+  color: #c8a4d5;
+}
+
+:host-context(.app-shell.dark-theme) .about-description,
+:host-context(.app-shell.dark-theme) .community-description,
+:host-context(.app-shell.dark-theme) .friends-empty,
+:host-context(.app-shell.dark-theme) .about-detail span:not(.about-detail-icon) {
+  color: #cbbbd0;
+}
+
+:host-context(.app-shell.dark-theme) .about-detail strong,
+:host-context(.app-shell.dark-theme) .profile-list-card h3,
+:host-context(.app-shell.dark-theme) .profile-favorite,
+:host-context(.app-shell.dark-theme) .activity-empty-state h3 {
+  color: #f4eaf6;
+}
+
+:host-context(.app-shell.dark-theme) .about-divider,
+:host-context(.app-shell.dark-theme) .profile-activity-counts {
+  border-color: #59435f;
+}
+
+:host-context(.app-shell.dark-theme) .sidebar-icon,
+:host-context(.app-shell.dark-theme) .about-detail-icon,
+:host-context(.app-shell.dark-theme) .friends-icon,
+:host-context(.app-shell.dark-theme) .panel-heading-icon {
+  background: #493052;
+  color: #d9b7e5;
+}
+
+/* 3. Estadísticas del perfil: ya no quedan oscuras sobre el banner. */
+:host-context(.app-shell.dark-theme) .profile-stats .profile-stat,
+:host-context(.app-shell.dark-theme) .profile-stats .profile-stat strong {
+  color: #f6edf8;
+}
+
+:host-context(.app-shell.dark-theme) .profile-stats .profile-stat span {
+  color: #d2c2d8;
+}
+
+:host-context(.app-shell.dark-theme) .profile-stats .profile-stat:hover strong {
+  color: #e3b9f1;
+}
+
+:host-context(.app-shell.dark-theme) .profile-stats .stats-divider {
+  background: #674d70;
+}
+
+/* 4. Actividad: mismo lenguaje visual para reseñas, publicaciones,
+      listas y favoritos. */
+:host-context(.app-shell.dark-theme) .activity-review-card,
+:host-context(.app-shell.dark-theme) .profile-post-card,
+:host-context(.app-shell.dark-theme) .profile-list-card {
+  background: #3a2842;
+  border-color: #594361;
+  box-shadow: 0 4px 15px rgba(10, 4, 14, .14);
+}
+
+:host-context(.app-shell.dark-theme) .activity-review-card:hover {
+  border-color: #896a94;
+  box-shadow: 0 6px 18px rgba(10, 4, 14, .2);
+}
+
+:host-context(.app-shell.dark-theme) .activity-review-author,
+:host-context(.app-shell.dark-theme) .activity-review-author span {
+  color: #cbbbd0;
+}
+
+:host-context(.app-shell.dark-theme) .activity-review-author strong {
+  color: #f6edf8;
+}
+
+:host-context(.app-shell.dark-theme) .activity-review-type {
+  background: #5a4164;
+  color: #f0dff5;
+}
+
+:host-context(.app-shell.dark-theme) .profile-post-copy,
+:host-context(.app-shell.dark-theme) .profile-list-card > p,
+:host-context(.app-shell.dark-theme) .profile-activity-counts,
+:host-context(.app-shell.dark-theme) .activity-review-footer > span {
+  color: #d6c9da;
+}
+
+:host-context(.app-shell.dark-theme) .profile-activity-counts {
+  border-top-color: #604b68;
+}
+
+:host-context(.app-shell.dark-theme) .activity-review-details {
+  background: #4a3552;
+}
+
+:host-context(.app-shell.dark-theme) .activity-review-title {
+  color: #f7eff8;
+}
+
+:host-context(.app-shell.dark-theme) .activity-review-text {
+  color: #d8cbdc;
+}
+
+:host-context(.app-shell.dark-theme) .activity-review-rating strong {
+  color: #f1e7f3;
+}
+
+:host-context(.app-shell.dark-theme) .activity-review-footer button,
+:host-context(.app-shell.dark-theme) .friends-see-all {
+  color: #e0b9eb;
+}
+
+:host-context(.app-shell.dark-theme) .profile-favorite {
+  color: #f4eaf6;
+}
+
+/* 5. Etiquetas de intereses y avatares de conexiones. */
+:host-context(.app-shell.dark-theme) .profile-interest-tags span {
+  border-color: #60496a;
+  background: #493052;
+  color: #ead9ef;
+}
+
+:host-context(.app-shell.dark-theme) .friend-name {
+  color: #eee2f1;
+}
+
+:host-context(.app-shell.dark-theme) .friend-status {
+  border-color: #2d1c35;
+}
+
+/* 6. Mensajes y estado vacío. */
+:host-context(.app-shell.dark-theme) .activity-empty-state p {
+  color: #cbbbd0;
+}
+
+:host-context(.app-shell.dark-theme) .activity-empty-state {
+  border-color: #60496a;
+  background: #382640;
+}
+
+:host-context(.app-shell.dark-theme) .activity-partial-error {
+  border-color: #805267;
+  background: #513044;
+  color: #f4d8e2;
+}
+
+/* 7. El diálogo social también debe respetar el tema oscuro. */
+:host-context(.app-shell.dark-theme) .social-list-section {
+  border-color: #60496a;
+  background: #2d1c35;
+}
+
+:host-context(.app-shell.dark-theme) .social-list-header h2,
+:host-context(.app-shell.dark-theme) .social-user-info strong {
+  color: #f5eaf7;
+}
+
+:host-context(.app-shell.dark-theme) .social-list-header small,
+:host-context(.app-shell.dark-theme) .social-user-info small {
+  color: #cbbbd0;
+}
+
+:host-context(.app-shell.dark-theme) .social-modal-tabs {
+  border-bottom-color: #59435f;
+}
+
+:host-context(.app-shell.dark-theme) .social-modal-tab {
+  background: #493052;
+  color: #d7c5dd;
+}
+
+:host-context(.app-shell.dark-theme) .social-modal-tab.active {
+  background: #765481;
+  color: #fff;
+}
+
+:host-context(.app-shell.dark-theme) .social-user {
+  border-color: #594361;
+  background: #3a2842;
+}
+
+:host-context(.app-shell.dark-theme) .social-user:hover {
+  background: #493052;
+}
+
+:host-context(.app-shell.dark-theme) .social-search-box {
+  border-color: #60496a;
+  background: #3a2842;
+}
+
+:host-context(.app-shell.dark-theme) .social-search-box input {
+  color: #f5eaf7;
+}
+
+:host-context(.app-shell.dark-theme) .social-empty {
+  color: #cbbbd0;
+}
+
+/* 8. Accesibilidad: foco visible en la navegación social. */
+:host-context(.app-shell.dark-theme) .friends-see-all:focus-visible,
+:host-context(.app-shell.dark-theme) .activity-review-footer button:focus-visible,
+:host-context(.app-shell.dark-theme) .profile-stat:focus-visible {
+  outline: 2px solid #dcb6e9;
+  outline-offset: 3px;
+  border-radius: 6px;
 }

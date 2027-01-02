@@ -9,39 +9,53 @@
   min-width: 0;
 }
 
-/*
- * Desktop (>=1100px): the side column is capped at 340px so it can never
- * squeeze the main (opinion/reviews) column. Below that breakpoint the
- * layout stacks into a single column (see media query), preserving the
- * projected DOM order: opinion, reviews, then info, lists, related.
- */
-.shared-detail-grid {
+.shared-detail-top-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(280px, 340px);
+  grid-template-columns: minmax(0, 1.35fr) minmax(300px, .7fr);
+  align-items: stretch;
+  gap: clamp(14px, 1.6vw, 22px);
+  min-width: 0;
+}
+
+.shared-detail-opinion,
+.shared-detail-lists {
+  display: grid;
+  align-self: stretch;
+  min-width: 0;
+}
+
+.shared-detail-opinion > *,
+.shared-detail-lists > * {
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  box-sizing: border-box;
+}
+
+.shared-detail-extra-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: start;
   gap: clamp(14px, 1.6vw, 22px);
   min-width: 0;
 }
 
-.shared-detail-main,
-.shared-detail-side {
-  display: grid;
-  align-content: start;
-  gap: clamp(14px, 1.4vw, 20px);
-  min-width: 0;
+.shared-detail-extra-grid:empty {
+  display: none;
 }
 
-@media (max-width: 1099px) {
-  .shared-detail-grid {
+@media (max-width: 900px) {
+  .shared-detail-top-grid {
     grid-template-columns: minmax(0, 1fr);
-    gap: 15px;
+  }
+
+  .shared-detail-extra-grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
 @media (max-width: 600px) {
-  .shared-detail-layout,
-  .shared-detail-main,
-  .shared-detail-side {
+  .shared-detail-layout {
     gap: 12px;
   }
 }

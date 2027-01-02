@@ -16,6 +16,7 @@ import { SupabaseService } from '../../services/supabase.service';
 import { ListsService, UserList } from '../../services/lists.service';
 import { ProfileService, UserProfile } from '../../services/profile.service';
 import { BreadcrumbsService } from '../../layout/breadcrumbs/breadcrumbs.service';
+import { ContentDetailLayout } from '../../layout/content-detail-layout/content-detail-layout';
 
 interface Review {
   id: string;
@@ -29,7 +30,7 @@ interface Review {
 @Component({
   selector: 'app-contenido-detalle',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, ContentDetailLayout],
   templateUrl: './contenido-detalle.html',
   styleUrl: './contenido-detalle.css'
 })

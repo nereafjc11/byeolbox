@@ -9,8 +9,6 @@ import { ListsService, UserList } from '../../services/lists.service';
 import { FavoritesService } from '../../services/favorites.service';
 import { ContentReference } from '../../services/reviews.service';
 import { ProfileService, UserProfile } from '../../services/profile.service';
-import { CategoriesService } from '../../services/categories.service';
-import { ClubsService, Club } from '../../services/clubs.service';
 import { BreadcrumbsService } from '../../layout/breadcrumbs/breadcrumbs.service';
 import { ContentDetailLayout } from '../../layout/content-detail-layout/content-detail-layout';
 import { FormsModule } from '@angular/forms';
@@ -39,9 +37,9 @@ export class FichaComunidad implements OnInit {
   favorite = false;
   lists: UserList[] = [];
   selectedListId = '';
+  listMenuOpen = false;
+  readonly createListOption = '__create_new_list__';
   newListName = '';
-  clubs: Club[] = [];
-  categoryName = '';
   actionMessage = '';
   actionError = '';
   busy = false;
@@ -49,10 +47,7 @@ export class FichaComunidad implements OnInit {
   addingLoading = false;
   reviewsError = '';
   listsError = '';
-  related: CommunityCatalogItem[] = [];
   socialLoading = false;
-  discoveryLoading = false;
-  private discoveryLoaded = false;
   private loadRequest = 0;
   private navigationNotice = '';
 
@@ -67,8 +62,6 @@ export class FichaComunidad implements OnInit {
     private listsService: ListsService,
     private favorites: FavoritesService,
     private profiles: ProfileService,
-    private categories: CategoriesService,
-    private clubsService: ClubsService,
     private breadcrumbs: BreadcrumbsService,
   ) {}
 
@@ -91,8 +84,6 @@ export class FichaComunidad implements OnInit {
     this.error = '';
     this.loading = true;
     this.socialLoading = false;
-    this.discoveryLoading = false;
-    this.discoveryLoaded = false;
     this.busy = false;
     this.favoriteLoading = false;
     this.addingLoading = false;
@@ -103,14 +94,12 @@ export class FichaComunidad implements OnInit {
     this.actionMessage = '';
     this.actionError = '';
     this.selectedListId = '';
+    this.listMenuOpen = false;
     this.newListName = '';
     this.reviews = [];
     this.myReview = null;
     this.favorite = false;
     this.lists = [];
-    this.clubs = [];
-    this.related = [];
-    this.categoryName = '';
     this.changeDetector.markForCheck();
     if (!id) {
       this.error = 'No se ha indicado qué ficha quieres ver.';
@@ -161,7 +150,7 @@ export class FichaComunidad implements OnInit {
       other: 'Otros contenidos', movies: 'Películas y series', books: 'Libros',
       beauty: 'Skincare y belleza', fashion_style: 'Moda y estilo',
     };
-    return this.categoryName || fallback[slug] || 'Otros contenidos';
+    return fallback[slug] || 'Otros contenidos';
   }
 
   contentTypeLabel(contentType: string): string {
@@ -174,13 +163,40 @@ export class FichaComunidad implements OnInit {
   get isOwner(): boolean {
     return !!this.currentUserId && !!this.item?.created_by && this.item.created_by === this.currentUserId;
   }
+
+  /**
+   * Evita mostrar un subtítulo que repite literalmente parte del título,
+   * algo habitual en productos con nombre comercial y nombre corto.
+   */
+  get showOriginalTitle(): boolean {
+    const title = this.item?.title?.trim().toLocaleLowerCase() ?? '';
+    const original = this.item?.original_title?.trim().toLocaleLowerCase() ?? '';
+    if (!original || !title || original === title) return false;
+    return !title.includes(original) && !original.includes(title);
+  }
+
+  get showContentTypeMeta(): boolean {
+    const type = this.item?.content_type ?? '';
+    // En estas categorías el nombre ya queda explicado por el eyebrow.
+    if (['skincare', 'fashion', 'travel'].includes(type)) return false;
+    return !!type && this.categoryLabel.toLocaleLowerCase() !== this.contentTypeLabel(type).toLocaleLowerCase();
+  }
+
+  get showGenres(): boolean {
+    return !['skincare', 'fashion'].includes(this.item?.content_type ?? '');
+  }
+
   get overviewSummary(): string {
     const text = this.item?.overview?.replace(/\s+/g, ' ').trim() ?? '';
     if (!text) return 'Una ficha para descubrir y compartir con la comunidad.';
     const sentenceEnd = text.search(/[.!?](?:\s|$)/);
     const firstSentence = sentenceEnd >= 0 ? text.slice(0, sentenceEnd + 1) : text;
-    return firstSentence.length <= 220 ? firstSentence : `${firstSentence.slice(0, 217).trimEnd()}…`;
+    const maxLength = 190;
+    return firstSentence.length <= maxLength
+      ? firstSentence
+      : `${firstSentence.slice(0, maxLength - 1).trimEnd()}…`;
   }
+
   get heroByline(): { label: string; value: string } | null {
     const d = this.item?.details ?? {};
     const candidates: Record<string, Array<[string, string]>> = {
@@ -195,8 +211,12 @@ export class FichaComunidad implements OnInit {
     }
     return null;
   }
+
   get detailPairs(): Array<{label: string; value: string}> {
-    const d = this.item?.details ?? {};
+    const item = this.item;
+    if (!item) return [];
+
+    const d = item.details ?? {};
     const labels: Record<string, string> = {
       director: 'Dirección', duration: 'Duración', cast: 'Reparto', seasons: 'Temporadas', episodes: 'Episodios',
       status: 'Estado', language: 'Idioma', originalLanguage: 'Idioma original', creators: 'Creación',
@@ -208,31 +228,48 @@ export class FichaComunidad implements OnInit {
       placeType: 'Tipo de lugar', experienceType: 'Tipo de experiencia', specialties: 'Especialidades',
       technique: 'Técnica', discipline: 'Disciplina', creator: 'Creador/a', date: 'Fecha', reference: 'Referencia'
     };
-    const categoryFields: Record<string, string[]> = {
-      movie: ['director', 'duration', 'cast', 'status', 'country', 'language', 'originalLanguage', 'releaseDate', 'creators'],
-      tv: ['director', 'cast', 'seasons', 'episodes', 'status', 'country', 'language', 'originalLanguage', 'releaseDate', 'creators'],
-      book: ['author', 'pages', 'publisher', 'isbn', 'genre', 'language'],
-      music: ['artist', 'album', 'releaseKind', 'releaseDate', 'duration', 'trackCount', 'label', 'genre'],
-      skincare: ['brand', 'productType', 'skinTypes', 'ingredients', 'features', 'category', 'size', 'price', 'country'],
-      fashion: ['brand', 'itemType', 'materials', 'sizes', 'category', 'style', 'color', 'price'],
-      travel: ['destination', 'city', 'country', 'location', 'category', 'placeType', 'experienceType'],
+
+    // Solo se muestran los datos más útiles de cada categoría, en un orden estable.
+    const priority: Record<string, string[]> = {
+      movie: ['duration', 'cast', 'status', 'language', 'releaseDate'],
+      tv: ['seasons', 'episodes', 'status', 'cast', 'language'],
+      book: ['pages', 'publisher', 'genre', 'language'],
+      music: ['releaseKind', 'trackCount', 'label', 'album', 'releaseDate'],
+      skincare: ['size', 'skinTypes', 'price'],
+      fashion: ['materials', 'sizes', 'style', 'color', 'price'],
+      travel: ['city', 'country', 'experienceType', 'placeType', 'location'],
     };
-    const allowed = categoryFields[this.item?.content_type ?? '']
-      ? new Set(categoryFields[this.item?.content_type ?? ''])
-      : null;
-    return Object.entries(d).filter(([key, value]) => {
-      if (key === this.heroBylineKey) return false;
-      if (allowed && !allowed.has(key)) return false;
-      if (key === 'country' && this.item?.country) return false;
-      if (key === 'genre' && this.item?.genres.length) return false;
-      if (value === null || value === undefined || value === '') return false;
-      if (typeof value === 'string' && !value.trim()) return false;
-      if (Array.isArray(value) && !value.length) return false;
-      return true;
-    }).map(([key,v]) => ({
-      label: labels[key] ?? key, value: Array.isArray(v) ? v.join(', ') : String(v)
-    }));
+
+    const type = item.content_type ?? '';
+    const orderedKeys = priority[type] ?? Object.keys(d);
+    const result: Array<{label: string; value: string}> = [];
+
+    const country = item.country || (typeof d['country'] === 'string' ? d['country'] : '');
+    if (country && type === 'skincare') result.push({ label: 'País', value: country });
+
+    for (const key of orderedKeys) {
+      if (result.length >= 3) break;
+      if (key === this.heroBylineKey || key === 'country') continue;
+      if (key === 'genre' && item.genres?.length) continue;
+
+      const value = d[key];
+      if (value === null || value === undefined || value === '') continue;
+      if (typeof value === 'string' && !value.trim()) continue;
+      if (Array.isArray(value) && !value.length) continue;
+
+      const formatted = Array.isArray(value) ? value.join(', ') : String(value);
+      if (result.some(entry => entry.value.toLocaleLowerCase() === formatted.toLocaleLowerCase())) continue;
+      result.push({ label: labels[key] ?? key, value: formatted });
+    }
+
+    // Para el resto de categorías, el país puede ocupar una de las tres tarjetas.
+    if (type !== 'skincare' && country && result.length < 3 && ['travel', 'movie', 'tv'].includes(type)) {
+      result.unshift({ label: 'País', value: country });
+    }
+
+    return result.slice(0, 3);
   }
+
   private get heroBylineKey(): string | null {
     const candidates: Record<string, string[]> = {
       movie: ['director'], tv: ['creators', 'director'], book: ['author'], music: ['artist'],
@@ -340,37 +377,8 @@ export class FichaComunidad implements OnInit {
       }
     }
     if (reviewsLoaded && request === this.loadRequest) void this.enrichReviewProfiles(request);
-    if (request === this.loadRequest && !this.discoveryLoaded && !this.discoveryLoading) {
-      void this.loadDiscovery(item, request);
-    }
   }
 
-  private async loadDiscovery(item: CommunityCatalogItem, request = this.loadRequest): Promise<void> {
-    if (this.discoveryLoaded || this.discoveryLoading) return;
-    this.discoveryLoading = true;
-    this.changeDetector.markForCheck();
-    try {
-      const [categories, clubs, catalog] = await Promise.all([
-        this.categories.getActiveCategories(),
-        this.clubsService.getPublicClubs(this.currentUserId),
-        this.community.list(item.content_type as any)
-      ]);
-      if (request !== this.loadRequest) return;
-      this.categoryName = categories.find(c => c.slug === item.category_slug)?.name ?? item.category_slug;
-      const categoryId = categories.find(c => c.slug === item.category_slug)?.id;
-      this.clubs = clubs.filter(c => c.category_id === categoryId);
-      this.related = catalog.filter(x => x.id !== item.id).slice(0,6);
-      this.discoveryLoaded = true;
-    } catch (e) {
-      if (request !== this.loadRequest) return;
-      console.error('Error cargando descubrimiento:', e); this.actionError = 'Algunas secciones no se han podido cargar.';
-    } finally {
-      if (request === this.loadRequest) {
-        this.discoveryLoading = false;
-        this.changeDetector.markForCheck();
-      }
-    }
-  }
   async saveReview(): Promise<void> {
     const request = this.loadRequest;
     const item = this.item;
@@ -464,6 +472,28 @@ export class FichaComunidad implements OnInit {
       if (request === this.loadRequest) { this.favoriteLoading = false; this.changeDetector.markForCheck(); }
     }
   }
+  get selectedListLabel(): string {
+    if (this.selectedListId === this.createListOption) return 'Crear una lista nueva';
+    return this.lists.find(list => list.id === this.selectedListId)?.name ?? 'Selecciona una lista';
+  }
+
+  toggleListMenu(): void {
+    this.listMenuOpen = !this.listMenuOpen;
+  }
+
+  onListSelectionChange(value: string): void {
+    this.selectedListId = value;
+    this.listMenuOpen = false;
+    if (value !== this.createListOption) this.newListName = '';
+    this.actionError = '';
+    this.actionMessage = '';
+    this.changeDetector.markForCheck();
+  }
+
+  refreshSocial(): void {
+    if (this.item) void this.loadSocial(this.item);
+  }
+
   async addToList(): Promise<void> {
     if (this.addingLoading || !this.selectedListId) return;
     const request = this.loadRequest;
@@ -481,7 +511,8 @@ export class FichaComunidad implements OnInit {
   async createList(): Promise<void> {
     if (this.addingLoading) return;
     const request = this.loadRequest;
-    const name = this.newListName;
+    const name = this.newListName.trim();
+    if (!name) { this.actionError = 'Escribe un nombre para tu nueva lista.'; this.changeDetector.markForCheck(); return; }
     this.addingLoading = true; this.actionError = ''; this.actionMessage = '';
     this.changeDetector.markForCheck();
     try {

@@ -141,7 +141,7 @@
         [description]="bio || 'Un pequeño rincón para compartir todo lo que te gusta'"
         eyebrow="Perfil de Byeolbox"
         fallbackIcon="user">
-        <div identity-actions>
+        <div identity-actions class="profile-header-actions">
           @if (isOwnProfile) {
             <button
               type="button"
@@ -168,8 +168,7 @@
               }
             </button>
           }
-        </div>
-        <div identity-stats class="profile-stats">
+          <div class="profile-stats">
 
           <button
             type="button"
@@ -213,6 +212,74 @@
             <strong>{{ favoritesState === 'loading' ? '…' : favoritesState === 'error' ? '—' : favoritesCount }}</strong>
             <span>Favoritos</span>
           </div>
+
+        </div>
+        </div>
+
+        <div identity-stats class="profile-about-slot">
+          <!-- SOBRE MÍ: BLOQUE SUPERIOR DEL PERFIL -->
+          <section class="profile-panel about-panel profile-about-top">
+
+            <div class="sidebar-heading">
+              <span class="sidebar-icon bo-alert-circle" aria-hidden="true"></span>
+              <h2>Sobre mí</h2>
+            </div>
+
+            <div class="about-description">
+              {{ bio || 'Todavía no has añadido una descripción. ¡Cuéntale algo a la comunidad!' }}
+            </div>
+
+            <div class="about-divider"></div>
+
+            <div class="about-detail">
+              <span class="about-detail-icon bo-heart" aria-hidden="true"></span>
+              <div>
+                <strong>Mi comunidad</strong>
+                <span>Comunidad</span>
+              </div>
+            </div>
+
+            <div class="about-detail">
+              <span class="about-detail-icon bo-users" aria-hidden="true"></span>
+              <div>
+                <strong>Seguidores</strong>
+                <span>{{ followersCount === 1 ? '1 persona' : `${followersCount} personas` }}</span>
+              </div>
+            </div>
+
+            <div class="about-detail">
+              <span class="about-detail-icon bo-user-check" aria-hidden="true"></span>
+              <div>
+                <strong>Siguiendo</strong>
+                <span>{{ followingCount === 1 ? '1 persona' : `${followingCount} personas` }}</span>
+              </div>
+            </div>
+
+            <div class="about-detail">
+              <span class="about-detail-icon bo-map" aria-hidden="true"></span>
+              <div>
+                <strong>Ubicación</strong>
+                <span>{{ location || country || 'Sin indicar' }}</span>
+              </div>
+            </div>
+
+            <div class="about-detail">
+              <span class="about-detail-icon bo-star" aria-hidden="true"></span>
+              <div>
+                <strong>En la comunidad desde</strong>
+                <span>{{ profile.created_at | date:'MMMM yyyy' }}</span>
+              </div>
+            </div>
+
+            @if (interestsText) {
+              <div class="profile-interest-tags">
+                @for (interest of interestsText.split(','); track $index) {
+                  <span>{{ interest.trim() }}</span>
+                }
+              </div>
+            }
+
+          </section>
 
         </div>
       </app-identity-header>
@@ -401,72 +468,8 @@
         <!-- COLUMNA LATERAL -->
         <aside class="profile-sidebar">
 
-          <!-- SOBRE MÍ -->
-          <section class="profile-panel about-panel">
-
-            <div class="sidebar-heading">
-              <span class="sidebar-icon bo-alert-circle" aria-hidden="true"></span>
-              <h2>Sobre mí</h2>
-            </div>
-
-            <div class="about-description">
-              {{ bio || 'Todavía no has añadido una descripción. ¡Cuéntale algo a la comunidad!' }}
-            </div>
-
-            <div class="about-divider"></div>
-
-            <div class="about-detail">
-              <span class="about-detail-icon bo-heart" aria-hidden="true"></span>
-              <div>
-                <strong>Mi comunidad</strong>
-                <span>Comunidad</span>
-              </div>
-            </div>
-
-            <div class="about-detail">
-              <span class="about-detail-icon bo-users" aria-hidden="true"></span>
-              <div>
-                <strong>Seguidores</strong>
-                <span>{{ followersCount === 1 ? '1 persona' : `${followersCount} personas` }}</span>
-              </div>
-            </div>
-
-            <div class="about-detail">
-              <span class="about-detail-icon bo-user-check" aria-hidden="true"></span>
-              <div>
-                <strong>Siguiendo</strong>
-                <span>{{ followingCount === 1 ? '1 persona' : `${followingCount} personas` }}</span>
-              </div>
-            </div>
-
-            <div class="about-detail">
-              <span class="about-detail-icon bo-map" aria-hidden="true"></span>
-              <div>
-                <strong>Ubicación</strong>
-                <span>{{ location || country || 'Sin indicar' }}</span>
-              </div>
-            </div>
-
-            <div class="about-detail">
-              <span class="about-detail-icon bo-star" aria-hidden="true"></span>
-              <div>
-                <strong>En la comunidad desde</strong>
-                <span>{{ profile.created_at | date:'MMMM yyyy' }}</span>
-              </div>
-            </div>
-
-            @if (interestsText) {
-              <div class="profile-interest-tags">
-                @for (interest of interestsText.split(','); track $index) {
-                  <span>{{ interest.trim() }}</span>
-                }
-              </div>
-            }
-
-          </section>
-
           <!-- AMIGAS: SEGUIMIENTO MUTUO -->
-          <section class="profile-panel friends-panel">
+          <!-- <section class="profile-panel friends-panel">
             <div class="friends-heading">
               <div class="friends-title">
                 <span class="friends-icon bo-users" aria-hidden="true"></span>
@@ -506,7 +509,7 @@
             } @else {
               <p class="friends-empty">Cuando tú y otra persona os sigáis mutuamente, aparecerá aquí</p>
             }
-          </section>
+          </section> -->
 
         </aside>
 

@@ -230,7 +230,7 @@
 
 .detail-hero {
   min-height: 0;
-  border-radius: 24px;
+  border-radius: 13px;
   box-shadow: 0 20px 54px rgba(29, 17, 38, .2);
 }
 
@@ -756,7 +756,7 @@
 }
 
 .community-reviews .review-avatar-column .review-avatar {
-  display: block;
+  display: flex;
   width: 40px;
   height: 40px;
   min-width: 40px;
@@ -893,7 +893,7 @@
 }
 
 .community-reviews .review-avatar-column .review-avatar {
-  display: block;
+  display: flex;
   width: 42px;
   height: 42px;
   min-width: 42px;
@@ -1309,5 +1309,633 @@
 
   .opinion-panel .rating-inline {
     gap: 8px;
+  }
+}
+
+
+/* =========================================================
+   FICHA UNIFICADA — misma cabecera y composición que Community
+   ========================================================= */
+
+.detail-page {
+  margin: 0 auto;
+  padding: 0px 0 72px;
+  box-sizing: border-box;
+}
+
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-width: 0;
+  border-radius: 22px;
+  background: #493052;
+  color: #fff;
+  box-shadow: 0 18px 46px rgba(29, 17, 38, .18);
+}
+
+.hero-backdrop {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  background-position: center;
+  background-size: cover;
+  opacity: .28;
+  filter: blur(1px);
+  transform: scale(1.02);
+}
+
+.hero::after {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(38, 20, 46, .92), rgba(38, 20, 46, .72));
+  content: "";
+}
+
+.hero-inner {
+  display: grid;
+  grid-template-columns: 190px minmax(0, 1fr);
+  align-items: center;
+  gap: 32px;
+  min-height: 320px;
+  padding: 34px;
+  box-sizing: border-box;
+}
+
+.hero .poster {
+  width: 190px;
+  min-width: 0;
+}
+
+.hero .poster img,
+.hero .poster-placeholder {
+      display: flex;
+    align-items: center;
+    justify-content: center;
+  width: 100%;
+  max-height: 290px;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: 14px;
+  box-shadow: 0 16px 38px rgba(22, 14, 28, .4);
+}
+
+.hero .poster-placeholder {
+  display: grid;
+  place-items: center;
+  background: linear-gradient(145deg, #765880, #3b1e4a);
+  color: #eadcf0;
+  font-size: 3rem;
+}
+
+.hero-copy {
+  max-width: 760px;
+  min-width: 0;
+}
+
+.hero .eyebrow {
+  display: inline-block;
+  color: #ead5ef;
+  font-size: .77rem;
+  font-weight: 800;
+  letter-spacing: .11em;
+  text-transform: uppercase;
+}
+
+.hero h1 {
+  margin: 8px 0;
+  color: #fff;
+  font-size: clamp(2rem, 4vw, 3.4rem);
+  line-height: 1.08;
+  overflow-wrap: anywhere;
+}
+
+.hero-year {
+  font-size: .55em;
+  white-space: nowrap;
+  opacity: .86;
+}
+
+.hero .original-title,
+.hero .tagline,
+.hero .metadata,
+.hero .genres {
+  margin: 8px 0;
+  color: #e8dfea;
+}
+
+.hero .tagline {
+  font-style: italic;
+}
+
+.hero .metadata,
+.hero .genres {
+  line-height: 1.5;
+}
+
+.hero .overview {
+  max-width: 700px;
+  margin: 12px 0;
+  color: #f2ecf4;
+  line-height: 1.6;
+}
+
+.hero-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 12px 0 14px;
+  padding: 0;
+}
+
+.hero-fact {
+  display: inline-flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 5px;
+  min-width: 0;
+  padding: 6px 10px;
+  border: 1px solid rgba(255, 255, 255, .2);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .1);
+}
+
+.hero-fact dt,
+.hero-fact dd {
+  margin: 0;
+}
+
+.hero-fact dt {
+  color: #e8d8ef;
+  font-size: .64rem;
+  font-weight: 750;
+  letter-spacing: .045em;
+  text-transform: uppercase;
+}
+
+.hero-fact dd {
+  color: #fff;
+  font-size: .76rem;
+  font-weight: 550;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.hero .actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px;
+  margin-top: 20px;
+}
+
+.hero .favorite {
+  min-height: 42px;
+  padding: 10px 16px;
+  border: 1px solid #e8d8ec;
+  border-radius: 13px;
+  background: #fff;
+  color: #51345e;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.hero .favorite.active {
+  background: #eadcf0;
+}
+
+.hero .favorite .bo-heart {
+  margin-right: 7px;
+  color: #765080;
+}
+
+.hero .community-rating {
+  display: grid;
+  gap: 3px;
+  color: #fff;
+}
+
+.hero .community-rating small {
+  color: #e8dfea;
+}
+
+.shared-detail-top-grid .detail-panel,
+.shared-detail-top-grid .panel {
+  height: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+@media (min-width: 768px) and (max-width: 1099px) {
+  .hero-inner {
+    grid-template-columns: minmax(140px, 170px) minmax(0, 1fr);
+    gap: 20px;
+    min-height: 0;
+    padding: 22px;
+  }
+
+  .hero .poster {
+    width: 100%;
+  }
+
+  .hero .poster img,
+  .hero .poster-placeholder {
+    max-height: 255px;
+  }
+
+  .hero h1 {
+    font-size: clamp(1.7rem, 3.4vw, 2.4rem);
+  }
+}
+
+@media (max-width: 680px) {
+  .detail-page {
+    width: 100%;
+    padding: 16px 12px 48px;
+  }
+
+  .hero-inner {
+    grid-template-columns: 86px minmax(0, 1fr);
+    align-items: start;
+    gap: 15px;
+    min-height: 0;
+    padding: 18px;
+  }
+
+  .hero .poster {
+    width: 86px;
+  }
+
+  .hero .poster img,
+  .hero .poster-placeholder {
+    max-height: none;
+    border-radius: 9px;
+  }
+
+  .hero h1 {
+    font-size: 1.5rem;
+  }
+
+  .hero-copy {
+    display: contents;
+  }
+
+  .hero .eyebrow,
+  .hero h1,
+  .hero .original-title,
+  .hero .tagline,
+  .hero .metadata,
+  .hero .genres,
+  .hero .actions,
+  .hero .hero-facts {
+    grid-column: 2;
+  }
+
+  .hero .overview {
+    grid-column: 1 / -1;
+    font-size: .9rem;
+  }
+
+  .hero .actions {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 6px;
+  }
+
+  .hero-facts {
+    gap: 5px;
+    margin: 8px 0;
+  }
+
+  .hero-fact {
+    padding: 5px 7px;
+    border-radius: 9px;
+  }
+
+  .hero-fact dt {
+    font-size: .56rem;
+  }
+
+  .hero-fact dd {
+    font-size: .68rem;
+  }
+}
+
+@media (max-width: 479px) {
+  .hero-inner {
+    grid-template-columns: 80px minmax(0, 1fr);
+    gap: 12px;
+    padding: 14px;
+  }
+
+  .hero .poster {
+    width: 80px;
+  }
+
+  .hero h1 {
+    font-size: 1.45rem;
+  }
+}
+
+
+/* Corrección de contraste en tema claro para la ficha unificada. */
+.community-reviews .review-card {
+  border-color: #E8DDED;
+  background: #FFFFFF;
+}
+
+.community-reviews .review-content-column .review-text {
+  color: #51465A;
+}
+
+.community-reviews .review-content-column .review-author-info {
+  color: #382448;
+}
+
+.community-reviews .review-content-column .review-author-info small {
+  color: #766A7D;
+}
+
+.community-reviews .review-rating-column .review-card-rating,
+.opinion-panel .rating-value {
+  color: #5B3D68;
+}
+
+:host-context(.app-shell.dark-theme) .community-reviews .review-card {
+  border-color: rgba(226, 199, 239, .2);
+  background: rgba(255, 255, 255, .075);
+}
+
+:host-context(.app-shell.dark-theme) .community-reviews .review-content-column .review-text,
+:host-context(.app-shell.dark-theme) .community-reviews .review-content-column .review-author-info,
+:host-context(.app-shell.dark-theme) .community-reviews .review-content-column .review-author-info small,
+:host-context(.app-shell.dark-theme) .community-reviews .review-rating-column .review-card-rating,
+:host-context(.app-shell.dark-theme) .opinion-panel .rating-value {
+  color: #F7F2F9;
+}
+
+
+
+/* Contraste de reseñas en modo claro.
+   Se limita al contenido de las reseñas; el modo oscuro conserva su paleta. */
+:host .community-reviews .review-card {
+  color: #382448;
+  background: #FFFFFF;
+  border-color: #E5D9EA;
+  opacity: 1;
+}
+
+:host .community-reviews .review-card .review-content-column .review-author-info,
+:host .community-reviews .review-card .review-content-column .review-author-info a,
+:host .community-reviews .review-card .review-content-column .review-author-info strong {
+  color: #382448;
+}
+
+:host .community-reviews .review-card .review-content-column .review-author-info small {
+  color: #75677B;
+}
+
+:host .community-reviews .review-card .review-content-column .review-text {
+  color: #51445A;
+  opacity: 1;
+}
+
+:host .community-reviews .review-card .review-rating-column .review-card-rating,
+:host .community-reviews .review-card .review-rating-column .review-rating-number {
+  color: #5B3D68;
+  opacity: 1;
+}
+
+:host .community-reviews .review-card .review-rating-column .review-star-outline {
+  stroke: #8A6B98;
+}
+
+:host .community-reviews .review-card .review-rating-column .review-star-fill {
+  fill: #9865AC;
+  stroke: #9865AC;
+}
+
+/* En oscuro se mantienen los fondos y textos claros originales. */
+:host-context(.app-shell.dark-theme) .community-reviews .review-card {
+  color: #F7F2F9;
+  background: rgba(255, 255, 255, .075);
+  border-color: rgba(226, 199, 239, .2);
+}
+
+:host-context(.app-shell.dark-theme) .community-reviews .review-card .review-content-column .review-author-info,
+:host-context(.app-shell.dark-theme) .community-reviews .review-card .review-content-column .review-author-info a,
+:host-context(.app-shell.dark-theme) .community-reviews .review-card .review-content-column .review-author-info strong,
+:host-context(.app-shell.dark-theme) .community-reviews .review-card .review-content-column .review-text,
+:host-context(.app-shell.dark-theme) .community-reviews .review-card .review-rating-column .review-card-rating,
+:host-context(.app-shell.dark-theme) .community-reviews .review-card .review-rating-column .review-rating-number {
+  color: #F7F2F9;
+}
+
+:host-context(.app-shell.dark-theme) .community-reviews .review-card .review-content-column .review-author-info small {
+  color: #D8C8DF;
+}
+
+:host-context(.app-shell.dark-theme) .community-reviews .review-card .review-rating-column .review-star-outline {
+  stroke: #E8D4F0;
+}
+
+:host-context(.app-shell.dark-theme) .community-reviews .review-card .review-rating-column .review-star-fill {
+  fill: #DDB8EF;
+  stroke: #DDB8EF;
+}
+
+
+
+/* =========================================================
+   BYEOLBOX — MIS LISTAS
+   Selector claro, distribución vertical equilibrada y
+   contraste estable también con el tema global oscuro.
+   ========================================================= */
+
+.list-panel.detail-panel,
+.detail-list-rail .list-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 0;
+  min-height: 320px;
+  height: 100%;
+  box-sizing: border-box;
+  background: #FFFFFF;
+  border-color: #EADFF0;
+  color: #30263A;
+}
+
+.list-panel.detail-panel h2,
+.detail-list-rail .list-panel h2 {
+  margin: 0 0 12px;
+  color: #382448;
+}
+
+.list-panel.detail-panel > .section-description,
+.list-panel.detail-panel > .muted,
+.detail-list-rail .list-panel > .section-description,
+.detail-list-rail .list-panel > .muted {
+  margin: 0;
+  color: #74667C;
+  line-height: 1.5;
+}
+
+/* El formulario se coloca más abajo para repartir el espacio
+   dentro de la tarjeta, sin dejar todos los controles pegados arriba. */
+.list-panel .list-picker,
+.detail-list-rail .list-picker {
+  display: grid;
+  align-content: start;
+  gap: 11px;
+  width: 100%;
+  min-width: 0;
+  padding-top: 26px;
+  box-sizing: border-box;
+}
+
+.list-panel .list-picker > label,
+.list-panel .new-list-field > label,
+.detail-list-rail .list-picker > label,
+.detail-list-rail .new-list-field > label {
+  margin: 0;
+  color: #51405B;
+  font-size: .84rem;
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+/* Selector cerrado: lavanda claro, no morado oscuro. */
+.list-panel .list-select-trigger,
+.detail-list-rail .list-select-trigger,
+.list-panel .list-picker select,
+.detail-list-rail .list-picker select {
+  min-height: 48px;
+  border: 1px solid #DCCDE4;
+  border-radius: 13px;
+  background: #F3EDF6;
+  color: #493052;
+  font: inherit;
+  font-size: .9rem;
+  font-weight: 650;
+}
+
+.list-panel .list-select-trigger:hover,
+.detail-list-rail .list-select-trigger:hover {
+  border-color: #C8B3D3;
+  background: #EAE0EF;
+}
+
+.list-panel .list-select-trigger:focus-visible,
+.detail-list-rail .list-select-trigger:focus-visible,
+.list-panel .list-picker select:focus-visible,
+.detail-list-rail .list-picker select:focus-visible {
+  outline: none;
+  border-color: #B88BC9;
+  box-shadow: 0 0 0 3px rgba(121, 85, 142, .14);
+}
+
+.list-panel .list-select-chevron,
+.detail-list-rail .list-select-chevron {
+  border-right-color: #684778;
+  border-bottom-color: #684778;
+}
+
+/* Menú desplegado y opciones. */
+.list-panel .list-select-menu,
+.detail-list-rail .list-select-menu {
+  border-color: #E2D6E8;
+  background: #FFFFFF;
+  box-shadow: 0 12px 28px rgba(59, 30, 74, .15);
+}
+
+.list-panel .list-select-option,
+.detail-list-rail .list-select-option {
+  color: #493052;
+}
+
+.list-panel .list-select-option:hover,
+.list-panel .list-select-option:focus-visible,
+.detail-list-rail .list-select-option:hover,
+.detail-list-rail .list-select-option:focus-visible {
+  background: #F1E9F5;
+}
+
+.list-panel .list-select-option.is-selected,
+.detail-list-rail .list-select-option.is-selected {
+  background: #E9DDF0;
+  color: #493052;
+}
+
+.list-panel .list-option-check,
+.detail-list-rail .list-option-check {
+  color: #79558E;
+}
+
+/* Si se usa un select nativo en algún estado, conserva la misma paleta. */
+.list-panel .list-picker select option,
+.detail-list-rail .list-picker select option {
+  background: #FFFFFF;
+  color: #493052;
+}
+
+/* El botón mantiene el morado intenso como acción principal. */
+.list-panel .list-action-button,
+.detail-list-rail .list-action-button {
+  width: 100%;
+  min-height: 46px;
+  margin: 0;
+  border-radius: 13px;
+}
+
+/* El tema oscuro no debe cambiar la tarjeta ni sus textos. */
+:host-context(.app-shell.dark-theme) .list-panel.detail-panel,
+:host-context(.app-shell.dark-theme) .detail-list-rail .list-panel {
+  background: #FFFFFF;
+  border-color: #EADFF0;
+  color: #30263A;
+}
+
+:host-context(.app-shell.dark-theme) .list-panel.detail-panel h2,
+:host-context(.app-shell.dark-theme) .detail-list-rail .list-panel h2 {
+  color: #382448;
+}
+
+:host-context(.app-shell.dark-theme) .list-panel.detail-panel > .section-description,
+:host-context(.app-shell.dark-theme) .list-panel.detail-panel > .muted,
+:host-context(.app-shell.dark-theme) .detail-list-rail .list-panel > .section-description,
+:host-context(.app-shell.dark-theme) .detail-list-rail .list-panel > .muted {
+  color: #74667C;
+}
+
+:host-context(.app-shell.dark-theme) .list-panel .list-picker > label,
+:host-context(.app-shell.dark-theme) .list-panel .new-list-field > label,
+:host-context(.app-shell.dark-theme) .detail-list-rail .list-picker > label,
+:host-context(.app-shell.dark-theme) .detail-list-rail .new-list-field > label {
+  color: #51405B;
+}
+
+@media (max-width: 900px) {
+  .list-panel.detail-panel,
+  .detail-list-rail .list-panel {
+    min-height: 300px;
+    height: auto;
+  }
+}
+
+@media (max-width: 600px) {
+  .list-panel.detail-panel,
+  .detail-list-rail .list-panel {
+    min-height: 300px;
+  }
+
+  .list-panel .list-picker,
+  .detail-list-rail .list-picker {
+    gap: 10px;
+    padding-top: 22px;
   }
 }
